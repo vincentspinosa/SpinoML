@@ -14,6 +14,9 @@ metricSuite({
   fuzzCount: 200,
   corpus: () => ["multi_small", "multi_medium", "iris", "wine", "digits", "multi_small"].flatMap((c, i) => classificationCases(c, 300 + 10 * i)),
   edge: () => [
+    multi("one row", [1], [[0.2, 0.5, 0.3]], 3),
+    multi("one class in y", [2, 2, 2, 2], [[0.1, 0.2, 0.7], [0.3, 0.3, 0.4], [0.5, 0.2, 0.3], [0.2, 0.2, 0.6]], 3),
+    multi("probabilities 1e-300 (log loss clipping)", [0, 1, 2], [[1e-300, 1 - 2e-300, 1e-300], [1e-300, 1e-300, 1 - 2e-300], [1 - 2e-300, 1e-300, 1e-300]], 3),
     multi("perfect predictions", [0, 1, 2, 0, 1, 2], [[0.8, 0.1, 0.1], [0.1, 0.8, 0.1], [0.1, 0.1, 0.8], [0.6, 0.3, 0.1], [0.2, 0.7, 0.1], [0.1, 0.2, 0.7]], 3),
     multi("a class absent from y", [0, 0, 2, 2, 0, 2], [[0.5, 0.3, 0.2], [0.2, 0.5, 0.3], [0.1, 0.2, 0.7], [0.3, 0.3, 0.4], [0.6, 0.2, 0.2], [0.2, 0.6, 0.2]], 3),
     multi("uniform probabilities (every tie)", [0, 1, 2, 3, 1], Array.from({ length: 5 }, () => [0.25, 0.25, 0.25, 0.25]), 4, { top_k_accuracy: { k: 2 } }),

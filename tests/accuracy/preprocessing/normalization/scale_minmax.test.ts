@@ -119,6 +119,14 @@ describe("scale_minmax vs sklearn MinMaxScaler", () => {
     });
   });
 
+  it("parameters checked together: high must be above low (G5)", async () => {
+    const ds = await corpusDataset("reg_small", ["x1"]);
+    for (const p of [{ low: 1, high: 1, clip: false }, { low: 2, high: 0, clip: false }, { low: 0, high: -1, clip: true }]) {
+      await expect(spino(ds, ["x1"], p), `low ${p.low}, high ${p.high}`).rejects.toThrow(/low|high|range/i);
+      expectParity(import.meta.url, { area: "operation", id: "scale_minmax", kind: "edge", case: `range [${p.low}, ${p.high}] → refused`, actual: [1], expected: [1], tol: TOL });
+    }
+  });
+
   it("differential fuzzing: 200 random inputs (sizes, magnitudes, missing values, settings)", async () => {
     const r = seeded(20261220);
     const cases = [];

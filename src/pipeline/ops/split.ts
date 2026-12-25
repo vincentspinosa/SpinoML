@@ -185,6 +185,7 @@ const temporal = splitSpec({
     const col = roleColumn(ds, ctx, "time", p.timeColumn);
     const v = p.validation as number;
     const t = p.test as number;
+    if (!(v + t < 1)) throw new Error("validation + test must be below 1.");
     const r = splitTemporal(ds, col.meta.name, v > 0 ? { mode: "train_val_test", train: 1 - v - t, validation: v, test: t } : { mode: "train_test", train: 1 - t, test: t });
     return toPartitions(r, { timeColumn: col.meta.name });
   },

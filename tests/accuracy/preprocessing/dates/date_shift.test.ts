@@ -20,6 +20,9 @@ opSuite({
     ...SHIFTS.map(([amount, unit]) => ({ name: `dates, ${amount} ${unit}`, data: { d: DATES }, types: { d: "Date" as const }, columns: ["d"], params: { amount, unit } })),
     ...[...SHIFTS, [5, "hours"], [-90, "minutes"], [3601, "seconds"]].map(([amount, unit]) => ({ name: `datetimes, ${amount} ${unit}`, data: { t: TIMES }, types: { t: "Datetime" as const }, columns: ["t"], params: { amount, unit } })),
   ],
-  edge: [{ name: "month ends and leap days", data: { d: ["2020-01-31", "2020-02-29", "2019-03-31", "2020-08-31", "2021-12-31"] }, types: { d: "Date" }, columns: ["d"], params: { amount: 1, unit: "months" } }],
+  edge: [
+    { name: "amount 0: the dates themselves", data: { d: ["2020-01-31", "2020-02-29", null] }, types: { d: "Date" }, columns: ["d"], params: { amount: 0, unit: "months" } },
+    { name: "missing dates stay missing", data: { d: [null, "2020-02-29", null] }, types: { d: "Date" }, columns: ["d"], params: { amount: 3, unit: "days" } },
+    { name: "month ends and leap days", data: { d: ["2020-01-31", "2020-02-29", "2019-03-31", "2020-08-31", "2021-12-31"] }, types: { d: "Date" }, columns: ["d"], params: { amount: 1, unit: "months" } }],
   fuzz: { seed: 61015, count: 100, make: (r) => { const n = 1 + Math.floor(r() * 12); const time = r() < 0.5; const units = time ? ["years", "months", "weeks", "days", "hours", "minutes", "seconds"] : ["years", "months", "weeks", "days"]; return { name: "", data: { d: Array.from({ length: n }, () => randomDate(r, time)) }, types: { d: time ? "Datetime" : "Date" }, columns: ["d"], params: { amount: Math.floor((r() - 0.5) * 40), unit: units[Math.floor(r() * units.length)]! } }; } },
 });

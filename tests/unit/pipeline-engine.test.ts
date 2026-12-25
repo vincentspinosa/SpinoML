@@ -232,3 +232,118 @@ describe("pipeline engine", () => {
     expect(bound.steps[0]!.columns.explicit).toEqual(["x1"]);
   });
 });
+
+/**
+ * Step 0 (Tests Completeness Scan), generic proposals:
+ * G3 — a filter can keep no row, so every operation can receive a dataset with 0 rows: each one returns
+ *      0 rows, or refuses with a step error; none crashes outside the step or hangs.
+ * G8 — every parameter reaches the computation: for each operation that runs with its defaults on this
+ *      dataset, each active parameter changed to another valid value changes the output. A parameter that
+ *      has no effect here must be listed below with the reason, so a dropped parameter is never silent.
+ */
+describe("every operation: no rows (G3), and every parameter reaches the computation (G8)", () => {
+  let ex: EngineExports;
+  let data: CanonicalDataset;
+  let empty: CanonicalDataset;
+  beforeAll(async () => {
+    const st = await instantiateEngine(fs.readFileSync(path.join(repoRoot, "build/spinoml-engine.wasm")));
+    if (!st.ok) throw new Error(st.causes.join("; "));
+    ex = st.exports;
+    const X3 = X2.map((v, i) => v * 0.7 + Math.sin(i * 0.9) * 2);
+    const TEXT = Array.from({ length: N }, (_, i) => ["alpha beta", "Gamma-delta", "epsilon", "zeta eta theta"][i % 4]! + ` ${i}`);
+    data = await createDataset({ id: "g8", rowCount: N, columns: [f("x1", X1), f("x2", X2), f("x3", X3), s("color", COLOR), { meta: { id: "t", name: "t", storedType: "Text", identifierLike: false }, values: TEXT, valid: TEXT.map(() => true) }, f("y", Y)] });
+    empty = await createDataset({ id: "g3", rowCount: 0, columns: [f("x1", []), f("x2", []), s("color", []), f("y", [])] });
+  });
+  const roles8: RoleMap = { x1: "feature", x2: "feature", x3: "feature", color: "feature", t: "feature", y: "target" };
+
+  /** Parameters that legitimately change nothing on this dataset (with the reason). Keep this list short and explained. */
+  const NO_EFFECT_HERE: Record<string, string> = {
+    "drop_duplicates.keep": "no duplicated row in these data", "flag_duplicates.keep": "no duplicated row in these data", "top_n_rows.keep": "no tie among the values",
+    "fill_forward.limit": "every gap is one cell long", "fill_backward.limit": "every gap is one cell long",
+    "impute_iterative.maxIter": "one incomplete column: the first round is final", "impute_iterative.order": "one incomplete column: the order does not matter",
+    "outliers.method": "no outlier in these data, by any method", "outliers.iqrMultiplier": "no outlier in these data", "outliers.action": "nothing is flagged, so no action applies",
+    "outliers_remove_rows.method": "no outlier in these data, by any method", "outliers_remove_rows.iqrMultiplier": "no outlier in these data",
+    "outliers_multivariate.nEstimators": "used only by the Isolation Forest method", "outliers_multivariate_remove.nEstimators": "used only by the Isolation Forest method",
+    "scale_minmax.clip": "no split: every row is a training row, already inside the range",
+    "quantile_transform.nQuantiles": "40 rows: the number of quantiles is the number of rows either way",
+    "rank.method": "no tie among the values",
+    "one_hot.handleUnknown": "no split: no category is unknown", "one_hot.missing": "the category column has no missing value", "encode_ordinal.handleUnknown": "no split: no category is unknown",
+    "text_match.caseSensitive": "the default pattern is empty: it matches every text", "text_case.mode": "no text starts with a space", "text_normalize.mode": "ASCII texts: every normal form is the same",
+    "ewm_mean.minPeriods": "0 and 1 give the same values (the first value is always defined)",
+    "pca_features.mode": "two complete columns: 95 % of the variance needs both components, as k = 2",
+    "variance_threshold.threshold": "every column's variance is above 1",
+    "undersample.ratio": "a numeric target: no class to rebalance", "oversample.ratio": "a numeric target: no class to rebalance", "smote.ratio": "a numeric target: no class to rebalance", "smote.k": "a numeric target: no class to rebalance",
+    "keep_rows_position.mode": "the default n is above the 40 rows: every row is kept", "keep_rows_position.n": "the default n is above the 40 rows: every row is kept",
+    "reorder_columns.position": "every column is selected: moving them all keeps the order",
+  };
+
+  /** Another valid value than the default, or null when none can be made generically. */
+  function other(p: import("../../src/core/params").ParamSpec): unknown {
+    const d = p.default as unknown;
+    if (p.type === "bool") return !d;
+    if (p.type === "enum") return (p.choices ?? []).find((c) => c !== d) ?? null;
+    if (p.type === "number" || p.type === "int") {
+      const base = typeof d === "number" ? d : p.min !== undefined ? p.min + 1 : 1;
+      const ok = (v: number) => (p.type !== "int" || Number.isInteger(v)) && (p.min === undefined || (p.exclusiveMin ? v > p.min : v >= p.min)) && (p.max === undefined || (p.exclusiveMax ? v < p.max : v <= p.max)) && v !== d;
+      return [base * 2, base + 1, base / 2, base - 1, p.min, p.max].find((v) => typeof v === "number" && ok(v)) ?? null;
+    }
+    return null;
+  }
+
+  it("G3: 0 rows through every operation", async () => {
+    const crashed: string[] = [];
+    for (const op of ALL_OPERATIONS) {
+      const s0 = newScript("g3");
+      s0.steps.push(makeStep(op.id, [], {} as never));
+      try {
+        const r = await runPipeline(ex, empty, roles8, s0);
+        if (r.output.rowIds.length !== 0 && op.id !== "concat_rows") crashed.push(`${op.id}: ${r.output.rowIds.length} rows out of 0`);
+      } catch (e) {
+        if (!(e instanceof PipelineRunError)) crashed.push(`${op.id}: ${e instanceof Error ? e.message : String(e)}`);
+      }
+    }
+    expect(crashed).toEqual([]);
+  }, 300_000);
+
+  it("G8: each active parameter, changed, changes the output", async () => {
+    /** The columns of the dataset the operation accepts (its types; complete ones when it refuses missing values). */
+    const columnsFor = (op: (typeof ALL_OPERATIONS)[number]): string[] => {
+      const req = op.columns;
+      if (!req) return [];
+      const ok = data.columns.filter((c) => c.meta.id !== "y" && (!req.types || req.types.includes(c.meta.storedType)) && !(req.refusesMissing && c.valid.some((v) => !v)));
+      return ok.slice(0, req.max ?? ok.length).map((c) => c.meta.id);
+    };
+    const out = async (op: string, params: Record<string, unknown>) => {
+      const s1 = newScript("g8");
+      s1.steps.push(makeStep(op, columnsFor(ALL_OPERATIONS.find((o) => o.id === op)!), params as never));
+      const r = await runPipeline(ex, data, roles8, s1);
+      return JSON.stringify([r.output.columns.map((c) => [c.meta.name, c.values, c.valid]), r.output.rowIds, r.partitions ?? null]);
+    };
+    const noEffect: string[] = [];
+    let tested = 0;
+    for (const op of ALL_OPERATIONS) {
+      let base: string;
+      try {
+        base = await out(op.id, {});
+      } catch {
+        continue; // needs a parameter or an input this dataset does not have (as in No-Code)
+      }
+      const defaults = Object.fromEntries(op.params.map((p) => [p.name, p.default]));
+      for (const p of op.params) {
+        if (p.dependsOn && !p.dependsOn.values.includes(defaults[p.dependsOn.name] as never)) continue;
+        const v = other(p);
+        if (v === null || v === undefined) continue;
+        let changed: string;
+        try {
+          changed = await out(op.id, { [p.name]: v });
+        } catch {
+          continue; // the other value is refused on this dataset: a refusal is an effect
+        }
+        tested++;
+        if (changed === base && !NO_EFFECT_HERE[`${op.id}.${p.name}`]) noEffect.push(`${op.id}.${p.name} = ${JSON.stringify(v)}`);
+      }
+    }
+    expect(tested).toBeGreaterThan(50);
+    expect(noEffect, "parameters with no effect (dropped, or to be listed in NO_EFFECT_HERE with the reason)").toEqual([]);
+  }, 600_000);
+});

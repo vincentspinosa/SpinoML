@@ -45,6 +45,7 @@ opSuite({
     ...["bin_small", "bin_medium", "edge_imbalance", "iris", "wine"].flatMap((corpus) => { const names = Object.keys(corpusData(corpus)); const y = names.at(-1)!; return [1, 0.5].map((ratio, k) => ({ name: `${corpus}, ratio ${ratio}${k ? ", 70/30 split" : ""}`, corpus, columns: names.slice(0, 2), params: { ratio, seed: "1", k: 3 }, roles: { [y]: "target" }, split: k === 1, noRows: true })); }),
   ],
   edge: [
+    { name: "edge_imbalance, k = 1 (the minimum)", corpus: "edge_imbalance", columns: ["x1", "x2", "x3", "x4", "x5"], params: { ratio: 1, seed: "0", k: 1 }, roles: { y: "target" }, noRows: true },
     { name: "already balanced", data: { x1: [1, 2, 3, 4], x2: [4, 3, 2, 1], y: [0, 1, 0, 1] }, columns: ["x1", "x2"], params: { ratio: 1, seed: "0", k: 3 }, roles: { y: "target" }, noRows: true },
   ],
   fuzz: { seed: 46884, count: 40, make: (r) => { const n = 12 + Math.floor(r() * 40); return { name: "", data: { x1: randomNumbers(r, n, { missing: 0 }), x2: randomNumbers(r, n, { missing: 0 }), y: imb(n, 3 + Math.floor(r() * 3)) }, columns: ["x1", "x2"], params: { ratio: [1, 0.8, 0.5][Math.floor(r() * 3)]!, seed: String(Math.floor(r() * 100)), k: 3 }, roles: { y: "target" }, split: r() < 0.3, noRows: true }; } },

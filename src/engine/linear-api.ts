@@ -6,6 +6,18 @@
 import type { EngineExports } from "./types";
 import { alloc, readF64, writeF64 } from "./memory";
 
+/**
+ * A power of two s such that X / s has its largest |value| near 1, when X holds values far from 1
+ * (|x| above 1e100 or below 1e-100); otherwise 1. Dividing by a power of two is exact, so the scaled
+ * problem has exactly the same relative singular values (and rank decisions) as the original one, while
+ * the sums of squares of the decomposition stay inside the floating-point range.
+ */
+export function pow2ScaleOf(X: readonly number[]): number {
+  let big = 0;
+  for (const v of X) if (Number.isFinite(v) && Math.abs(v) > big) big = Math.abs(v);
+  return big > 1e100 || (big > 0 && big < 1e-100) ? 2 ** Math.round(Math.log2(big)) : 1;
+}
+
 export class LinearFitError extends Error {
   constructor(
     readonly code: number,
@@ -53,11 +65,13 @@ export function fitLinearSvd(
     throw new Error(`X length ${X.length} != m*n (${m}*${n})`);
   }
   const fitIntercept = options.fitIntercept ?? true;
-  const alpha = options.alpha ?? 0;
+  // X / s with α / s² is the same least-squares (or ridge) problem, with coefficients s × the original's.
+  const s = pow2ScaleOf(X);
+  const alpha = Math.min((options.alpha ?? 0) / s / s, Number.MAX_VALUE);
   const tol = options.tol ?? FACTORY_LINEAR_REGRESSION.tol;
   const xPtr = alloc(exports, X.length * 8);
   const yPtr = alloc(exports, m * 8);
-  writeF64(exports, xPtr, X);
+  writeF64(exports, xPtr, s === 1 ? X : X.map((v) => v / s));
   writeF64(exports, yPtr, y);
   let wPtr = 0;
   if (options.sampleWeights) {
@@ -87,7 +101,7 @@ export function fitLinearSvd(
   );
   if (rc !== 0) throw new LinearFitError(rc, alpha === 0 ? "ols" : "ridge");
   return {
-    coef: Array.from(readF64(exports, coefPtr, n)),
+    coef: Array.from(readF64(exports, coefPtr, n), (c) => c / s),
     intercept: readF64(exports, interceptPtr, 1)[0]!,
     rank: readF64(exports, rankPtr, 1)[0]!,
   };

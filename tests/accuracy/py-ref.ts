@@ -10,12 +10,13 @@
  * - SPINOML_GOLDEN=write: run Python and rewrite the golden files (`npm run accuracy -- --write-golden`,
  *   on a full run: a suite's golden file is rewritten with the outputs that run asked for).
  */
-import { spawnSync, type SpawnSyncReturns } from "node:child_process";
+import { type SpawnSyncReturns } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect } from "vitest";
+import { spawnPython } from "./python";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const LEGACY_REFERENCE_DIR = path.join(HERE, "reference");
@@ -64,7 +65,7 @@ export function pySpawn(script: string, opts: { input?: string; encoding?: strin
     return { status: 0, stdout: g, stderr: "" };
   };
   if (mode === "use") return golden();
-  const r = spawnSync("python3", ["-c", script], { input, encoding: "utf8", maxBuffer: opts.maxBuffer ?? 256 * 1024 * 1024, ...(opts.env ? { env: opts.env } : {}) });
+  const r = spawnPython(["-c", script], input, { maxBuffer: opts.maxBuffer ?? 256 * 1024 * 1024, ...(opts.env ? { env: opts.env } : {}) });
   if (r.error || (r.status !== 0 && MISSING.test(r.stderr ?? ""))) {
     const g = golden();
     return g.status === 0 ? g : { status: 1, stdout: "", stderr: (r.stderr || String(r.error)) + "\n" + g.stderr };

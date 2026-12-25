@@ -14,6 +14,13 @@ modelSuite({
     ...["multi_small", "multi_medium", "iris", "wine"].flatMap((corpus) => [P(), P({ multiClass: "ovr" }), P({ classWeight: "balanced", C: 0.3 })].map((params, k) => ({ name: `${corpus}, ${params.multiClass}${params.classWeight === "balanced" ? ", balanced" : ""} C ${params.C}${k === 0 ? ", 70/30 split" : ""}`, corpus, task: "multiclass" as const, params, split: k === 0, compare: ["proba" as const] }))),
   ],
   edge: [
+    { name: "elastic net, l1 ratio 0", corpus: "bin_small", task: "binary", params: P({ penalty: "elasticnet", l1Ratio: 0 }), compare: ["proba", "predictions"] },
+    { name: "threshold 0: every row positive", corpus: "bin_small", task: "binary", params: P({ threshold: 0 }), compare: ["predictions"] },
+    { name: "threshold 1: positive only at probability 1", corpus: "bin_small", task: "binary", params: P({ threshold: 1 }), compare: ["predictions"] },
+    { name: "threshold 0.3", corpus: "bin_small", task: "binary", params: P({ threshold: 0.3 }), compare: ["predictions"] },
+    { name: "a constant feature", data: { const: [3.5, 3.5, 3.5, 3.5, 3.5, 3.5, 3.5, 3.5], x: [0.1, 1.2, -0.4, 2.2, 0.3, -1.1, 1.9, 2.5], y: ["n", "y", "n", "y", "n", "n", "y", "y"] }, task: "binary", params: P(), compare: ["proba", "predictions"] },
+    { name: "extreme magnitudes (every feature about 1e150, on a line: not separable)", data: { a: [1e150, 2e150, 3e150, 4e150, 5e150, 6e150, 7e150, 8e150], b: [8e150, 7e150, 6e150, 5e150, 4e150, 3e150, 2e150, 1e150], y: ["n", "y", "n", "y", "y", "y", "n", "y"] }, task: "binary", params: P(), compare: ["proba", "predictions"], tol: 1e-6 },
+    { name: "extreme magnitudes (every feature about 1e-150, on a line: not separable)", data: { a: [1e-150, 2e-150, 3e-150, 4e-150, 5e-150, 6e-150, 7e-150, 8e-150], b: [8e-150, 7e-150, 6e-150, 5e-150, 4e-150, 3e-150, 2e-150, 1e-150], y: ["n", "y", "n", "y", "y", "y", "n", "y"] }, task: "binary", params: P(), compare: ["proba", "predictions"], tol: 1e-6 },
     // digits, multinomial (650 parameters, weakly regularized): the Newton polish ends 4.5e-6 from the exact
     // optimum in probability (scikit-learn's lbfgs: 1.3e-5); compared at 1e-5 (see divergences).
     { name: "ill-conditioned: digits, multinomial L2", corpus: "digits", task: "multiclass", params: P(), compare: ["proba"], tol: 1e-5 },

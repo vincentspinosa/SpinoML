@@ -50,6 +50,7 @@ const rowAggregate: OperationSpec = {
   columns: { min: 1, types: NUMERIC_TYPES },
   kind: "stateless",
   async apply(ds, cols, p, _s, ctx) {
+    if ((p.stats as string[]).length === 0) throw new Error("Choose at least one statistic.");
     const n = ds.rowIds.length;
     const { X, ok } = rowMatrix(cols, allRows(n));
     const taken = new Set(ds.columns.map((c) => c.meta.name));
@@ -138,7 +139,7 @@ const pcaFeatures: OperationSpec = {
   params: [
     { name: "mode", type: "enum", default: "integer", choices: ["integer", "variance_fraction"], basic: true },
     { name: "k", type: "int", default: 2, min: 1, dependsOn: { name: "mode", values: ["integer"] }, basic: true },
-    { name: "fraction", type: "number", default: 0.95, min: 0, max: 1, dependsOn: { name: "mode", values: ["variance_fraction"] } },
+    { name: "fraction", type: "number", default: 0.95, min: 0, max: 1, exclusiveMin: true, exclusiveMax: true, doc: "Strictly between 0 and 1, as scikit-learn (every component: mode integer, k = the number of columns).", dependsOn: { name: "mode", values: ["variance_fraction"] } },
     { name: "whiten", type: "bool", default: false },
     { name: "keepOriginal", type: "bool", default: false },
     { name: "prefix", type: "string", default: "PC" },

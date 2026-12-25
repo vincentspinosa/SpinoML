@@ -7,6 +7,7 @@
 import type { EngineExports } from "./types";
 import { alloc, readF64, readI32, writeF64 } from "./memory";
 import { seedPrng } from "./api";
+import { pow2ScaleOf } from "./linear-api";
 
 export class StatsError extends Error {
   constructor(
@@ -182,7 +183,13 @@ function pairs(x: ArrayLike<number>, y: ArrayLike<number>, label: string): [numb
 
 /** Pearson r, two-sided p (scipy.stats.pearsonr). */
 export function pearsonTest(ex: EngineExports, x: ArrayLike<number>, y: ArrayLike<number>): CorrelationTest {
-  const [a, b] = pairs(x, y, "pearson");
+  const [a0, b0] = pairs(x, y, "pearson");
+  // r and its p-value do not depend on the scale of each variable: values far from 1 are divided by a power
+  // of two (exact), so that the sums of squares neither overflow nor underflow (as scipy normalises).
+  const sa = pow2ScaleOf(a0);
+  const sb = pow2ScaleOf(b0);
+  const a = sa === 1 ? a0 : a0.map((v) => v / sa);
+  const b = sb === 1 ? b0 : b0.map((v) => v / sb);
   const out = alloc(ex, 16);
   check(ex.statPearsonTest(put(ex, a), put(ex, b), a.length, out), "pearson");
   const r = readF64(ex, out, 2);

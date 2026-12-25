@@ -127,6 +127,11 @@ describe("every chart kind (52; the 2 of the older Train page are refused)", () 
     const all = listChartKinds();
     expect(all.length).toBe(52);
     expect(listChartKinds("data").length).toBe(24);
+    // Step 0 (Tests Completeness Scan), S1: each kind says its purpose, and the filter keeps that purpose only.
+    for (const k of all) expect(["data", "model"], k.kind).toContain(k.purpose);
+    expect(listChartKinds("data").every((k) => k.purpose === "data")).toBe(true);
+    expect(listChartKinds("model").every((k) => k.purpose === "model")).toBe(true);
+    expect(listChartKinds("data").length + listChartKinds("model").length).toBe(all.length);
     const roc = all.find((k) => k.kind === "roc")!;
     expect([roc.sources, roc.needs_truth, roc.can_facet]).toEqual([["result", "outputs"], true, false]);
     expect(all.find((k) => k.kind === "histogram")).toMatchObject({ sources: ["dataset"], can_facet: true, columns: { min: 1, max: 1, numeric: true } });

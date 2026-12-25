@@ -606,6 +606,14 @@ def _estimator(p, classify):
         return LinearRegression()
     if a == "lasso":
         return Lasso(alpha=params.get("alpha", 1.0), max_iter=100000, tol=1e-12)
+    if a == "ridge":
+        from sklearn.linear_model import Ridge
+
+        return Ridge(alpha=params.get("alpha", 1.0))
+    if a == "elastic_net":
+        from sklearn.linear_model import ElasticNet
+
+        return ElasticNet(alpha=params.get("alpha", 1.0), l1_ratio=params.get("l1Ratio", 0.5), max_iter=100000, tol=1e-12)
     if a == "logistic_regression":
         return LogisticRegression(C=params.get("C", 1.0), max_iter=100000, tol=1e-12)
     raise ValueError(f"no deterministic reference for {a}")

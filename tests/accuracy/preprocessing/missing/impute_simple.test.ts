@@ -13,6 +13,7 @@ opSuite({
     }),
   ],
   edge: [
+    { name: "one training row", data: { a: [3], b: [4] }, columns: ["a", "b"], params: { strategy: "mean", fillValue: "0", addIndicator: false } },
     { name: "categorical most frequent (ties → smallest)", data: { c: ["b", "a", null, "b", "a", null] }, columns: ["c"], params: { strategy: "most_frequent", fillValue: "0", addIndicator: true } },
     { name: "categorical constant", data: { c: ["b", null, "a"] }, columns: ["c"], params: { strategy: "constant", fillValue: "unknown", addIndicator: false } },
     { name: "median of an even count", corpus: "edge_missing", columns: ["a", "b"], params: { strategy: "median", fillValue: "0", addIndicator: false } },

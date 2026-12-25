@@ -19,3 +19,6 @@ playwright-report/
 # OS files
 .DS_Store
 SDK Implementation.md
+Tests Completeness Scan.md
+Useless Tests found.md
+Human proof of working workflows.md

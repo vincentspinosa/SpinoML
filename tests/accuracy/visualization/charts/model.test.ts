@@ -15,7 +15,30 @@ const LOG = { maxIter: 100000, tol: 1e-12 };
 const flat = (m: number[][]) => m.flat();
 const item = (kind: string, setups: Array<[Setup, Record<string, unknown>?, string?]>, edge: Array<[Setup, Record<string, unknown>?, string?]>, pick: (d: AnyD, c: RunCtx) => number[], extra?: (d: AnyD, c: RunCtx, ex: EngineExports) => Record<string, unknown>, tol?: number, columns?: (s: Setup) => string[]) => {
   const mk = ([s, o, n]: [Setup, Record<string, unknown>?, string?]) => modelCase<AnyD>(kind, n ?? (o && Object.keys(o).length ? JSON.stringify(o) : ""), s, { options: o ?? {}, ...(columns ? { columns: columns(s) } : {}) }, pick, extra, tol);
-  return { cases: (): AnnexCase[] => setups.map(mk), edge: (): AnnexCase[] => edge.map(mk) };
+  return { cases: (): AnnexCase[] => setups.map(mk), edge: (): AnnexCase[] => [...edge, ...(EXTRA[kind] ?? [])].map(mk) };
+};
+// Step 0 (Tests Completeness Scan): the evaluation set other than "auto" (the chart must be drawn from the rows it names),
+// the metric option, and the bounds of the options.
+const TVT_REG = S("diabetes", "linear_regression", "target", { kind: "train_val_test", seed: 4 });
+const TVT_BIN = S("breast_cancer", "logistic_regression", "target", { kind: "train_val_test", seed: 4 }, LOG);
+const evalSets = (s: Setup): Array<[Setup, Record<string, unknown>, string]> => [[s, { evalSet: "validation" }, "evaluation set: validation"], [s, { evalSet: "test" }, "evaluation set: test"]];
+const EXTRA: Record<string, Array<[Setup, Record<string, unknown>?, string?]>> = {
+  pred_vs_actual: evalSets(TVT_REG),
+  residuals_vs_fitted: evalSets(TVT_REG),
+  residual_qq: evalSets(TVT_REG),
+  residual_hist: [...evalSets(TVT_REG).map(([s, o, n]) => [s, { ...o, bins: 10 }, n] as [Setup, Record<string, unknown>, string]), [S("diabetes", "ridge", "target", HO()), { bins: 200 }, "200 bins (the maximum)"]],
+  confusion: evalSets(TVT_BIN),
+  roc: evalSets(TVT_BIN),
+  pr: evalSets(TVT_BIN),
+  reliability: evalSets(TVT_BIN).map(([s, o, n]) => [s, { ...o, bins: 5, strategy: "uniform" }, n]),
+  proba_hist: [...evalSets(TVT_BIN).map(([s, o, n]) => [s, { ...o, bins: 10 }, n] as [Setup, Record<string, unknown>, string]), [S("breast_cancer", "logistic_regression", "target", HO(), LOG), { bins: 100 }, "100 bins (the maximum)"]],
+  threshold: evalSets(TVT_BIN),
+  importances: [[S("diabetes", "ridge", "target", NONE, { alpha: 0.5 }), { top: 1 }, "top 1 (the minimum)"], [S("diabetes", "ridge", "target", NONE, { alpha: 0.5 }), { top: 500 }, "top 500 (the maximum: every feature)"]],
+  cv_folds: [[S("diabetes", "ridge", "target", KF(5), { alpha: 0.3 }), { metric: "mae" }, "metric MAE"], [S("iris", "logistic_regression", "target", SKF(5), LOG), { metric: "balanced_accuracy" }, "metric balanced accuracy"]],
+  learning_curve: [[S("diabetes", "ridge", "target", KF(4), { alpha: 0.3 }), { metric: "mae" }, "metric MAE"]],
+  validation_curve: [[S("diabetes", "ridge", "target", KF(4), { alpha: 0.3 }), { param: "alpha", values: "0.1, 1", metric: "mae" }, "metric MAE"]],
+  biplot: [[S("wine", "pca", undefined, NONE), { maxArrows: 1 }, "1 arrow (the minimum)"], [S("wine", "pca", undefined, NONE), { maxArrows: 100 }, "100 arrows (the maximum: every feature)"]],
+  regularization_path: [[S("reg_small", "ridge", "y", NONE, { alpha: 1 }), { points: 100, decades: 12 }, "100 points over 12 decades (the maximums)"]],
 };
 
 // Regression runs (evaluation rows: the hold-out test set, or out-of-fold predictions of a cross-validation).
@@ -166,7 +189,9 @@ annexSuite({
     pdp_ice: (() => {
       const P: Array<[Setup, Record<string, unknown>, string]> = [
       [S("diabetes", "ridge", "target", NONE, { alpha: 0.5 }), { gridResolution: 10, iceLines: 5 }, "bmi"], [S("diabetes", "linear_regression", "target", NONE), { gridResolution: 7 }, "s5"], [S("wine", "knn_regressor", "proline", NONE, {}, undefined, ["alcohol", "malic_acid", "magnesium"]), { gridResolution: 12, iceLines: 4 }, "alcohol"], [S("reg_medium", "ridge", "y", NONE, { alpha: 1 }, 200), { gridResolution: 20, centered: true }, "x2"], [S("breast_cancer", "logistic_regression", "target", NONE, LOG, undefined, ["mean_radius", "mean_texture"]), { gridResolution: 8, iceLines: 3 }, "mean_texture"], [S("iris", "logistic_regression", "target", NONE, LOG, undefined, ["sepal_length_cm", "petal_length_cm"]), { gridResolution: 6, class: "2" }, "petal_length_cm"], [S("iris", "gaussian_nb", "target", NONE), { gridResolution: 5, class: "0" }, "sepal_width_cm"], [S("reg_small", "knn_regressor", "y", NONE, { nNeighbors: 3 }), { gridResolution: 100 }, "x3"], [S("bin_small", "knn_classifier", "y", NONE, { nNeighbors: 5 }), { gridResolution: 9, lowerPercentile: 0.1, upperPercentile: 0.8 }, "x1"], [S("diabetes", "ridge", "target", NONE, { alpha: 0.5 }), { gridResolution: 5, lowerPercentile: 0, upperPercentile: 1 }, "age"]];
-      const E: Array<[Setup, Record<string, unknown>, string]> = [[S("reg_small", "linear_regression", "y", NONE), { gridResolution: 2 }, "x1"]];
+      const E: Array<[Setup, Record<string, unknown>, string]> = [[S("reg_small", "linear_regression", "y", NONE), { gridResolution: 2 }, "x1"],
+        [S("diabetes", "ridge", "target", NONE, { alpha: 0.5 }), { gridResolution: 500, iceLines: 0 }, "bmi"], [S("diabetes", "ridge", "target", NONE, { alpha: 0.5 }), { gridResolution: 10, iceLines: 300 }, "bmi"],
+        [S("diabetes", "ridge", "target", NONE, { alpha: 0.5 }), { gridResolution: 10, lowerPercentile: 0.5, upperPercentile: 0.6 }, "bp"]];
       const mk = ([st, o, col]: [Setup, Record<string, unknown>, string]) => modelCase<AnyD>("pdp_ice", `${col} ${JSON.stringify(o)}`, st, { columns: [col], options: o }, (d) => [...d.grid, ...d.average, ...d.ice.flat()], undefined, 1e-8);
       return { cases: () => P.map(mk), edge: () => E.map(mk) };
     })(),

@@ -9,6 +9,7 @@ opSuite({
     ...["reg_small", "diabetes", "wine", "iris", "clusters"].flatMap((corpus) => [["+ 1", "log", "* 100"], ["^ 2", "sqrt"], ["- 3", "abs", "log10"], ["/ 7", "log2", "^ 0.5"]].map((operations) => ({ name: `${corpus}: ${operations.join(", ")}`, corpus, columns: Object.keys(corpusData(corpus)).slice(0, 3), params: { operations } }))),
   ],
   edge: [
+    { name: "a constant column", corpus: "edge_constant", columns: ["const"], params: { operations: ["log10"] } },
     { name: "log of 0 and negatives → missing", data: { a: [0, -1, 1, 1000, null] }, columns: ["a"], params: { operations: ["log10"] } },
     { name: "square root of a negative → missing", data: { a: [-4, 4, 0, -0.5] }, columns: ["a"], params: { operations: ["sqrt"] } },
     { name: "division by 0 → missing", data: { a: [1, 0, -2] }, columns: ["a"], params: { operations: ["/ 0"] } },

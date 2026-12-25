@@ -153,6 +153,7 @@ const dateParts: OperationSpec = {
   kind: "stateless",
   async apply(ds, cols, p) {
     const parts = p.parts as Part[];
+    if (parts.length === 0) throw new Error("Choose at least one date part.");
     for (const x of parts) if (!PARTS.includes(x)) throw new Error(`Unknown date part "${x}" (${PARTS.join(", ")}).`);
     const taken = new Set(ds.columns.map((c) => c.meta.name));
     const insertAfter = new Map<string, ColumnData[]>();

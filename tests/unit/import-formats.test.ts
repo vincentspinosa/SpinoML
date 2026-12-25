@@ -157,3 +157,26 @@ describe("preview = commit", () => {
     expect(preview.find((p) => p.columnName === "prix")?.rule).toContain("number_format");
   });
 });
+
+// Step 0 (Tests Completeness Scan), N7: every file input that takes a dataset (it accepts .csv) also accepts
+// .tsv and .txt, so a new upload element cannot forget a documented format.
+describe("every dataset upload accepts CSV, TSV and TXT", () => {
+  it("the accept lists of the pages", async () => {
+    const fs = await import("node:fs");
+    const path = await import("node:path");
+    const root = path.resolve(path.dirname((await import("node:url")).fileURLToPath(import.meta.url)), "../../src/ui");
+    const files: string[] = [];
+    const walk = (d: string) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) walk(p); else if (/\.tsx$/.test(e.name)) files.push(p); } };
+    walk(root);
+    const bad: string[] = [];
+    let seen = 0;
+    for (const f of files) for (const m of fs.readFileSync(f, "utf8").matchAll(/accept="([^"]*)"/g)) {
+      const list = m[1]!.split(",").map((s) => s.trim());
+      if (!list.includes(".csv")) continue;
+      seen++;
+      for (const ext of [".tsv", ".txt"]) if (!list.includes(ext)) bad.push(`${path.relative(root, f)}: ${ext} missing in "${m[1]}"`);
+    }
+    expect(seen).toBeGreaterThanOrEqual(3);
+    expect(bad).toEqual([]);
+  });
+});

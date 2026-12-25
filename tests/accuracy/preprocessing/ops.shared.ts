@@ -52,6 +52,8 @@ export interface OpCase {
   tol?: number;
   /** Do not compare input-row positions (operations that build new rows: group by, pivot, melt). */
   noRows?: boolean;
+  /** SpinoML must refuse this input with a message matching this pattern (the reference raises too, or the value has no meaning); nothing is compared. */
+  refuse?: RegExp;
 }
 
 function datetimeValue(s: string): { epochMs: number; offsetMinutes: number | null; naive: boolean } {
@@ -152,7 +154,13 @@ export function opSuite(spec: {
 }): void {
   const tol = spec.tol ?? 1e-12;
   const url = new URL(`./${spec.op}.test.ts`, import.meta.url).href;
-  const batch = async (cases: OpCase[], kind: "parity" | "edge" | "fuzz", fuzzName?: string) => {
+  const batch = async (all: OpCase[], kind: "parity" | "edge" | "fuzz", fuzzName?: string) => {
+    for (const c of all.filter((x) => x.refuse)) {
+      await expect(runSpino(c, spec.op), `${spec.op} — ${c.name}: must be refused`).rejects.toThrow(c.refuse!);
+      expectParity(url, { area: "operation", id: spec.op, kind, case: c.name, actual: [1], expected: [1], tol });
+    }
+    const cases = all.filter((x) => !x.refuse);
+    if (!cases.length) return;
     const got: Array<{ table: Table; train: number[] | null }> = [];
     for (const c of cases) got.push(await runSpino(c, spec.op));
     const ref = runReference<{ results: Array<Table | { error: string }> }>(spec.script ?? "preprocessing/ops.py", {
@@ -204,4 +212,42 @@ export function randomTexts(r: () => number, n: number, opts: { missing?: number
   // At least one text value, so the column is typed as text (an all-missing column would be numeric).
   if (!out.some((v) => v !== null)) out[0] = "a";
   return out;
+}
+
+/**
+ * Model-based feature selection (rfe, rfecv, sequential_select, select_from_model) with the models that
+ * have no deterministic scikit-learn counterpart (random draws, or no coefficients): properties only —
+ * models without coefficients or importances are refused where the selection ranks by them (opts.importances);
+ * the selection runs, keeps between 1 and `max` features of the inputs (exactly `max` when `exact`), and
+ * gives the same selection twice.
+ */
+export function selectionProperties(op: string, params: (algorithm: string) => Params, opts: { max: number; exact: boolean; importances?: boolean }): void {
+  const REG = ["svr", "knn_regressor", "decision_tree_regressor", "random_forest_regressor", "gradient_boosting_regressor", "mlp"];
+  const CLS = ["svc", "knn_classifier", "gaussian_nb", "decision_tree_classifier", "random_forest_classifier", "gradient_boosting_classifier", "mlp"];
+  const features = ["x1", "x2", "x3", "x4"];
+  const NO_IMPORTANCES = ["svr", "svc", "knn_regressor", "knn_classifier", "gaussian_nb", "mlp"];
+  const reg = corpusData("reg_small");
+  const bin = corpusData("bin_small");
+  const cls: Data = { ...bin, y: bin.y!.map((v) => (v === 1 ? "yes" : "no")) };
+  describe(`${op} with the other models (properties: no deterministic reference)`, () => {
+    beforeAll(async () => void (await engine()));
+    for (const [task, algorithm] of [...REG.map((a) => ["regression", a] as const), ...CLS.map((a) => ["classification", a] as const)]) {
+      it(`${algorithm} (${task})`, async () => {
+        const c: OpCase = { name: algorithm, data: task === "regression" ? reg : cls, columns: features, params: params(algorithm), roles: { y: "target" } };
+        // Selections ranked by the model's coefficients or importances refuse the models that have neither (as scikit-learn).
+        if (opts.importances && NO_IMPORTANCES.includes(algorithm)) {
+          await expect(runSpino(c, op), `${op} with ${algorithm}`).rejects.toThrow(/neither coefficients nor feature importances/);
+          return;
+        }
+        const a = await runSpino(c, op);
+        const b = await runSpino(c, op);
+        const kept = a.table.names.filter((n) => features.includes(n));
+        expect(kept.length, `${op} with ${algorithm}: features kept`).toBeGreaterThanOrEqual(1);
+        if (opts.exact) expect(kept.length).toBe(opts.max);
+        else expect(kept.length).toBeLessThanOrEqual(opts.max);
+        expect(b.table.names, `${op} with ${algorithm}: the same selection twice`).toEqual(a.table.names);
+        expect(a.table.names).toContain("y");
+      }, 300_000);
+    }
+  });
 }

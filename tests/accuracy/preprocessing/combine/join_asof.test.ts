@@ -17,6 +17,8 @@ opSuite({
     { name: "keys out of order on the left", data: { time: [7, 1, 12, 3], v: [1, 2, 3, 4] }, others, columns: [], params: { other: "quotes", leftKey: "time", rightKey: "t", direction: "backward", leftBy: [], rightBy: [], tolerance: null, allowExactMatches: true, suffix: "_right" } },
   ],
   edge: [
+    { name: "tolerance 0: exact matches only", data: TRADES, others, columns: [], params: { other: "quotes", leftKey: "time", rightKey: "t", direction: "backward", leftBy: [], rightBy: [], tolerance: 0, allowExactMatches: true, suffix: "_right" } },
+    { name: "a missing key → refused (pandas: merge keys contain null values)", data: { time: [2, null, 7] }, others, columns: [], params: { other: "quotes", leftKey: "time", rightKey: "t", direction: "backward", leftBy: [], rightBy: [], tolerance: null, allowExactMatches: true, suffix: "_right" }, refuse: /missing/i },
     { name: "nothing earlier", data: { time: [-5] }, others, columns: [], params: { other: "quotes", leftKey: "time", rightKey: "t", direction: "backward", leftBy: [], rightBy: [], tolerance: null, allowExactMatches: true, suffix: "_right" } },
     { name: "equal distance (nearest takes the earlier)", data: { time: [3.5, 9] }, others, columns: [], params: { other: "quotes", leftKey: "time", rightKey: "t", direction: "nearest", leftBy: [], rightBy: [], tolerance: null, allowExactMatches: true, suffix: "_right" } },
   ],

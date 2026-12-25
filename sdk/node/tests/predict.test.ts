@@ -259,3 +259,29 @@ describe("several models (C) and prediction runs (D)", () => {
     await expect(PredictionRun.load(writeFile(dir, "nope.json", "{}"))).rejects.toThrow();
   });
 });
+
+// Step 0 (Tests Completeness Scan), S5 (G7 in NodeJS): a row to predict with a missing cell. A model without
+// an imputing step refuses it with the column named; a model whose script imputes gives the imputed row's
+// prediction.
+describe("a missing cell in the rows to predict (S5)", () => {
+  const text = (rows: string[]) => `x1,x2,y\n${rows.join("\n")}\n`;
+  const train = Array.from({ length: 40 }, (_, i) => `${(i * 0.7) % 9},${(i * 1.3) % 5},${((i * 0.7) % 9) * 2 - ((i * 1.3) % 5)}`);
+  it("without an imputing step: refused, the column named", async () => {
+    const d = await Dataset.fromText(text(train), { name: "t.csv" });
+    const r = await new Ridge().train("y", d, { baselines: false });
+    const holed = await Dataset.fromText(text(["1,,3", "2,1,3"]), { name: "h.csv" });
+    await expect(r.model.predict(holed)).rejects.toThrow(/missing.*x2|x2.*missing/i);
+  });
+
+  it("with an imputing step in the script: the missing cell is imputed by the saved step", async () => {
+    const d = await Dataset.fromText(text(train), { name: "t.csv" });
+    const script = new DataScript().add("impute_simple", { columns: ["x2"], strategy: "mean" });
+    const r = await new Ridge().train("y", d, { script, baselines: false, protocol: { kind: "none" } });
+    const mean = train.map((l) => Number(l.split(",")[1])).reduce((a, b) => a + b, 0) / train.length;
+    const holed = await Dataset.fromText(text(["1,,3", "2,1.5,3"]), { name: "h.csv" });
+    const filled = await Dataset.fromText(text([`1,${mean},3`, "2,1.5,3"]), { name: "f.csv" });
+    const a = await r.model.predict(holed, null, { data_state: "raw" });
+    const b = await r.model.predict(filled, null, { data_state: "raw" });
+    expect(a.predictions[0]).toBeCloseTo(b.predictions[0] as number, 12);
+  });
+});

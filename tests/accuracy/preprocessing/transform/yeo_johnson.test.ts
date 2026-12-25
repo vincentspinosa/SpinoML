@@ -16,6 +16,9 @@ opSuite({
     }),
   ],
   edge: [
+    { name: "a constant column", data: { a: [3, 3, 3, 3] }, columns: ["a"], params: { lambda: 0.7, standardize: false } },
+    { name: "one training row, λ given", data: { a: [-4] }, columns: ["a"], params: { lambda: 0.7, standardize: false } },
+    { name: "extreme magnitudes, λ given", corpus: "edge_magnitudes", columns: ["tiny", "mixed"], params: { lambda: 0.5, standardize: false } },
     { name: "λ = 0 and 2 (log branches)", data: { a: [-3, -1, 0, 1, 3] }, columns: ["a"], params: { lambda: 0, standardize: false } },
     { name: "λ = 2", data: { a: [-3, -1, 0, 1, 3] }, columns: ["a"], params: { lambda: 2, standardize: false } },
     { name: "missing values", corpus: "edge_missing", columns: ["a"], params: { lambda: 0.7, standardize: true } },

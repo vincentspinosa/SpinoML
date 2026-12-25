@@ -12,6 +12,10 @@ opSuite({
     { name: "reg_medium, −1 decimals (tens)", corpus: "reg_medium", columns: ["x1", "x2"], params: { decimals: -1 } },
   ],
   edge: [
+    { name: "−10 decimals (the minimum)", data: { a: [123456789012, -98765432109, 4.9e9, 5e9, 1.5e10, 0] }, columns: ["a"], params: { decimals: -10 } },
+    { name: "15 decimals (the maximum)", corpus: "edge_magnitudes", columns: ["tiny", "mixed"], params: { decimals: 15 } },
+    { name: "15 decimals on ordinary values", corpus: "diabetes", columns: ["age", "bmi"], params: { decimals: 15 } },
+    { name: "missing values stay missing", corpus: "edge_missing", columns: ["a", "b"], params: { decimals: 2 } },
     { name: "halves and binary near-halves", data: { a: [0.5, 1.5, 2.5, -0.5, -1.5, -2.5, 2.675, 1.005, 0.125, 0.375, 1.0049999999999999, 1e300, 5e-324, null] }, columns: ["a"], params: { decimals: 2 } },
     { name: "halves, 0 decimals", data: { a: [0.5, 1.5, 2.5, -0.5, -1.5, -2.5, 4503599627370495.5, 0.49999999999999994] }, columns: ["a"], params: { decimals: 0 } },
   ],

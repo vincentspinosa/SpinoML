@@ -152,9 +152,9 @@ const selectUnivariate: OperationSpec = {
       const classes = [...new Set(labels)].sort();
       return { ids: labels.map((v) => classes.indexOf(v)), c: classes.length };
     };
-    if (p.score === "chi2" || String(p.score).startsWith("mutual_info")) {
-      if (ok.some((v) => !v)) throw new Error(`${p.score} needs features without missing values on training rows: impute first.`);
-    }
+    // Every score needs complete rows (as scikit-learn): the F-tests' p-values use the number of rows.
+    if (ok.some((v) => !v)) throw new Error(`${p.score} needs features without missing values on training rows: impute first.`);
+    if (rows.length < 3) throw new Error(`${p.score} needs at least 3 training rows (${rows.length} here).`);
     if (p.score === "chi2") {
       const { ids, c } = classIds();
       scores = p2.chi2Scores(ctx.exports, X, rows.length, k, ids, c);

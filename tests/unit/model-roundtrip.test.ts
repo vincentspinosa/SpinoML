@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 import { instantiateEngine } from "../../src/engine/load";
 import type { EngineExports } from "../../src/engine/types";
 import { importCsvBytes } from "../../src/preprocessing/import/import-file";
-import { getAlgorithm, isClassificationTask, listAlgorithms, type AlgorithmSpec } from "../../src/models/registry";
+import { getAlgorithm, isClassificationTask, listAlgorithms, resolveAlgorithmParams, type AlgorithmSpec } from "../../src/models/registry";
 import { runExperiment, type EvaluationProtocol, type ExperimentResult } from "../../src/evaluation/protocol";
 import { buildModelFileV2, predictWithModelFile, type ModelPrediction } from "../../src/evaluation/model-file";
 import { modelJsonText } from "../../src/registry/formats";
@@ -209,4 +209,121 @@ describe("preprocessing travels with the model", () => {
       expect(onRaw.predictions, a.label).toEqual(onProcessed.predictions);
     }
   });
+});
+
+/**
+ * Step 0 (Tests Completeness Scan), G7: a row to predict with a missing cell. With an imputing step in the
+ * model (the cases above: the raw rows have gaps in x1), it is imputed by the saved step. Without one, it is
+ * refused clearly, never predicted with a 0 or a NaN: the same rule as training (src/training/matrix.ts).
+ */
+describe("a missing cell in the rows to predict, without an imputing step (G7)", () => {
+  for (const a of algorithms.filter((x) => x.supports.predictsNewData)) {
+    const kind = kindOf(a);
+    it(`${a.id}: refused with the column named`, async () => {
+      const tutorial = await load(fs.readFileSync(path.join(root, "src/assets/breast-cancer-dataset.csv"), "utf8"), "tutorial");
+      const numeric = await load(numericCsv(80), "numeric");
+      const ds = kind === "classification" ? tutorial : numeric;
+      const roles = kind === "classification" ? rolesFor(tutorial, "diagnosis", []) : kind === "regression" ? rolesFor(numeric, "y", []) : rolesFor(numeric, null, ["y"]);
+      const { file } = await roundTrip(a, kind, ds, roles);
+      const text = kind === "classification" ? fs.readFileSync(path.join(root, "src/assets/breast-cancer-dataset.csv"), "utf8") : numericCsv(80);
+      const lines = text.trim().split("\n");
+      const header = lines[0]!.split(",").map((h) => h.replace(/"/g, ""));
+      const col = kind === "classification" ? header.findIndex((h) => h !== "id" && h !== "diagnosis") : 1;
+      const cells = lines[2]!.split(",");
+      cells[col] = "";
+      lines[2] = cells.join(",");
+      const holed = await load(lines.join("\n") + "\n", "holed");
+      await expect(predictNewData(ex, file, holed, { metrics: false })).rejects.toThrow(new RegExp(`missing.*${header[col]}|${header[col]}.*missing`, "i"));
+    });
+  }
+});
+
+/**
+ * Step 0 (Tests Completeness Scan), G8 for the models: each active parameter of each algorithm, changed from
+ * its default to another valid value, changes the fitted model's outputs on a small dataset. A parameter that
+ * legitimately has no effect here is listed with the reason; any other one was accepted and dropped.
+ */
+describe("every model parameter reaches the fit (G8)", () => {
+  /** Parameters with no effect on this dataset, and why (each reason was checked). */
+  const NO_EFFECT_HERE: Record<string, string> = {
+    "linear_regression.inference": "only adds the inference table; the predictions are the same",
+    "linear_regression.confidenceLevel": "only changes the inference table's intervals",
+    "ridge.alphaSelection": "leave-one-out picks α = 1 among the default α 0.1, 1, 10: the default fixed α",
+    "lasso.tol": "converged: a looser tolerance stops at the same solution", "lasso.maxIter": "converged before the limit", "lasso.seed": "used only with selection = random",
+    "elastic_net.tol": "converged: a looser tolerance stops at the same solution", "elastic_net.maxIter": "converged before the limit", "elastic_net.seed": "used only with selection = random",
+    "logistic_regression.multiClass": "a binary target: one-vs-rest and multinomial are the same model", "logistic_regression.maxIter": "converged before the limit",
+    "svc.shrinking": "a speed heuristic of the solver: the same optimum", "svc.decisionFunctionShape": "a binary target: one-vs-rest and one-vs-one are the same decision", "svc.seed": "used only by Platt scaling (probability = true)",
+    "svr.shrinking": "a speed heuristic of the solver: the same optimum", "svr.seed": "no random step in the default solver",
+    "knn_regressor.metric": "the default Minkowski distance with p = 2 is the Euclidean distance", "knn_regressor.algorithm": "kd-tree and brute force find the same neighbours (exact search)",
+    "knn_classifier.metric": "the default Minkowski distance with p = 2 is the Euclidean distance", "knn_classifier.algorithm": "kd-tree and brute force find the same neighbours (exact search)",
+    "decision_tree_regressor.seed": "no random step with every feature and the best splitter",
+    "decision_tree_classifier.classWeight": "a full-depth tree ends in pure leaves: weights change neither the splits here nor the leaf classes",
+    "decision_tree_classifier.seed": "no random step with every feature and the best splitter",
+    "random_forest_regressor.oobScore": "only computes the out-of-bag score", "random_forest_classifier.oobScore": "only computes the out-of-bag score",
+    "gradient_boosting_regressor.validationFraction": "used only with early stopping (n_iter_no_change)", "gradient_boosting_regressor.tol": "used only with early stopping", "gradient_boosting_regressor.seed": "no random step with subsample 1 and every feature",
+    "gradient_boosting_classifier.validationFraction": "used only with early stopping (n_iter_no_change)", "gradient_boosting_classifier.tol": "used only with early stopping", "gradient_boosting_classifier.seed": "no random step with subsample 1 and every feature",
+    "mlp.alphaDropout": "used only with SELU and a dropout above 0", "mlp.optimizer": "AdamW with the default weight decay 0 is Adam", "mlp.warmupStartFactor": "used only with warm-up epochs above 0",
+    "mlp.classificationLoss": "a classification setting (the MLP is a regressor here)", "mlp.labelSmoothing": "a classification setting", "mlp.classWeight": "a classification setting", "mlp.threshold": "a classification setting",
+    "kmeans.nInit": "every start reaches the same partition of these data", "kmeans.maxIter": "converged before the limit", "kmeans.tol": "converged: the same partition",
+    "agglomerative.cophenetic": "only computes the cophenetic correlation", "agglomerative.connectivity": "the nearest-neighbour graph keeps the same two clusters on these data",
+    "gaussian_mixture.tol": "converged: the same labels", "gaussian_mixture.maxIter": "converged before the limit", "gaussian_mixture.nInit": "every start reaches the same mixture on these data",
+  };
+  /** Base settings where the factory ones make every variant trivial on these data (DBSCAN: every row noise at ε 0.5). */
+  const BASE: Record<string, Record<string, unknown>> = { dbscan: { eps: 1.2 } };
+  const n = 60;
+  const X: number[] = [];
+  const yr: number[] = [];
+  const yc: number[] = [];
+  // Noisy targets (a deterministic 20 % of the classes flipped), and the outputs read on new rows (Xnew), so
+  // that a setting which changes the fit is seen even where every variant fits the training rows exactly.
+  const Xnew: number[] = [];
+  for (let i = 0; i < n; i++) {
+    const a = Math.sin(i * 0.37) * 3, b = Math.cos(i * 0.11) * 2, c = ((i * 7) % 13) / 4;
+    X.push(a, b, c);
+    yr.push(2 * a - b + 0.5 * c * c + Math.cos(i * 0.9) * 2);
+    yc.push((a + 0.3 * b > 0.2 ? 1 : 0) ^ ((i * 37) % 10 < 2 ? 1 : 0));
+    Xnew.push(Math.sin(i * 0.53 + 1) * 3.5, Math.cos(i * 0.29 + 2) * 2.5, ((i * 11) % 17) / 4);
+  }
+  function other(p: import("../../src/core/params").ParamSpec): unknown {
+    const d = p.default as unknown;
+    if (p.type === "bool") return !d;
+    if (p.type === "enum") return (p.choices ?? []).find((c) => c !== d) ?? null;
+    if (p.type === "seed") return d === "0" || d === 0 ? "7" : "0";
+    if (p.type === "number" || p.type === "int") {
+      const base = typeof d === "number" ? d : p.min !== undefined ? p.min + 1 : 1;
+      const ok = (v: number) => (p.type !== "int" || Number.isInteger(v)) && (p.min === undefined || (p.exclusiveMin ? v > p.min : v >= p.min)) && (p.max === undefined || (p.exclusiveMax ? v < p.max : v <= p.max)) && v !== d;
+      return [base * 2, base + 1, base / 2, base - 1, p.min, p.max].find((v) => typeof v === "number" && ok(v)) ?? null;
+    }
+    return null;
+  }
+  for (const a of listAlgorithms()) {
+    it(`${a.id}`, () => {
+      const task = a.family === "classification" ? "binary" : a.family === "regression" ? "regression" : a.family === "clustering" ? "clustering" : a.family === "anomaly" ? "anomaly" : "decomposition";
+      const input = { X, nFeatures: 3, nRows: n, task, ...(task === "binary" ? { y: yc, nClasses: 2 } : task === "regression" ? { y: yr } : {}) } as never;
+      const defaults = resolveAlgorithmParams(a, BASE[a.id] ?? {});
+      const outputs = (params: Record<string, unknown>) => {
+        const fit = a.fit(ex, input, params as never);
+        const o = a.supports.predictsNewData ? a.predict(ex, fit.state, Xnew) : fit.trainOutput!;
+        return JSON.stringify(o, (_, v) => (typeof v === "bigint" ? String(v) : v));
+      };
+      const base = outputs(defaults);
+      const noEffect: string[] = [];
+      for (const p of a.params) {
+        if (p.dependsOn && !p.dependsOn.values.includes(defaults[p.dependsOn.name] as never)) continue;
+        // G6: a seed other than the default is also tried at 0, which must not be replaced by the default seed.
+        const zero = /seed/i.test(p.name) && p.default !== 0 && p.default !== "0" ? [p.type === "seed" ? "0" : 0] : [];
+        for (const v of [other(p), ...zero]) {
+          if (v === null || v === undefined) continue;
+          let changed: string;
+          try {
+            changed = outputs(resolveAlgorithmParams(a, { ...defaults, [p.name]: v }));
+          } catch {
+            continue; // refused for this dataset: an effect
+          }
+          if (changed === base && !NO_EFFECT_HERE[`${a.id}.${p.name}`]) noEffect.push(`${a.id}.${p.name} = ${JSON.stringify(v)}`);
+        }
+      }
+      expect(noEffect, "parameters with no effect (dropped, or to be listed in NO_EFFECT_HERE with the reason)").toEqual([]);
+    }, 300_000);
+  }
 });

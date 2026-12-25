@@ -23,6 +23,10 @@ modelSuite({
     ]),
   ],
   edge: [
+    { name: "distance threshold 0: every distinct row its own cluster", data: { a: [0, 1, 3, 7], b: [0, 0, 1, 1] }, task: "clustering", params: { nClusters: null, linkage: "single", metric: "euclidean", cophenetic: false, distanceThreshold: 0, connectivity: "none", nNeighbors: 10 }, compare: ["labels"] },
+    { name: "extreme magnitudes (1e100)", data: { a: [1e100, 2e100, 3e100, 10e100, 11e100, 12e100], b: [1e100, 1.5e100, 1e100, 10e100, 10.5e100, 11e100] }, task: "clustering", params: { nClusters: 2, linkage: "ward", metric: "euclidean", cophenetic: false, distanceThreshold: null, connectivity: "none", nNeighbors: 10 }, compare: ["labels"] },
+    { name: "a constant feature", data: { c: [1, 1, 1, 1, 1, 1], x: [0, 0.2, 0.4, 5, 5.2, 5.4] }, task: "clustering", params: { nClusters: 2, linkage: "ward", metric: "euclidean", cophenetic: false, distanceThreshold: null, connectivity: "none", nNeighbors: 10 }, compare: ["labels"] },
+    { name: "tied merge distances (single linkage)", data: { a: [0, 1, 2, 3, 10, 11], b: [0, 0, 0, 0, 0, 0] }, task: "clustering", params: { nClusters: 2, linkage: "single", metric: "euclidean", cophenetic: false, distanceThreshold: null, connectivity: "none", nNeighbors: 10 }, compare: ["labels"] },
     { name: "distance threshold", corpus: "clusters", task: "clustering", params: { nClusters: null, linkage: "ward", metric: "euclidean", cophenetic: false, distanceThreshold: 30, connectivity: "none", nNeighbors: 10 }, compare: ["labels"] },
     { name: "every row its own cluster", data: { a: [0, 1, 3], b: [0, 0, 0] }, task: "clustering", params: { nClusters: 3, linkage: "single", metric: "euclidean", cophenetic: false, distanceThreshold: null, connectivity: "none", nNeighbors: 10 }, compare: ["labels"] },
   ],

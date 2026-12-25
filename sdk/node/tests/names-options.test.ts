@@ -132,3 +132,49 @@ describe("Model", () => {
     expect(Model.list({ include_baselines: true }).length).toBe(26);
   });
 });
+
+// Step 0 (Tests Completeness Scan), S3 and S1: the error model. SpinoMLError is the parent of every error the
+// package throws, with a code, the original error as `cause` when one is wrapped, and the closest names as
+// `suggestions` where a name was not found.
+describe("errors (S3)", () => {
+  it("every exported error class extends SpinoMLError and has a stable code", async () => {
+    const errors = await import("../src/internal/errors");
+    const root = await import("../src/index");
+    const classesOf = Object.entries(errors).filter(([, v]) => typeof v === "function" && /Error$/.test(String((v as { name?: string }).name)));
+    expect(classesOf.length).toBeGreaterThan(20);
+    for (const [name, C] of classesOf) {
+      expect((root as Record<string, unknown>)[name], `${name} is exported by "spinoml"`).toBe(C);
+      if (name === "SpinoMLError") continue;
+      expect((C as { prototype: unknown }).prototype instanceof errors.SpinoMLError, name).toBe(true);
+    }
+    const e = new errors.ColumnNotFoundError('Column "x11" not found.', { column: "x11", suggestions: ["x1"] });
+    expect(e).toBeInstanceOf(errors.SpinoMLError);
+    expect(e.code).toBe("COLUMN_NOT_FOUND");
+    expect(e.name).toBe("ColumnNotFoundError");
+    expect(e.details.suggestions).toEqual(["x1"]);
+  });
+
+  it("cause: a file error wraps the operating system's error", async () => {
+    const { Dataset } = await import("../src/data/index");
+    const { FileError, SpinoMLError } = await import("../src/internal/errors");
+    const err = await Dataset.load("/no/such/folder/data.csv").then(() => null, (x: unknown) => x);
+    expect(err).toBeInstanceOf(FileError);
+    expect(err).toBeInstanceOf(SpinoMLError);
+    expect((err as InstanceType<typeof FileError>).details.errno).toBe("ENOENT");
+    expect((err as Error).cause, "the original error is kept").toBeTruthy();
+  });
+
+  it("suggestions: an unknown column names the closest ones", async () => {
+    const { Dataset } = await import("../src/data/index");
+    const { ColumnNotFoundError } = await import("../src/internal/errors");
+    const d = await Dataset.fromText("x1,x2,y\n1,2,3\n4,5,6\n", { name: "s.csv" });
+    let err: unknown = null;
+    try {
+      d.setTarget("x11");
+    } catch (x) {
+      err = x;
+    }
+    expect(err).toBeInstanceOf(ColumnNotFoundError);
+    expect((err as InstanceType<typeof ColumnNotFoundError>).details.suggestions).toContain("x1");
+  });
+});

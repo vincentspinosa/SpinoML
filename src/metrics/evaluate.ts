@@ -87,7 +87,32 @@ function scoped<T>(ex: EngineExports, f: () => T): T {
 }
 
 export function evaluateMetrics(ex: EngineExports, input: MetricInput, options: EvaluateOptions = {}): MetricReport {
-  return scoped(ex, () => evaluateInner(ex, input, options));
+  const kept = finiteRows(input);
+  if (!kept) return scoped(ex, () => evaluateInner(ex, input, options));
+  // Rows with a non-finite output (NaN, ±∞: for example a diverged model) are left out, as missing values
+  // are: every metric is computed on the same rows, and the ranking metrics never see a NaN score.
+  const r = scoped(ex, () => evaluateInner(ex, subsetInput(input, kept.rows), options));
+  const note = `${kept.dropped} row(s) with a non-finite value left out.`;
+  return { ...r, metrics: r.metrics.map((m) => ({ ...m, note: m.note ? `${m.note} ${note}` : note })) };
+}
+
+/** The rows whose every value is finite (null when there are all of them). */
+function finiteRows(input: MetricInput): { rows: number[]; dropped: number } | null {
+  const n = input.yPred?.length ?? input.yTrue?.length ?? 0;
+  const ok = new Array<boolean>(n).fill(true);
+  const mark = (v: number[] | undefined, w = 1) => {
+    if (!v) return;
+    for (let i = 0; i < v.length; i++) if (!Number.isFinite(v[i]!)) ok[Math.floor(i / w)] = false;
+  };
+  mark(input.yTrue);
+  mark(input.yPred);
+  mark(input.proba, input.k ?? 1);
+  mark(input.scores);
+  mark(input.X, input.nFeatures ?? 1);
+  mark(input.lower);
+  mark(input.upper);
+  const rows = ok.flatMap((v, i) => (v ? [i] : []));
+  return rows.length === n ? null : { rows, dropped: n - rows.length };
 }
 
 function evaluateInner(ex: EngineExports, input: MetricInput, options: EvaluateOptions): MetricReport {

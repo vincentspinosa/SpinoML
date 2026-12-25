@@ -11,6 +11,8 @@ opSuite({
     }),
   ],
   edge: [
+    { name: "exponent 0: every value 1 (0 ^ 0 = 1, as numpy)", corpus: "edge_nonpositive", columns: ["with_zero", "positive"], params: { exponent: 0, shift: 0 } },
+    { name: "a constant column", corpus: "edge_constant", columns: ["const", "near_const"], params: { exponent: 2, shift: 0 } },
     { name: "shift then root", corpus: "edge_nonpositive", columns: ["with_negative"], params: { exponent: 0.5, shift: 3 } },
     { name: "overflow → missing", corpus: "edge_magnitudes", columns: ["huge", "tiny"], params: { exponent: 2 } },
     { name: "zero to a negative power → missing", data: { a: [0, 1, -2, null] }, columns: ["a"], params: { exponent: -2 } },

@@ -11,6 +11,8 @@ opSuite({
     { name: "edge_text, minCount 2", corpus: "edge_text", columns: ["text"], params: { minCount: 2, label: "rare" } },
   ],
   edge: [
+    { name: "a constant column", data: { w: ["a", "a", "a"] }, columns: ["w"], params: { minCount: 2, label: "rare" } },
+    { name: "one training row", data: { w: ["a"] }, columns: ["w"], params: { minCount: 2, label: "rare" } },
     { name: "missing values stay missing; unseen → label", data: CATS, columns: ["w"], params: { minCount: 2, label: "Other" }, split: true },
     { name: "label equal to an existing category", data: CATS, columns: ["w"], params: { minCount: 3, label: "x" } },
   ],

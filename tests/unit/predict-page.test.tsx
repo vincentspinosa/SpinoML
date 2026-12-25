@@ -106,6 +106,31 @@ describe("Predict", () => {
     expect(r.thresholdApplied).toBe(0.9);
     expect(r.classLabels!.length).toBe(2);
     expect(r.metrics).not.toBeNull();
+    // Step 0 (Tests Completeness Scan), N9: the downloaded CSV uses the threshold shown: the second class
+    // exactly where its probability is at least 0.9.
+    const lines = pr.newPredictionsCsv(r).trim().split("\n");
+    const head = lines[0]!.split(",");
+    const pi = head.indexOf(`proba_${r.classLabels![1]}`);
+    expect(pi).toBeGreaterThan(0);
+    for (const l of lines.slice(1)) {
+      const c = l.split(",");
+      expect(c[1], l).toBe(Number(c[pi]) >= 0.9 ? String(r.classLabels![1]) : String(r.classLabels![0]));
+    }
+  });
+
+  it("a new row with a missing cell is refused with the column named, never predicted with 0 or NaN (N12)", async () => {
+    const m = await trainModel("y", "linear_regression");
+    await pr.addSessionModel(m.id);
+    const holed = await createDataset({ id: "h", rowCount: 2, columns: [{ ...f("x", [1, 2]), valid: [true, false] }] });
+    workspace.value = addImportedDataset(workspace.value, { name: "holed.csv", dataset: holed }).workspace;
+    pr.dataDatasetId.value = "h";
+    const ck = pr.checks.value.get(pr.models.value[0]!.key);
+    await pr.makePredictions();
+    const s = pr.predictState.value;
+    const msg = [s?.error, s?.runs[0]?.error, ...(ck?.errors ?? [])].filter(Boolean).join(" ");
+    expect(msg).toMatch(/missing/i);
+    expect(msg).toMatch(/\bx\b/);
+    expect(s?.runs[0]?.result ?? null).toBeNull();
   });
 
   it("several models on the same rows: one card each and the metrics side by side", async () => {

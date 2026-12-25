@@ -25,6 +25,11 @@ modelSuite({
     { name: "reg_small, ε 1.5", corpus: "reg_small", task: "clustering", features: ["x1", "x2", "x3", "x4"], params: { eps: 1.5, minSamples: 3, metric: "euclidean", p: 2 }, compare: ["labels"] },
   ],
   edge: [
+    { name: "Minkowski p = 1 (the minimum)", corpus: "clusters", task: "clustering", params: { eps: 1.5, minSamples: 5, metric: "minkowski", p: 1 }, compare: ["labels"] },
+    { name: "extreme magnitudes (1e100)", data: { a: [1e100, 2e100, 3e100, 10e100, 11e100, 12e100], b: [1e100, 1.5e100, 1e100, 10e100, 10.5e100, 11e100] }, task: "clustering", params: { eps: 3e100, minSamples: 2, metric: "euclidean", p: 2 }, compare: ["labels"] },
+    { name: "a constant feature", data: { c: [1, 1, 1, 1, 1, 1], x: [0, 0.2, 0.4, 5, 5.2, 5.4] }, task: "clustering", params: { eps: 0.5, minSamples: 2, metric: "euclidean", p: 2 }, compare: ["labels"] },
+    { name: "tied distances", data: { a: [0, 1, 2, 3, 4, 5], b: [0, 0, 0, 0, 0, 0] }, task: "clustering", params: { eps: 1, minSamples: 3, metric: "euclidean", p: 2 }, compare: ["labels"] },
+    { name: "one row", data: { a: [1], b: [2] }, task: "clustering", params: { eps: 0.5, minSamples: 1, metric: "euclidean", p: 2 }, compare: ["labels"] },
     { name: "everything noise", data: { a: [0, 10, 20, 30], b: [0, 0, 0, 0] }, task: "clustering", params: { eps: 1, minSamples: 2, metric: "euclidean", p: 2 }, compare: ["labels"] },
     { name: "one cluster (minSamples 1)", data: { a: [0, 0.5, 1, 1.5], b: [0, 0, 0, 0] }, task: "clustering", params: { eps: 0.6, minSamples: 1, metric: "euclidean", p: 2 }, compare: ["labels"] },
   ],

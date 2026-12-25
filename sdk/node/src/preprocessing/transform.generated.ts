@@ -255,7 +255,7 @@ export interface PcaFeaturesOptions {
   mode?: "integer" | "variance_fraction";
   /** Default: 2. Range: ≥ 1. Applies when `mode` is "integer". */
   k?: number;
-  /** Default: 0.95. Range: ≥ 0, ≤ 1. Applies when `mode` is "variance_fraction". */
+  /** Default: 0.95. Range: > 0, < 1. Applies when `mode` is "variance_fraction". */
   fraction?: number;
   /** Default: false. */
   whiten?: boolean;

@@ -15,6 +15,8 @@ opSuite({
     ]),
   ],
   edge: [
+    { name: "a constant column with holes", data: { a: [2, null, 2, null, 2] }, columns: ["a"], params: { method: "linear", orderBy: null } },
+    { name: "extreme magnitudes", data: { a: [1e300, null, -1e300, null, 1e-300] }, columns: ["a"], params: { method: "linear", orderBy: null } },
     { name: "ends stay missing", data: { v: [null, 1, null, 3, null] }, columns: ["v"], params: {} },
     { name: "nearest: equal distance takes the earlier value", data: { v: [1, null, null, null, 5, null, 7] }, columns: ["v"], params: { method: "nearest" } },
     { name: "pad: ends stay missing", data: { v: [null, 1, null, null, 4, null] }, columns: ["v"], params: { method: "pad" } },

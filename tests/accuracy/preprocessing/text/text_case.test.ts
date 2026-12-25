@@ -12,6 +12,7 @@ opSuite({
     ]),
   ],
   edge: [
+    { name: "missing values stay missing", data: { w: ["Abc", null, "dEF", null] }, columns: ["w"], params: { mode: "upper" } },
     { name: "title and capitalize: ß, digraphs, ligatures, apostrophes, digits", data: { w: ["straße x", "ǆemal", "ﬁne day", "they're 3rd", "ÉCOLE ü", "ΣΑΣ σας"] }, columns: ["w"], params: { mode: "title" } },
     { name: "capitalize and swapcase with ß", data: { w: ["ßa", "élan VITAL", "Ab ß"] }, columns: ["w"], params: { mode: "capitalize" } },
     { name: "swapcase", data: { w: ["ßa", "Hello WORLD", "İi"] }, columns: ["w"], params: { mode: "swapcase" } },

@@ -1,6 +1,7 @@
 /** Wrappers for engines/assembly/linear_inference.ts (engines plan 6.3). No JS numerical fallback. */
 import type { EngineExports } from "./types";
 import { alloc, readF64, writeF64 } from "./memory";
+import { pow2ScaleOf } from "./linear-api";
 
 export class LinearInferenceError extends Error {
   constructor(readonly code: number, label: string) {
@@ -90,7 +91,11 @@ export function olsInference(
 export function ridgeDiagnostics(ex: EngineExports, X: number[], y: number[], nFeatures: number, alphas: number[], intercept = true): Array<{ alpha: number; df: number; gcv: number; looMse: number }> {
   const n = y.length;
   const out = alloc(ex, alphas.length * 3 * 8);
-  const rc = ex.ridgeDiagnostics(f64s(ex, X), f64s(ex, y), n, nFeatures, intercept ? 1 : 0, f64s(ex, alphas), alphas.length, alloc(ex, ex.ridgeDiagnosticsScratchCells(n, nFeatures) * 8), out);
+  // Values far from 1: X / s and α / s² give the same fits (pow2ScaleOf), so the same df, GCV and LOO error.
+  const sc = pow2ScaleOf(X);
+  const Xs = sc === 1 ? X : X.map((v) => v / sc);
+  const as = sc === 1 ? alphas : alphas.map((a) => Math.min(a / sc / sc, Number.MAX_VALUE));
+  const rc = ex.ridgeDiagnostics(f64s(ex, Xs), f64s(ex, y), n, nFeatures, intercept ? 1 : 0, f64s(ex, as), alphas.length, alloc(ex, ex.ridgeDiagnosticsScratchCells(n, nFeatures) * 8), out);
   if (rc !== 0) throw new LinearInferenceError(rc, "Ridge diagnostics");
   const r = readF64(ex, out, alphas.length * 3);
   return alphas.map((alpha, t) => ({ alpha, df: r[3 * t]!, gcv: r[3 * t + 1]!, looMse: r[3 * t + 2]! }));

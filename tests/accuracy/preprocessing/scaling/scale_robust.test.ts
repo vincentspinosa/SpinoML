@@ -14,6 +14,12 @@ opSuite({
     }),
   ],
   edge: [
+    { name: "centring only (no scaling)", corpus: "diabetes", columns: ["age", "bmi"], params: { ...P, withScaling: false } },
+    { name: "quantile range 0–100 (minimum to maximum)", corpus: "diabetes", columns: ["age", "bmi"], params: { ...P, quantileLow: 0, quantileHigh: 100 } },
+    { name: "quantile low 100, high 100 → refused (low must be below high)", corpus: "diabetes", columns: ["age"], params: { ...P, quantileLow: 100, quantileHigh: 100 }, refuse: /quantile/i },
+    { name: "quantile low 50, high 0 → refused (low must be below high)", corpus: "diabetes", columns: ["age"], params: { ...P, quantileLow: 50, quantileHigh: 0 }, refuse: /quantile/i },
+    { name: "one training row", data: { a: [5], b: [-1] }, columns: ["a", "b"], params: P },
+    { name: "tied values on the quartiles", corpus: "edge_ties", columns: ["x", "score"], params: P },
     { name: "constant and near-constant columns", corpus: "edge_constant", columns: ["const", "near_const", "x"], params: P },
     { name: "missing values", corpus: "edge_missing", columns: ["a", "b", "c"], params: P },
     { name: "large magnitudes", corpus: "edge_magnitudes", columns: ["tiny", "mixed"], params: P },

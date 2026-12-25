@@ -17,6 +17,8 @@ opSuite({
     { name: "edge_categories: text equality", corpus: "edge_categories", columns: [], params: { formula: '[cat] == "a"', name: "f" }, ref: 'None if r["cat"] is None else float(r["cat"] == "a")' },
   ],
   edge: [
+    { name: "a constant column", corpus: "edge_constant", columns: [], params: { formula: "[const] * [x] - [const]", name: "f" }, ref: 'r["const"] * r["x"] - r["const"]' },
+    { name: "extreme magnitudes (overflow → missing, as non-finite)", corpus: "edge_magnitudes", columns: [], params: { formula: "[huge] * [huge] + [tiny]", name: "f" }, ref: '(lambda v: v if v == v and abs(v) != float("inf") else None)(r["huge"] * r["huge"] + r["tiny"])' },
     { name: "missing operands → missing", corpus: "edge_missing", columns: [], params: { formula: "[a] + [b]", name: "f" }, ref: 'None if r["a"] is None or r["b"] is None else r["a"] + r["b"]' },
     { name: "ismissing", corpus: "edge_missing", columns: [], params: { formula: "ismissing([a])", name: "f" }, ref: 'float(r["a"] is None)' },
     { name: "division by zero → missing", data: { a: [1, 0, -1], b: [0, 0, 2] }, columns: [], params: { formula: "[a] / [b]", name: "f" }, ref: 'None if r["b"] == 0 else r["a"] / r["b"]' },

@@ -1,6 +1,6 @@
 {
   "name": "spinoml",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "SpinoML for Node.js: data preprocessing, 24 types of ML models and data visualization, with the same engine as the No-Code website, on your own machine.",
   "license": "MIT",
   "type": "module",

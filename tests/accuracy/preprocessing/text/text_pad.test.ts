@@ -13,6 +13,7 @@ opSuite({
     ]),
   ],
   edge: [
+    { name: "missing values stay missing", data: { w: ["a", null, "abc"] }, columns: ["w"], params: { width: 4, side: "left", fillChar: "0" } },
     { name: "centre: odd and even margins", data: { w: ["a", "ab", "abc", "abcd"] }, columns: ["w"], params: { width: 6, side: "both", fillChar: "-" } },
     { name: "centre with an odd width", data: { w: ["a", "ab", "abc", "abcd"] }, columns: ["w"], params: { width: 7, side: "both", fillChar: "-" } },
     { name: "zfill with signs", data: { w: ["-1", "+12", "x", "--5", ""] }, columns: ["w"], params: { width: 4, side: "zeros", fillChar: " " } },

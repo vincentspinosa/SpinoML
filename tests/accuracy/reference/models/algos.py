@@ -190,7 +190,10 @@ class _ExactTree:
             v = exact(c)
             if bv is None or v > bv:
                 best, bv = c, v
-        cost = (float(bv) / self.N)
+        # scikit-learn's FriedmanMSE.impurity_improvement is wL·wR·(meanL − meanR)² / w_node with no division by
+        # the number of samples (unlike the other criteria): checked against GradientBoosting* of scikit-learn
+        # 1.6.1 with min_impurity_decrease 0.01 (this rule was never reached before: every case had 0).
+        cost = float(bv)
         if cost + self.EPS < self.mid:
             return k
         _, f, pos, thr, order = best
@@ -606,6 +609,11 @@ def run(c, seed=0):
     out = {}
     for k in c["compare"]:
         if k == "predictions":
+            thr = (c.get("params") or {}).get("threshold")
+            if c.get("task") == "binary" and isinstance(thr, (int, float)) and thr != 0.5 and hasattr(m, "predict_proba"):
+                # SpinoML's documented rule: the second class when its probability is at least the threshold.
+                out[k] = (m.predict_proba(X)[:, 1] >= thr).astype(float).tolist()
+                continue
             out[k] = (m.fit_predict(X[tr]) if not hasattr(m, "predict") else m.predict(X)).astype(float).tolist()
         elif k == "proba":
             out[k] = m.predict_proba(X).ravel().tolist()

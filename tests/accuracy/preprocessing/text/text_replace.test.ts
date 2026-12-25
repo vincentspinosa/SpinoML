@@ -12,6 +12,7 @@ opSuite({
     ]),
   ],
   edge: [
+    { name: "missing values stay missing", data: { w: ["abc", null, "bbb"] }, columns: ["w"], params: { find: "b", replaceWith: "x", regex: false } },
     { name: "literal with regex characters", data: { w: ["a.b.c", "a*b", null] }, columns: ["w"], params: { find: ".", replaceWith: "!", regex: false } },
     { name: "overlapping occurrences", data: { w: ["aaaa", "aaa"] }, columns: ["w"], params: { find: "aa", replaceWith: "b", regex: false } },
   ],

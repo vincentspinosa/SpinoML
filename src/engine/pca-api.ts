@@ -56,8 +56,16 @@ export function fitPca(
   const m = X.length / nFeatures;
   if (!Number.isInteger(m) || m < 1) throw new Error("X shape invalid");
   const kMax = Math.min(m, nFeatures);
+  // Values far from 1 (|x| above 1e100 or below 1e-100): the decomposition runs on X / 2^e, an exact
+  // power-of-two scaling (no rounding), so that sums of squares neither overflow nor underflow; the
+  // results are scaled back (components and ratios do not depend on the scale).
+  let big = 0;
+  for (const v of X) if (Number.isFinite(v) && Math.abs(v) > big) big = Math.abs(v);
+  const e = big > 1e100 || (big > 0 && big < 1e-100) ? Math.round(Math.log2(big)) : 0;
+  const scale = 2 ** e;
+  const Xs = e === 0 ? X : X.map((v) => v / scale);
   const xPtr = alloc(exports, X.length * 8);
-  writeF64(exports, xPtr, X);
+  writeF64(exports, xPtr, Xs);
   let mode = 0;
   let nInt = 0;
   let frac = 0;
@@ -100,14 +108,14 @@ export function fitPca(
   if (rc !== 0) throw new PcaError(rc, "fit");
   const k = readF64(exports, nComp, 1)[0]!;
   return {
-    mean: Array.from(readF64(exports, mean, nFeatures)),
+    mean: Array.from(readF64(exports, mean, nFeatures), (v) => v * scale),
     components: Array.from(readF64(exports, comps, k * nFeatures)),
-    explainedVariance: Array.from(readF64(exports, ev, k)),
+    explainedVariance: Array.from(readF64(exports, ev, k), (v) => v * scale * scale),
     explainedVarianceRatio: Array.from(readF64(exports, ratio, k)),
-    singularValues: Array.from(readF64(exports, sing, k)),
+    singularValues: Array.from(readF64(exports, sing, k), (v) => v * scale),
     nComponents: k,
     nFeatures,
-    noiseVariance: readF64(exports, noise, 1)[0]!,
+    noiseVariance: readF64(exports, noise, 1)[0]! * scale * scale,
   };
 }
 

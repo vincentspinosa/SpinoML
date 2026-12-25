@@ -14,6 +14,10 @@ opSuite({
     }),
   ],
   edge: [
+    { name: "alpha 0 (ordinary least squares)", corpus: "edge_missing", columns: ["a", "b", "c"], params: { maxIter: 5, alpha: 0, order: "ascending" } },
+    { name: "a constant column", data: { c: [2, 2, null, 2, 2, 2], x: [1, 2, 3, null, 5, 6] }, columns: ["c", "x"], params: { maxIter: 5, alpha: 1, order: "ascending" } },
+    { name: "one training row", data: { a: [1], b: [2] }, columns: ["a", "b"], params: { maxIter: 5, alpha: 1, order: "ascending" } },
+    { name: "extreme magnitudes", data: { a: [1e150, 2e150, null, 4e150, 5e150], b: [1e-150, null, 3e-150, 4e-150, 5e-150] }, columns: ["a", "b"], params: { maxIter: 5, alpha: 1, order: "ascending" } },
     { name: "one round", corpus: "edge_missing", columns: ["a", "b", "c"], params: { maxIter: 1, alpha: 1, order: "roman" } },
     { name: "strong ridge", corpus: "edge_missing", columns: ["a", "b"], params: { maxIter: 20, alpha: 100, order: "ascending" } },
   ],

@@ -15,7 +15,9 @@ import { addImportedDataset, createWorkspace } from "../../src/workspace/workspa
 import { wasm } from "../../src/ui/store";
 import { adoptWorkspace } from "../../src/ui/store/workspace";
 import { resetSessionForTests } from "../../src/registry/store";
-import { getAlgorithm } from "../../src/models/registry";
+import { getAlgorithm, listAlgorithms } from "../../src/models/registry";
+import type { ParamSpec } from "../../src/core/params";
+import { snakeOf } from "../../sdk/node/src/internal/names";
 import type { ModelConfigFile, TrainingConfigFile } from "../../src/registry/formats";
 import * as tr from "../../src/ui/pages/train/state";
 import { Dataset } from "../../sdk/node/src/data/dataset";
@@ -103,6 +105,63 @@ describe("the SDK's experiment is Train a Model's", () => {
     expect(sdkV.input.dataset.columns).toEqual(uiV.input.dataset.columns);
     expect(sdkV.evalLabel).toEqual(uiV.evalLabel);
   });
+});
+
+/**
+ * Step 0 (Tests Completeness Scan), N3 and S2: every parameter of every model, set to another valid value
+ * than its default (the parameters that apply with the defaults), reaches the experiment Train a Model
+ * builds; and the NodeJS package, given the same values under their snake_case names, builds exactly the
+ * same experiment. A parameter the form shows but the run ignores, or a name converted wrongly, fails here.
+ */
+describe("every model parameter reaches the experiment (N3), under the SDK's names too (S2)", () => {
+  function other(p: ParamSpec): unknown {
+    const dv = p.default as unknown;
+    if (p.type === "bool") return !dv;
+    if (p.type === "enum") return (p.choices ?? []).find((c) => c !== dv) ?? null;
+    if (p.type === "seed") return dv === "7" ? "8" : "7";
+    if (p.type === "number" || p.type === "int") {
+      const base = typeof dv === "number" ? dv : p.min !== undefined ? p.min + 1 : 1;
+      const ok = (x: number) => (p.type !== "int" || Number.isInteger(x)) && (p.min === undefined || (p.exclusiveMin ? x > p.min : x >= p.min)) && (p.max === undefined || (p.exclusiveMax ? x < p.max : x <= p.max)) && x !== dv;
+      return [base * 2, base + 1, base / 2, base - 1].find(ok) ?? null;
+    }
+    if (p.type === "list" && Array.isArray(dv) && dv.length > 1) return dv.slice(0, 1);
+    return null;
+  }
+  for (const a of listAlgorithms()) {
+    it(a.id, async () => {
+      const defaults = Object.fromEntries(a.params.map((p) => [p.name, p.default]));
+      // Parameters that others depend on (for example a solver or a mode) are changed one at a time, the
+      // others all together: changing a gate would make the parameters behind it not apply.
+      const gates = new Set(a.params.flatMap((p) => (p.dependsOn ? [p.dependsOn.name] : [])));
+      const together: Record<string, unknown> = {};
+      const alone: Array<Record<string, unknown>> = [];
+      for (const p of a.params) {
+        if (p.dependsOn && !p.dependsOn.values.includes(defaults[p.dependsOn.name] as never)) continue;
+        const x = other(p);
+        if (x === null || x === undefined) continue;
+        if (gates.has(p.name)) alone.push({ [p.name]: x });
+        else together[p.name] = x;
+      }
+      tr.algorithmId.value = a.id;
+      for (const changed of [together, ...alone]) await check(changed);
+    });
+  }
+  async function check(changed: Record<string, unknown>): Promise<void> {
+    {
+      const a = getAlgorithm(tr.algorithmId.value!);
+      tr.paramsByAlgorithm.value = {};
+      tr.setParams(a.id, changed as never);
+      if (a.needsTarget) tr.targetChoice.value = idOf(d, a.family === "classification" ? "count" : "y");
+      if (a.family === "classification") tr.taskChoice.value = { mode: "manual", value: "classification" };
+      tr.excludeFeatures([idOf(d, "city")]);
+      const ui = await tr.buildExperiment();
+      const params = ui.config.params as Record<string, unknown>;
+      for (const [k, x] of Object.entries(changed)) expect(params[k], `${a.id}.${k}`).toEqual(x);
+      const snake = Object.fromEntries(Object.entries(changed).map(([k, x]) => [snakeOf(k), x]));
+      const sdk = await prepareTraining(a, givenParamsOf(new Model(a.id, snake as never)), a.needsTarget ? (a.family === "classification" ? "count" : "y") : null, d, { ...(a.family === "classification" ? { task: "classification" } : {}), features: { exclude: ["city"] } } as never, "test");
+      expect(sdk.config, `${a.id}: the SDK builds the same experiment`).toEqual(ui.config);
+    }
+  }
 });
 
 describe("the SDK's configuration files are read by No-Code", () => {

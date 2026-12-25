@@ -45,6 +45,7 @@ opSuite({
     ...["bin_small", "bin_medium", "edge_imbalance", "iris", "wine"].flatMap((corpus) => { const names = Object.keys(corpusData(corpus)); const y = names.at(-1)!; return [1, 0.5].map((ratio, k) => ({ name: `${corpus}, ratio ${ratio}${k ? ", 70/30 split" : ""}`, corpus, columns: [], params: { ratio, seed: "1" }, roles: { [y]: "target" }, split: k === 1, noRows: true })); }),
   ],
   edge: [
+    { name: "missing feature values are kept as they are", data: { x1: [1, null, 3, 4, 5, 6, null, 8], y: [0, 0, 0, 0, 0, 1, 1, 0] }, columns: [], params: { ratio: 1, seed: "0" }, roles: { y: "target" }, noRows: true },
     { name: "already balanced", data: { x1: [1, 2, 3, 4], x2: [4, 3, 2, 1], y: [0, 1, 0, 1] }, columns: [], params: { ratio: 1, seed: "0" }, roles: { y: "target" }, noRows: true },
   ],
   fuzz: { seed: 28267, count: 40, make: (r) => { const n = 12 + Math.floor(r() * 40); return { name: "", data: { x1: randomNumbers(r, n, { missing: 0 }), x2: randomNumbers(r, n, { missing: 0 }), y: imb(n, 3 + Math.floor(r() * 3)) }, columns: [], params: { ratio: [1, 0.8, 0.5][Math.floor(r() * 3)]!, seed: String(Math.floor(r() * 100)) }, roles: { y: "target" }, split: r() < 0.3, noRows: true }; } },

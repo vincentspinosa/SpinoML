@@ -11,6 +11,12 @@ opSuite({
     ...["diabetes", "wine", "anomaly"].flatMap((corpus) => { const names = Object.keys(corpusData(corpus)).slice(0, 2); return [["z", "cap"], ["mod_z", "set_missing"], ["iqr", "replace_median"], ["percentile", "flag"], ["iqr", "cap"]].map(([method, action], k) => ({ name: `${corpus}, ${method}, ${action}${k % 2 ? ", 70/30 split" : ""}`, corpus, columns: names, params: { ...P, method, action, zThreshold: 2 }, split: k % 2 === 1 })); }),
   ],
   edge: [
+    { name: "percentile [0, 1]: nothing flagged", corpus: "diabetes", columns: ["age", "bmi"], params: { ...P, method: "percentile", percentileLow: 0, percentileHigh: 1, action: "flag" } },
+    { name: "percentile low 1, high 1 → refused (low must be below high)", corpus: "diabetes", columns: ["age"], params: { ...P, method: "percentile", percentileLow: 1, percentileHigh: 1, action: "flag" }, refuse: /percentile/i },
+    { name: "percentile low 0.5, high 0 → refused (low must be below high)", corpus: "diabetes", columns: ["age"], params: { ...P, method: "percentile", percentileLow: 0.5, percentileHigh: 0, action: "flag" }, refuse: /percentile/i },
+    { name: "modified z > 2", corpus: "diabetes", columns: ["age", "bmi"], params: { ...P, method: "mod_z", modZThreshold: 2, action: "cap" } },
+    { name: "one training row", data: { a: [5] }, columns: ["a"], params: { ...P, method: "iqr", action: "cap" } },
+    { name: "tied values on the bounds", corpus: "edge_ties", columns: ["x", "score"], params: { ...P, method: "percentile", percentileLow: 0.25, percentileHigh: 0.75, action: "flag" } },
     { name: "no spread: nothing flagged", corpus: "edge_constant", columns: ["const"], params: { ...P, method: "z", action: "cap" } },
     { name: "missing values untouched", data: { a: [1, 2, null, 3, 100, -50, 2, 2] }, columns: ["a"], params: { ...P, method: "iqr", action: "cap" } },
   ],

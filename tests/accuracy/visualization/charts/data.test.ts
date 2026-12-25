@@ -22,8 +22,23 @@ const grp = (s: Src, c: string, g: string | null, options: Record<string, unknow
 const label = ([s, r]: Spec) => `${(r.columns ?? []).join(" × ") || "all columns"}${r.groupBy ? ` by ${r.groupBy}` : ""}${r.options && Object.keys(r.options).length ? ` ${JSON.stringify(r.options)}` : ""}`;
 function item<T extends AnyD>(kind: string, cases: Spec[], edge: Spec[], pick: (d: T) => number[], extra?: (d: T, ds: any, ex: EngineExports, req: ChartReq) => Record<string, unknown>, tol?: number, all = false) { // eslint-disable-line @typescript-eslint/no-explicit-any
   const mk = (s: Spec) => chartCase<T>(kind, label(s), s[0], s[1], pick, extra, tol, all);
-  return { cases: (): AnnexCase[] => cases.map(mk), edge: (): AnnexCase[] => edge.map(mk) };
+  return { cases: (): AnnexCase[] => cases.map(mk), edge: (): AnnexCase[] => [...edge, ...(EXTRA[kind] ?? [])].map(mk) };
 }
+// Step 0 (Tests Completeness Scan): a single row, and the bounds of the options.
+const ONE: Src = { corpus: "one row", text: "x,y,g\n1.5,2,a\n" };
+const EXTRA: Record<string, Spec[]> = {
+  histogram: [[ONE, { columns: ["x"], options: {} }], [I, { columns: ["sepal_length_cm"], options: { binCount: 1 } }]],
+  boxplot: [[ONE, { columns: ["x"], options: {} }]],
+  ecdf: [[ONE, { columns: ["x"], options: {} }]],
+  scatter: [[ONE, { columns: ["x", "y"], options: {} }]],
+  categorical_bars: [[ONE, { columns: ["g"], options: {} }]],
+  missing_bars: [[ONE, { columns: [], options: {} }]],
+  violin: [[I, { columns: ["sepal_length_cm"], options: { gridSize: 512 } }]],
+  kde: [[I, { columns: ["sepal_length_cm"], options: { gridSize: 1024 } }]],
+  hexbin: [[I, { columns: ["sepal_length_cm", "sepal_width_cm"], options: { gridSize: 100 } }]],
+  hist2d: [[I, { columns: ["sepal_length_cm", "sepal_width_cm"], options: { bins: 200 } }]],
+  k_distance: [[I, { columns: ["sepal_length_cm", "sepal_width_cm"], options: { k: 100 } }]],
+};
 const flat = (m: number[][]) => m.flat();
 const boxv = (b: AnyD) => [b.q1, b.q2, b.q3, b.low ?? b.whiskerLow, b.high ?? b.whiskerHigh, b.n ?? b.nFinite, ...[...b.outliers].sort((x: number, y: number) => x - y)];
 

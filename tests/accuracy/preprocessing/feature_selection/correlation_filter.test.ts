@@ -13,6 +13,9 @@ opSuite({
     ...[0.3, 0.8].map((threshold) => ({ name: `diabetes, |r| > ${threshold}, no target`, corpus: "diabetes", columns: Object.keys(corpusData("diabetes")).slice(0, -1), params: { threshold } })),
   ],
   edge: [
+    { name: "missing values (pairwise correlations)", corpus: "edge_missing", columns: ["a", "b", "c"], params: { threshold: 0.5 } },
+    { name: "a constant column (no correlation defined)", corpus: "edge_constant", columns: ["const", "near_const", "x"], params: { threshold: 0.5 } },
+    { name: "one training row", data: { a: [1], b: [2] }, columns: ["a", "b"], params: { threshold: 0.5 } },
     { name: "exact collinearity, with target", corpus: "edge_collinear", columns: ["a", "b", "a_plus_b"], params: { threshold: 0.5 }, roles: { y: "target" } },
     { name: "exact collinearity, no target", corpus: "edge_collinear", columns: ["a", "b", "a_plus_b"], params: { threshold: 0.5 } },
     { name: "nothing above the threshold", corpus: "reg_small", columns: ["x1", "x2", "x3", "x4"], params: { threshold: 0.99 } },

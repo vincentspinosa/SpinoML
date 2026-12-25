@@ -10,6 +10,7 @@ opSuite({
     ...["[aeiou]", "\\d", "[A-Z]+", "\\s+"].map((pattern) => ({ name: `edge_text, regex ${pattern}`, corpus: "edge_text", columns: ["text"], params: { pattern, regex: true } })),
   ],
   edge: [
+    { name: "missing values stay missing", data: { w: [null, "abab", null] }, columns: ["w"], params: { pattern: "ab", regex: false } },
     { name: "non-overlapping", data: { w: ["aaaa", "aaa", "", null] }, columns: ["w"], params: { pattern: "aa", regex: false } },
     { name: "special characters are literal", data: { w: ["a.b.c", "abc", "(x)"] }, columns: ["w"], params: { pattern: ".", regex: false } },
   ],

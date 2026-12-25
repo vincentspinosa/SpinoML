@@ -9,6 +9,9 @@ opSuite({
     ...["reg_small", "diabetes", "wine", "iris", "clusters"].flatMap((corpus) => [[2, false], [3, false], [2, true], [3, true]].map(([degree, interactionOnly]) => ({ name: `${corpus}, degree ${degree}${interactionOnly ? ", interactions only" : ""}`, corpus, columns: Object.keys(corpusData(corpus)).slice(0, 3), params: { degree, interactionOnly } }))),
   ],
   edge: [
+    { name: "degree 5 (the maximum), two columns", corpus: "reg_small", columns: ["x1", "x2"], params: { degree: 5, interactionOnly: false } },
+    { name: "a constant column", corpus: "edge_constant", columns: ["const", "x"], params: { degree: 2, interactionOnly: false } },
+    { name: "extreme magnitudes (products far from 1, without overflow)", data: { a: [1e150, -2e150, 3e-150], b: [1e-150, 5e-160, -2e100] }, columns: ["a", "b"], params: { degree: 2, interactionOnly: false } },
     { name: "one column", corpus: "reg_small", columns: ["x1"], params: { degree: 4, interactionOnly: false } },
     { name: "missing input → missing term", corpus: "edge_missing", columns: ["a", "b"], params: { degree: 2, interactionOnly: false } },
   ],

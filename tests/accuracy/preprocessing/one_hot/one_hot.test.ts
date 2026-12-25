@@ -16,6 +16,9 @@ opSuite({
     ]),
   ],
   edge: [
+    { name: "edge_categories, minimum frequency 1 (nothing infrequent)", corpus: "edge_categories", columns: ["cat"], params: { ...P, minFrequency: 1, handleUnknown: "infrequent" } },
+    { name: "a constant category column", data: { c: ["a", "a", "a", "a"] }, columns: ["c"], params: P },
+    { name: "one training row", data: { c: ["a"] }, columns: ["c"], params: P },
     { name: "if_binary", data: { s: ["yes", "no", "no", "yes", null] }, columns: ["s"], params: { ...P, drop: "if_binary" } },
     { name: "unknown categories in test rows → zeros", data: { s: ["a", "b", "a", "b", "a", "b", "a", "b", "z", "y"] }, columns: ["s"], params: P, split: true },
   ],

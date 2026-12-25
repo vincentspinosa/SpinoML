@@ -9,6 +9,7 @@
  * otherwise into a temporary folder, and only checked.
  */
 import { test, expect, type Page } from "playwright/test";
+import { runReference } from "../accuracy/python";
 import path from "node:path";
 import fs from "node:fs";
 import os from "node:os";
@@ -93,6 +94,43 @@ test("SDK fixtures: the files the website exports", async ({ browser }) => {
   await page.getByTestId("predict-run").click();
   await expect(page.getByTestId("predict-download-2")).toBeVisible({ timeout: 60_000 });
   for (const [i, alg] of ALGORITHMS.entries()) await save(page, `predict-download-${i}`, `${alg}_predictions`);
+
+  // Step 0, N1 (Tests Completeness Scan): the raw file, as imported (not the processed part), predicted by the
+  // same models. The preprocessing saved in each model is replayed on the raw rows, so every validation row
+  // gets exactly the prediction it got as a processed row (the past bug: it was not replayed).
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "spinoml-raw-"));
+  const raw = await page.locator('[data-testid="predict-dataset"] option').filter({ hasNotText: "—" }).filter({ hasText: "breast-cancer-dataset" }).first().getAttribute("value");
+  await page.getByTestId("predict-dataset").selectOption(raw!);
+  await page.getByTestId("predict-run").click();
+  await expect(page.getByTestId("predict-download-2")).toBeVisible({ timeout: 60_000 });
+  const rows = (text: string) => new Map(text.trim().split("\n").slice(1).map((l) => l.split(",")).map((c) => [c[0]!, c.slice(1, 4)]));
+  for (const [i, alg] of ALGORITHMS.entries()) {
+    const [d] = await Promise.all([page.waitForEvent("download"), page.getByTestId(`predict-download-${i}`).click()]);
+    const file = path.join(tmp, `${alg}_raw.csv`);
+    await d.saveAs(file);
+    const onRaw = rows(fs.readFileSync(file, "utf8"));
+    const onPart = rows(fs.readFileSync(path.join(out, `${alg}_predictions.csv`), "utf8"));
+    expect(onRaw.size, `${alg}: every raw row predicted`).toBe(569);
+    for (const [id, v] of onPart) expect(onRaw.get(id), `${alg}, row ${id}: raw row = processed row`).toEqual(v);
+  }
+
+  // Step 0, N2: the logistic regression's probabilities, recomputed by scikit-learn from the raw file (scaler
+  // learned on the training rows only). The website must agree with the right chain, and be clearly farther
+  // from the wrong ones (scaler learned on every row, no scaling).
+  const lr = rows(fs.readFileSync(path.join(out, "logistic_regression_predictions.csv"), "utf8"));
+  const ids = [...lr.keys()];
+  const chain = runReference<{ right: number; allRows: number; noScaling: number; classesEqual: boolean }>("e2e/website_chain.py", {
+    raw: tutorial,
+    validation: ids.map((id) => Number(id.slice(1)) - 1), // row ids count from 1 (r000000001 is the first row)
+    heldOut: ((JSON.parse(fs.readFileSync(path.join(out, "logistic_regression_outputs.json"), "utf8")) as { sets: unknown }).sets as Array<{ name: string; rowIds: string[] }>).find((x) => x.name === "test")!.rowIds.map((id) => Number(id.slice(1)) - 1),
+    proba: ids.map((id) => Number(lr.get(id)![2])),
+  });
+  expect(chain.classesEqual, "predicted classes = scikit-learn").toBe(true);
+  // The website stops at its default tolerance (1e-4, 100 iterations); the reference is the exact optimum: 9e-4 apart.
+  expect(chain.right, "probabilities = scikit-learn, to the website's default tolerance").toBeLessThan(2e-3);
+  expect(chain.noScaling, "without the scaling: far off").toBeGreaterThan(10 * chain.right);
+  expect(chain.allRows, "the scaler learned on the training rows only (learning on every row is 30 × farther)").toBeGreaterThan(10 * chain.right);
+  fs.rmSync(tmp, { recursive: true, force: true });
 
   // What was written, and what each file says it is.
   const json = (f: string) => JSON.parse(fs.readFileSync(path.join(out, f), "utf8")) as Record<string, unknown>;

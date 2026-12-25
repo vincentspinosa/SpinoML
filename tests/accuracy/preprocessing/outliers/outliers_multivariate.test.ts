@@ -16,6 +16,13 @@ opSuite({
     ]; }),
   ],
   edge: [
+    { name: "contamination 0.5 (the maximum)", corpus: "reg_small", load: ["x1", "x2", "x3"], columns: ["x1", "x2", "x3"], params: { ...P, method: "lof", nNeighbors: 10, contamination: 0.5, output: "both" } },
+    { name: "LOF k = 1", corpus: "reg_small", load: ["x1", "x2", "x3"], columns: ["x1", "x2", "x3"], params: { ...P, method: "lof", nNeighbors: 1, output: "both" } },
+    { name: "Mahalanobis χ² quantile 0.5 (the minimum)", corpus: "diabetes", load: ["age", "bmi", "bp"], columns: ["age", "bmi", "bp"], params: { ...P, method: "mahalanobis", chi2Quantile: 0.5, output: "both" } },
+    { name: "Mahalanobis χ² quantile 0.99999 (the maximum)", corpus: "diabetes", load: ["age", "bmi", "bp"], columns: ["age", "bmi", "bp"], params: { ...P, method: "mahalanobis", chi2Quantile: 0.99999, output: "both" } },
+    { name: "a constant column (singular covariance) → refused", corpus: "edge_constant", columns: ["const", "x"], params: { ...P, method: "mahalanobis", output: "score" }, refuse: /singular/i },
+    { name: "one training row (no covariance) → refused", data: { a: [1], b: [2] }, columns: ["a", "b"], params: { ...P, method: "mahalanobis", output: "score" }, refuse: /singular|row|undefined/i },
+    { name: "extreme magnitudes (LOF)", data: { a: [1e150, 2e150, 3e150, 4e150, 5e150, 9e150], b: [1e-150, 2e-150, 3e-150, 4e-150, 5e-150, 1e-149] }, columns: ["a", "b"], params: { ...P, method: "lof", nNeighbors: 2, output: "both" } },
     { name: "rows with a missing cell → missing", corpus: "edge_missing", columns: ["a", "b"], params: { ...P, method: "mahalanobis", output: "score" } },
   ],
   fuzz: { seed: 32746, count: 60, make: (r) => { const n = 20 + Math.floor(r() * 30); return { name: "", data: { a: randomNumbers(r, n, { missing: 0, scale: 10 }), b: randomNumbers(r, n, { missing: 0, scale: 10 }) }, columns: ["a", "b"], params: r() < 0.5 ? { ...P, method: "lof", nNeighbors: 3 + Math.floor(r() * 8), output: "both" } : { ...P, method: "mahalanobis", chi2Quantile: 0.9, output: "both" }, split: r() < 0.5 }; } },

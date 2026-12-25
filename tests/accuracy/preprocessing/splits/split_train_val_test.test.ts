@@ -13,6 +13,10 @@ splitSuite({
     { name: "iris, stratified on the target (sizes)", corpus: "iris", params: P(0.2, 0.2, true, { stratify: "target" }), roles: { target: "target" }, compare: "sizes" },
   ],
   edge: [
+    { name: "iris, stratified by a column", corpus: "iris", params: P(0.2, 0.2, true, { stratify: "column", stratifyColumn: "target" }), compare: "sizes" },
+    { name: "diabetes, stratified by a numeric column in 2 bins (the minimum)", corpus: "diabetes", params: P(0.2, 0.2, true, { stratify: "column", stratifyColumn: "bmi", stratifyBins: 2 }), compare: "sizes" },
+    { name: "diabetes, stratified by a numeric column in 50 bins (the maximum)", corpus: "diabetes", params: P(0.2, 0.2, true, { stratify: "column", stratifyColumn: "bmi", stratifyBins: 50 }), compare: "sizes" },
+    { name: "missing values do not change the split", data: { a: [1, null, 3, null, 5, 6, 7, null, 9, 10] }, params: P(0.2, 0.2, false), compare: "membership" },
     { name: "3 rows, 1/3 / 1/3", data: { a: [1, 2, 3] }, params: P(1 / 3, 1 / 3, false), compare: "membership" },
     { name: "10 rows, 0.05 / 0.05 (ties at .5 go to the earlier partition)", data: { a: Array.from({ length: 10 }, (_, i) => i) }, params: P(0.05, 0.05, false), compare: "membership" },
     { name: "fractions summing near 1", data: { a: Array.from({ length: 20 }, (_, i) => i) }, params: P(0.45, 0.5, false), compare: "membership" },

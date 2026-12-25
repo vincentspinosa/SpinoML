@@ -14,6 +14,7 @@ opSuite({
     }),
   ],
   edge: [
+    { name: "one training row", data: { a: [5], b: [-2] }, columns: ["a", "b"], params: P },
     { name: "constant and near-constant columns", corpus: "edge_constant", columns: ["const", "near_const", "x"], params: P },
     { name: "missing values", corpus: "edge_missing", columns: ["a", "b", "c"], params: P },
     { name: "large magnitudes", corpus: "edge_magnitudes", columns: ["tiny", "mixed"], params: P },

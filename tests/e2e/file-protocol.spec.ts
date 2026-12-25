@@ -42,3 +42,21 @@ test("file:// opens, Wasm starts, import works, old addresses redirect", async (
   await page.goto(`file://${indexHtml}#/developer/tests`);
   await expect(page.getByTestId("landing-hero")).toBeVisible();
 });
+
+// Step 0 (Tests Completeness Scan), N11: at phone width, no page overflows sideways (the overflow found by
+// hand during Step 15 had no test).
+test("phone width: no page is wider than the screen", async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await ctx.newPage();
+  const routes = ["", "#/data/import", "#/data/datasets", "#/data/fix", "#/data/prepare", "#/models/create", "#/models/configuration", "#/predict", "#/visualize", "#/docs", "#/docs/start", "#/docs/nocode", "#/docs/nodejs", "#/legal/privacy", "#/legal/mentions", "#/legal/cookies", "#/system"];
+  const wide: string[] = [];
+  for (const r of routes) {
+    await page.goto(`file://${indexHtml}${r}`);
+    await page.waitForLoadState("load");
+    await page.waitForTimeout(300);
+    const w = await page.evaluate(() => ({ scroll: document.documentElement.scrollWidth, client: document.documentElement.clientWidth }));
+    if (w.scroll > w.client + 1) wide.push(`${r || "#/"}: ${w.scroll} px for a ${w.client} px screen`);
+  }
+  expect(wide).toEqual([]);
+  await ctx.close();
+});

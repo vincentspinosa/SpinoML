@@ -12,6 +12,8 @@ opSuite({
     ]),
   ],
   edge: [
+    { name: "part 0 → refused (parts start at 1)", data: { w: ["a-b-c", "x", null] }, columns: ["w"], params: { delimiter: "-", part: 0 }, refuse: /part/i },
+    { name: "missing values stay missing", data: { w: ["a-b-c", null, "x-y", null] }, columns: ["w"], params: { delimiter: "-", part: 2 } },
     { name: "part beyond the end", data: { w: ["a,b", "a", null, ""] }, columns: ["w"], params: { delimiter: ",", part: 3 } },
     { name: "negative beyond the start", data: { w: ["a,b", "a"] }, columns: ["w"], params: { delimiter: ",", part: -3 } },
   ],

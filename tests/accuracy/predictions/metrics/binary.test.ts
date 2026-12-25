@@ -15,6 +15,8 @@ metricSuite({
   edge: () => {
     const single = classIds("edge_single_class").y;
     return [
+    bin("one row", [1], [0.7]),
+    bin("probabilities 1e-300 from 0 and 1 (log loss clipping)", [0, 1, 0, 1], [1e-300, 1 - 1e-16, 1 - 1e-16, 1e-300]),
       { ...bin("one class in y (edge_single_class)", single, single.map((_, i) => 0.1 + 0.8 * ((i * 7) % 10) / 10)), corpus: "edge_single_class" },
       bin("perfect predictions", [0, 1, 0, 1, 1, 0], [0.1, 0.9, 0.2, 0.8, 0.7, 0.3]),
       bin("every prediction wrong", [0, 1, 0, 1, 1, 0], [0.9, 0.1, 0.8, 0.2, 0.3, 0.7]),

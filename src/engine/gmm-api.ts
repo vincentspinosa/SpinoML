@@ -140,6 +140,7 @@ export function fitGmm(
     outNIter,
     outConv,
   );
+  if (rc === -4 || rc === -5) throw new Error("Gaussian mixture: a covariance matrix is singular (for example a constant feature, or a component with too few rows): use reg_covar > 0.");
   if (rc !== 0) throw new GmmError(rc, "gmmFit");
   return {
     weights: Array.from(readF64(exports, weights, k)),

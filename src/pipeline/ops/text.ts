@@ -261,6 +261,7 @@ export const textOps: OperationSpec[] = [
     suffix: "part",
     type: "Text",
     compute: (s, valid, p) => {
+      if ((p.part as number) === 0) throw new Error("part cannot be 0 (1 = the first part, −1 = the last).");
       const out: string[] = [];
       const ok: boolean[] = [];
       s.forEach((x, i) => {

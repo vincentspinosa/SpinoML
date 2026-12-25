@@ -16,6 +16,7 @@ opSuite({
     ]),
   ],
   edge: [
+    { name: "missing values stay missing", data: { c: ["a", null, "b", null] }, columns: ["c"], params: { mapping: ["a=>x"] } },
     { name: "Unicode keys", data: { w: ["東京", "straße", null] }, columns: ["w"], params: { mapping: ["東京=>Tokyo", "straße=>Strasse"] } },
   ],
   fuzz: { seed: 45360, count: 150, make: (r) => { const n = 1 + Math.floor(r() * 20); const w = randomTexts(r, n, { maxLen: 2 }); const vals = [...new Set(w.filter((x): x is string => typeof x === "string" && !x.includes("=>")))]; return { name: "", data: { w }, columns: ["w"], params: { mapping: vals.filter(() => r() < 0.5).map((v) => `${v}=>m${Math.floor(r() * 3)}`) } }; } },

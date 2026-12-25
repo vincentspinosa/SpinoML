@@ -129,7 +129,7 @@ const smote: OperationSpec = {
   family: "imbalance",
   label: "SMOTE over-sampling",
   doc: {
-    summary: "Create synthetic training rows for the smaller classes by interpolating between a row and one of its k nearest same-class neighbours (selected numeric columns). Other columns of synthetic rows are missing; the target is the class.",
+    summary: "Create synthetic training rows for the smaller classes by interpolating between a row and one of its k nearest same-class neighbours (selected numeric columns). Rows with a missing cell in the selected columns are not used to make synthetic rows. Other columns of synthetic rows are missing; the target is the class.",
     formula: "x_new = x_i + u·(x_nn − x_i), u ~ U[0, 1)",
     reference: "imblearn.over_sampling.SMOTE(k_neighbors, sampling_strategy)",
   },

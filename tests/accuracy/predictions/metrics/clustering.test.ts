@@ -103,6 +103,9 @@ describe("clustering metrics vs sklearn.metrics", () => {
         { name: "every row its own cluster on iris", corpus: "iris", features, X, yTrue: y, yPred: y.map((_, i) => i) },
         { name: "90 % noise on iris", corpus: "iris", features, X, yTrue: y, yPred: y.map((v, i) => (i % 10 ? -1 : v)) },
         { name: "two-point clusters on iris", corpus: "iris", features, X, yTrue: y, yPred: y.map((_, i) => Math.floor(i / 2)) },
+        { name: "three rows, two clusters (the fewest silhouette accepts)", corpus: null, X: [[0, 0], [0.1, 0], [5, 5]], features: ["a", "b"], yTrue: [0, 0, 1], yPred: [0, 0, 1] },
+        { name: "a constant feature", corpus: null, features, X: X.map((r) => [...r.slice(0, 3), 1]), yTrue: y, yPred: y },
+        { name: "extreme magnitudes (1e100)", corpus: null, X: X.map((r) => r.map((v) => v * 1e100)), features, yTrue: y, yPred: y.map((v, i) => (i % 7 ? v : (v + 1) % 3)) },
       ],
       "edge",
     );

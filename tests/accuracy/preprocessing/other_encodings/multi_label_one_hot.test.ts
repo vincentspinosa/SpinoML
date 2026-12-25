@@ -14,6 +14,10 @@ opSuite({
     { name: "tags, 70/30 split (labels from training rows)", data: TAGS, columns: ["tags"], params: { separator: "|", dropOriginal: true }, split: true },
     { name: "edge_categories, _", corpus: "edge_categories", columns: ["cat"], params: { separator: "_", dropOriginal: true } },
   ],
-  edge: [{ name: "label names collide", data: { t: ["x|y"], t_x: [1] }, columns: ["t"], params: { separator: "|", dropOriginal: false } }],
+  edge: [
+    { name: "missing values and empty texts", data: { tags: [null, "a|b", "", null] }, columns: ["tags"], params: { separator: "|", dropOriginal: true } },
+    { name: "the same label everywhere", data: { tags: ["a", "a", "a"] }, columns: ["tags"], params: { separator: "|", dropOriginal: true } },
+    { name: "one training row", data: { tags: ["a|b"] }, columns: ["tags"], params: { separator: "|", dropOriginal: true } },
+    { name: "label names collide", data: { t: ["x|y"], t_x: [1] }, columns: ["t"], params: { separator: "|", dropOriginal: false } }],
   fuzz: { seed: 61013, count: 120, make: (r) => { const n = 1 + Math.floor(r() * 15); return { name: "", data: { t: randomTexts(r, n, { maxLen: 6 }) }, columns: ["t"], params: { separator: [",", " ", "-", "a"][Math.floor(r() * 4)]!, dropOriginal: r() < 0.5 }, split: r() < 0.3 && n >= 5 }; } },
 });

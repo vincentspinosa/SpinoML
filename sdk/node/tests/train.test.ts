@@ -88,6 +88,17 @@ describe("train() is Train a Model's training", () => {
     expect(r.splits.length).toBe(4);
     expect(r.outputs.map((o) => o.name)).toEqual(["out-of-fold", "test (repeat 1, fold 1)", "test (repeat 1, fold 2)", "test (repeat 1, fold 3)", "test (repeat 1, fold 4)"]);
     expect(r.permutation_importance).toMatchObject({ n_repeats: 2, features: ["x1", "x2", "count"] });
+    // Step 0 (Tests Completeness Scan), S1: the documented properties of a TrainingResult that no test read.
+    expect(r.converged === null || typeof r.converged === "boolean").toBe(true);
+    expect(r.n_train_rows).toBe(80);
+    expect(r.training_profile === null || typeof r.training_profile === "object").toBe(true);
+    for (const sp of r.splits) {
+      expect(sp.n_train, "a fold of 4 trains on 3/4 of the 80 rows").toBe(60);
+      expect(typeof sp.train_metrics).toBe("object");
+      expect(sp.n_iter === null || typeof sp.n_iter === "number").toBe(true);
+      expect(sp.converged === null || typeof sp.converged === "boolean").toBe(true);
+      expect(typeof sp.fit_ms === "number" && sp.fit_ms >= 0).toBe(true);
+    }
     expect(comparable(TrainingResult.resultOf(r))).toEqual(comparable(await runExperiment(ex, ref.input, p.config)));
     // An Integer target is ambiguous: No-Code asks; the task option answers.
     await expect(new Ridge().train("count", d)).rejects.toThrow(/Choose whether the target holds classes or quantities/);
@@ -283,5 +294,27 @@ describe("the experiment.run job", () => {
     const before = workerPool().stats.completed;
     await new Ridge().train("y", await Dataset.fromText(csv(40), { name: "c.csv" }), { features: { include: ["x1"] } });
     expect(workerPool().stats.completed).toBe(before + 1);
+  });
+});
+
+// Step 0 (Tests Completeness Scan): seed 0 (S6), and the refusals with No-Code's wording (S4).
+describe("seed 0 and the refusals", () => {
+  it("S6: seed 0 is used as 0, not replaced by the default seed", async () => {
+    const d = await Dataset.fromText(csv(80), { name: "c.csv" });
+    const opts = (seed: number) => ({ features: { include: ["x1", "x2"] }, protocol: { kind: "holdout" as const, test: 0.25 }, seed, baselines: false });
+    const a = await new Ridge().train("y", d, opts(0));
+    const b = await new Ridge().train("y", d, opts(0));
+    const c = await new Ridge().train("y", d, opts(1));
+    expect(a.outputs).toEqual(b.outputs);
+    expect(a.outputs[0]!.row_indexes).not.toEqual(c.outputs[0]!.row_indexes);
+    const ref = await direct(d, "ridge", "y", { include: ["x1", "x2"], protocol: { kind: "holdout", test: 0.25 }, seed: "0" });
+    expect(comparable(TrainingResult.resultOf(a))).toEqual(comparable(await runExperiment(ex, ref.input, { ...ref.config, baselines: false })));
+  });
+
+  it("S4: missing values and a target with one class are refused with the message of the Train page", async () => {
+    const holed = await Dataset.fromText("x1,x2,y\n1,2,3\n,4,5\n2,1,4\n3,3,6\n4,5,7\n", { name: "h.csv" });
+    await expect(new Ridge().train("y", holed, { task: "regression" })).rejects.toThrow(/missing/i);
+    const one = await Dataset.fromText("x1,x2,y\n1,2,a\n2,4,a\n3,1,a\n4,3,a\n5,5,a\n", { name: "o.csv" });
+    await expect(new LogisticRegression().train("y", one)).rejects.toThrow(/class/i);
   });
 });

@@ -11,6 +11,9 @@ opSuite({
     ...["reg_small", "diabetes", "wine", "iris", "clusters"].flatMap((corpus) => { const names = Object.keys(corpusData(corpus)).slice(0, 2); return CASES.map(([label, params]) => ({ name: `${corpus}, ${label}`, corpus, columns: names, params })); }),
   ],
   edge: [
+    { name: "periods 0 → refused (a difference with itself)", corpus: "reg_small", columns: ["x1", "x2"], params: { periods: 0, mode: "diff", groupBy: null }, refuse: /periods/i },
+    { name: "a constant column", corpus: "edge_constant", columns: ["const", "near_const"], params: { periods: 1, mode: "pct_change", groupBy: null } },
+    { name: "extreme magnitudes", corpus: "edge_magnitudes", columns: ["huge", "tiny", "subnormal", "mixed"], params: { periods: 1, mode: "diff", groupBy: null } },
     { name: "groups and missing values", data: { g: ["a", "b", "a", "b", "a", "b", null, "a"], x: [1, 0, 3, null, 5, 2, 4, null] }, columns: ["x"], params: { ...CASES[0]![1], groupBy: "g" } },
     { name: "missing values", corpus: "edge_missing", columns: ["a"], params: CASES[1]![1] },
     { name: "previous value 0", data: { x: [0, 1, 0, 0, -2] }, columns: ["x"], params: { periods: 1, mode: "pct_change", groupBy: null } },

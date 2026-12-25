@@ -9,6 +9,7 @@ opSuite({
     ...[24, 7, 12, 360, 1].flatMap((period) => [false, true].map((dropOriginal) => ({ name: `reg_small, period ${period}${dropOriginal ? ", drop original" : ""}`, corpus: "reg_small", columns: ["x1", "x2"], params: { period, dropOriginal } }))),
   ],
   edge: [
+    { name: "period 0 → refused (division by zero)", data: { h: [0, 6, 12] }, columns: ["h"], params: { period: 0, dropOriginal: false }, refuse: /period/i },
     { name: "hours 0–23", data: { h: Array.from({ length: 24 }, (_, i) => i) }, columns: ["h"], params: { period: 24, dropOriginal: false } },
     { name: "missing values", corpus: "edge_missing", columns: ["a"], params: { period: 10, dropOriginal: false } },
   ],

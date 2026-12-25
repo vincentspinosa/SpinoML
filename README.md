@@ -56,7 +56,7 @@ The Docker image gives the same environment without installing Python packages: 
 
 **The proof.**
 
-- **425 of 425 items verified**, with 1,854 tests passed (4 skipped, 0 failed) and 7,448 comparison cases in the last full run.
+- **425 of 425 items verified**, with 2,052 tests passed, 4 skipped and 1 failed, and 7,976 comparison cases in the last full run (macOS, Apple Silicon). The one failure is a check that regenerates the reference datasets: it fails only on Apple Silicon, it changes no result, and it is explained in [`tests/KNOWN_FAILURES.md`](tests/KNOWN_FAILURES.md).
 - **The tests are tested:** deliberate faults are put into the code one at a time (an off-by-one, n instead of n − 1, a sign, a lost tie-break…), and the comparisons caught 25 of 25 (one more mutant has no observable effect and is documented) ([`validation/mutants.json`](validation/mutants.json)).
 - **The shipped file is the tested code:** the engine embedded in `dist/index.html` is checked byte for byte against the tested engine, and must give bit-identical results in Chromium, Firefox, WebKit and Node; the CI (`.github/workflows/accuracy.yml`) checks this on Linux, macOS and Windows.
 - **The npm package gives the same results:** it ships the same engine and runs the same code, and the parity tests run the same imports, preprocessing steps, trainings, predictions and charts in the browser and in Node.js, whose results must be exactly equal (`npm run sdk:parity`, see [Tests](#tests)).

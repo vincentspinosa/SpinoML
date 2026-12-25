@@ -12,6 +12,8 @@ splitSuite({
     }))),
   ],
   edge: [
+    { name: "validation 0.5 and test 0.5 (no training row) → refused", data: { t: ordered(10) }, params: { timeColumn: "t", validation: 0.5, test: 0.5 }, time: "t", compare: "membership", refuse: /train|validation|test|fraction|sum/i },
+    { name: "a missing time → refused (no place in time)", data: { t: [1, 2, null, 4, 5, 6] }, params: { timeColumn: "t", validation: 0, test: 0.5 }, time: "t", compare: "membership", refuse: /missing|time/i },
     { name: "two rows", data: { t: [1, 2] }, params: { timeColumn: "t", validation: 0, test: 0.5 }, time: "t", compare: "membership" },
     { name: "ties in time", data: { t: [1, 1, 1, 2, 2, 3, 3, 3, 4, 5] }, params: { timeColumn: "t", validation: 0.2, test: 0.2 }, time: "t", compare: "membership" },
     { name: "n·train ends in .5 (tie → train)", data: { t: ordered(10) }, params: { timeColumn: "t", validation: 0, test: 0.25 }, time: "t", compare: "membership" },

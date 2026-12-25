@@ -12,7 +12,7 @@ import { runReference } from "../../python";
 import { expectParity } from "../../record";
 import { corpusData, datasetOf, engine, type Data } from "../ops.shared";
 
-export interface SplitCase { name: string; corpus?: string; data?: Data; params: Record<string, unknown>; roles?: Record<string, string>; time?: string; types?: Record<string, "Integer" | "Text">; compare: "membership" | "sizes" | "groups" | "groups+membership" }
+export interface SplitCase { name: string; corpus?: string; data?: Data; params: Record<string, unknown>; roles?: Record<string, string>; time?: string; types?: Record<string, "Integer" | "Text">; compare: "membership" | "sizes" | "groups" | "groups+membership"; /** SpinoML must refuse this input with a message matching this pattern; nothing is compared. */ refuse?: RegExp }
 type Parts = { train: number[]; validation: number[]; test: number[] };
 
 async function runSplit(op: string, c: SplitCase): Promise<{ parts: Parts; n: number; time: number[] | null; groups: string[] | null }> {
@@ -31,7 +31,13 @@ async function runSplit(op: string, c: SplitCase): Promise<{ parts: Parts; n: nu
 
 export function splitSuite(spec: { op: string; reference: string; corpus: SplitCase[]; edge: SplitCase[]; fuzz: { seed: number; count: number; make: (r: () => number) => SplitCase } }): void {
   const url = new URL(`./${spec.op}.test.ts`, import.meta.url).href;
-  const batch = async (cases: SplitCase[], kind: "parity" | "edge" | "fuzz", fuzzName?: string) => {
+  const batch = async (all: SplitCase[], kind: "parity" | "edge" | "fuzz", fuzzName?: string) => {
+    for (const c of all.filter((x) => x.refuse)) {
+      await expect(runSplit(spec.op, c), `${spec.op} — ${c.name}: must be refused`).rejects.toThrow(c.refuse!);
+      expectParity(url, { area: "operation", id: spec.op, kind, case: c.name, actual: [1], expected: [1], tol: 0 });
+    }
+    const cases = all.filter((x) => !x.refuse);
+    if (!cases.length) return;
     const got: Array<Awaited<ReturnType<typeof runSplit>>> = [];
     for (const c of cases) got.push(await runSplit(spec.op, c));
     const ref = runReference<{ results: Array<Parts & { sizes: number[]; groupSizes?: number[] } | { error: string }> }>("preprocessing/splits.py", { cases: cases.map((c, i) => ({ op: spec.op, n: got[i]!.n, params: c.params, time: got[i]!.time, groups: got[i]!.groups })) });

@@ -7,13 +7,13 @@
  *   probabilities' columns permuted the same way.
  * Class ids are the indexes of the sorted class labels (scikit-learn's classes_ order).
  */
-import { beforeAll, describe, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { instantiateEngine } from "../../../src/engine/load";
 import type { EngineExports } from "../../../src/engine/types";
-import { getAlgorithm, type ResolvedTask } from "../../../src/models/registry";
+import { getAlgorithm, resolveAlgorithmParams, type ResolvedTask } from "../../../src/models/registry";
 import "../../../src/models/specs";
 import { loadCorpus } from "../corpus";
 import { seeded } from "../datasets";
@@ -45,6 +45,8 @@ export interface ModelCase {
    * (else random_state 0): an exact match on every row says SpinoML made a choice scikit-learn makes.
    */
   anySeed?: number;
+  /** SpinoML must refuse this input with a message matching this pattern (scikit-learn raises too, or the input has no meaning); nothing is compared. */
+  refuse?: RegExp;
 }
 
 export function rowWeights(n: number): number[] {
@@ -132,7 +134,13 @@ async function spino(id: string, c: ModelCase, p: Prepared): Promise<Record<stri
 export function modelSuite(spec: { id: string; reference: string; tol?: number; corpus: ModelCase[]; edge: ModelCase[]; fuzz?: { seed: number; count: number; make: (r: () => number) => ModelCase } }): void {
   const url = new URL(`./${spec.id}.test.ts`, import.meta.url).href;
   const tol = spec.tol ?? 1e-9;
-  const batch = async (cases: ModelCase[], kind: "parity" | "edge" | "fuzz", fuzzName?: string) => {
+  const batch = async (all: ModelCase[], kind: "parity" | "edge" | "fuzz", fuzzName?: string) => {
+    for (const c of all.filter((x) => x.refuse)) {
+      await expect((async () => { resolveAlgorithmParams(getAlgorithm(spec.id), c.params as never); return spino(spec.id, c, prepare(c)); })(), `${spec.id} — ${c.name}: must be refused`).rejects.toThrow(c.refuse!);
+      expectParity(url, { area: "algorithm", id: spec.id, kind, case: c.name, actual: [1], expected: [1], tol });
+    }
+    const cases = all.filter((x) => !x.refuse);
+    if (!cases.length) return;
     const prep = cases.map(prepare);
     const got: Record<string, number[]>[] = [];
     for (let i = 0; i < cases.length; i++) got.push(await spino(spec.id, cases[i]!, prep[i]!));

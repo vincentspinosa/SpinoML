@@ -11,6 +11,12 @@ opSuite({
     ...["reg_small", "diabetes", "iris"].flatMap((corpus) => { const names = Object.keys(corpusData(corpus)).slice(0, 2); return CASES.map(([label, params]) => ({ name: `${corpus}, ${label}`, corpus, columns: names, params: { ...params, groupBy: null } })); }),
   ],
   edge: [
+    { name: "com 0 (alpha 1: the values themselves)", corpus: "reg_small", columns: ["x1"], params: { form: "com", value: 0, adjust: true, ignoreNa: false, minPeriods: 0, groupBy: null } },
+    { name: "span 0 → refused (pandas: span ≥ 1)", corpus: "reg_small", columns: ["x1"], params: { form: "span", value: 0, adjust: true, ignoreNa: false, minPeriods: 0, groupBy: null }, refuse: /span/i },
+    { name: "half-life 0 → refused (pandas: halflife > 0)", corpus: "reg_small", columns: ["x1"], params: { form: "halflife", value: 0, adjust: true, ignoreNa: false, minPeriods: 0, groupBy: null }, refuse: /half/i },
+    { name: "alpha 0 → refused (pandas: 0 < alpha ≤ 1)", corpus: "reg_small", columns: ["x1"], params: { form: "alpha", value: 0, adjust: true, ignoreNa: false, minPeriods: 0, groupBy: null }, refuse: /alpha/i },
+    { name: "a constant column", corpus: "edge_constant", columns: ["const"], params: { form: "span", value: 3, adjust: true, ignoreNa: false, minPeriods: 0, groupBy: null } },
+    { name: "extreme magnitudes", corpus: "edge_magnitudes", columns: ["huge", "tiny", "mixed"], params: { form: "span", value: 3, adjust: true, ignoreNa: false, minPeriods: 0, groupBy: null } },
     ...CASES.map(([label, params]) => ({ name: `missing values, ${label}`, corpus: "edge_missing", columns: ["a", "b"], params: { ...params, groupBy: null } })),
     { name: "groups with missing values", data: { g: ["a", "b", "a", "b", "a", null, "a"], x: [1, 2, null, 4, 5, 6, 7] }, columns: ["x"], params: { ...CASES[0]![1], groupBy: "g" } },
     { name: "every value missing", corpus: "edge_missing", columns: ["all_missing"], params: { ...CASES[0]![1], groupBy: null } },

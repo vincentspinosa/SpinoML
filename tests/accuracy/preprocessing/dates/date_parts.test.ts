@@ -22,6 +22,8 @@ opSuite({
     ...[["year", "month"], ["day", "dayofyear"], ["weekofyear"], ["hour", "minute", "second"], ["is_weekend", "is_month_start", "is_month_end", "is_quarter_start", "is_quarter_end", "is_year_start", "is_year_end", "day_name", "month_name"], ["quarter", "dayofweek"], ["dayofyear", "weekofyear", "is_month_end"]].map((parts) => ({ name: `datetimes: ${parts.join(", ")}`, data: { t: TIMES }, types: { t: "Datetime" as const }, columns: ["t"], params: { parts, dropOriginal: false } })),
   ],
   edge: [
+    { name: "no part → refused", data: { d: ["2020-01-31", "2021-06-15"] }, types: { d: "Date" }, columns: ["d"], params: { parts: [], dropOriginal: false }, refuse: /part/i },
+    { name: "missing dates stay missing", data: { d: ["2020-01-31", null, "2021-06-15", null] }, types: { d: "Date" }, columns: ["d"], params: { parts: ["year", "month", "dayofweek", "is_weekend", "month_name"], dropOriginal: false } },
     { name: "quarter and year boundaries, names", data: { d: ["2020-01-01", "2020-03-31", "2020-04-01", "2020-06-30", "2020-12-31", "2021-07-01", "2021-09-30", "2021-10-01"] }, types: { d: "Date" }, columns: ["d"], params: { parts: ["is_quarter_start", "is_quarter_end", "is_year_start", "is_year_end", "day_name", "month_name"], dropOriginal: false } },
     { name: "ISO week across year ends", data: { d: ["2018-12-31", "2019-12-30", "2020-12-31", "2021-01-03", "2026-01-01", "2027-01-01"] }, types: { d: "Date" }, columns: ["d"], params: { parts: ["year", "weekofyear", "dayofweek"], dropOriginal: false } },
   ],

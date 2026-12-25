@@ -11,6 +11,8 @@ opSuite({
     }),
   ],
   edge: [
+    { name: "a constant column", corpus: "edge_constant", columns: ["const", "near_const"], params: {} },
+    { name: "one training row", data: { a: [512], b: [-0.03] }, columns: ["a", "b"], params: {} },
     { name: "magnitudes 1e300 … subnormal", corpus: "edge_magnitudes", columns: ["huge", "tiny", "subnormal", "mixed"], params: {} },
     { name: "max exactly a power of ten (100, 0.1, 1)", data: { a: [100, -3, 5], b: [0.1, 0.05, -0.02], c: [1, 0.5, -1] }, columns: ["a", "b", "c"], params: {} },
     { name: "all-zero column unchanged", data: { a: [0, 0, 0, null] }, columns: ["a"], params: {} },

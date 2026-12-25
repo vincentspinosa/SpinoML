@@ -8,6 +8,7 @@
 import type { EngineExports } from "./types";
 import { expandTreeSampleWeights } from "./cart-api";
 import { alloc, readF64, writeF64 } from "./memory";
+import { pow2ScaleOf } from "./linear-api";
 
 export class LogisticError extends Error {
   constructor(
@@ -63,7 +64,32 @@ function checkRc(rc: number, label: string): boolean {
 
 export type LogisticPenalty = "l2" | "none" | "l1" | "elasticnet";
 
+/**
+ * Large values (|x| above 1e100): the L2 (or unpenalised) problem is solved on
+ * X / s with C·s², an exact power-of-two scaling of the same objective (pow2ScaleOf), and the coefficients
+ * are scaled back; otherwise the products w·x overflow or underflow. L1 / elastic net are solved unscaled
+ * (their two penalty terms scale differently).
+ */
 export function fitLogistic(
+  exports: EngineExports,
+  X: number[],
+  y: number[],
+  nFeatures: number,
+  nClasses: number,
+  options: Parameters<typeof fitLogisticRaw>[5] = {},
+): LogisticFitResult {
+  const penalty = options.penalty ?? "l2";
+  // Only large values are scaled: for tiny ones C·s² would shrink the loss (and the intercept's gradient)
+  // below the solver's tolerance, while the unscaled problem is well posed (products w·x do not overflow).
+  const s0 = penalty === "l1" || penalty === "elasticnet" ? 1 : pow2ScaleOf(X);
+  const s = s0 > 1 ? s0 : 1;
+  if (s === 1) return fitLogisticRaw(exports, X, y, nFeatures, nClasses, options);
+  const C = penalty === "none" ? Infinity : (options.C ?? FACTORY_LOGISTIC.C);
+  const r = fitLogisticRaw(exports, X.map((v) => v / s), y, nFeatures, nClasses, { ...options, C: Math.min(C * s * s, Number.MAX_VALUE) });
+  return { ...r, coef: r.coef.map((c) => c / s) };
+}
+
+function fitLogisticRaw(
   exports: EngineExports,
   X: number[],
   y: number[],

@@ -9,6 +9,9 @@ opSuite({
     ...[["iris", "target"], ["diabetes", "sex"], ["wine", "target"], ["edge_categories", "cat"]].flatMap(([corpus, g]) => { const d = corpusData(corpus!); const names = Object.keys(d).filter((c) => c !== g).slice(0, 2); const data = Object.fromEntries(Object.entries(d).map(([k, v]) => [k, names.includes(k) ? v.map((x, i) => (i % 5 === 1 ? null : x)) : v])); return (["mean", "median", "most_frequent"] as const).map((strategy, k) => ({ name: `${corpus} by ${g}, ${strategy}${k === 1 ? ", 70/30 split" : ""}`, data, columns: names, params: { groupBy: g, strategy }, split: k === 1 })); }),
   ],
   edge: [
+    { name: "a missing group key", data: { g: ["a", "a", null, null, "b", "b"], v: [1, null, 5, null, 3, null] }, columns: ["v"], params: { groupBy: "g", strategy: "mean" } },
+    { name: "a constant column", data: { g: ["a", "a", "b", "b"], v: [2, null, 2, null] }, columns: ["v"], params: { groupBy: "g", strategy: "median" } },
+    { name: "one training row", data: { g: ["a"], v: [3] }, columns: ["v"], params: { groupBy: "g", strategy: "mean" } },
     { name: "group without a training value → overall", data: { g: ["a", "a", "b", "b", null, "c"], v: [1, 3, null, null, null, null] }, columns: ["v"], params: { groupBy: "g", strategy: "mean" } },
     { name: "categorical values", data: { g: ["a", "a", "a", "b", "b"], v: ["x", "y", null, "z", null] }, columns: ["v"], params: { groupBy: "g", strategy: "most_frequent" } },
   ],

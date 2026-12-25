@@ -13,6 +13,9 @@ opSuite({
     ])),
   ],
   edge: [
+    { name: "a constant column", data: { w: ["a", "a", "a"] }, columns: ["w"], params: { output: "frequency" } },
+    { name: "one training row", data: { w: ["a"] }, columns: ["w"], params: { output: "count" } },
+    { name: "tied frequencies", data: { w: ["a", "b", "a", "b", "c", "c"] }, columns: ["w"], params: { output: "frequency" } },
     { name: "missing values excluded from the denominator", data: CATS, columns: ["w"], params: { output: "frequency" } },
     { name: "unseen test categories → 0", data: CATS, columns: ["w"], params: { output: "count" }, split: true },
     { name: "single category", data: { w: ["a", "a", "a"] }, columns: ["w"], params: { output: "frequency" } },

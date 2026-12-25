@@ -14,6 +14,9 @@ opSuite({
     }),
   ],
   edge: [
+    { name: "a constant column", data: { c: [2, 2, 2, 2, 2], x: [1, null, 3, 4, null] }, columns: ["c", "x"], params: { k: 2, weights: "uniform" } },
+    { name: "one training row", data: { a: [1], b: [2] }, columns: ["a", "b"], params: { k: 2, weights: "uniform" } },
+    { name: "tied distances (lower row index first)", data: { a: [0, 1, -1, 0, 2], b: [10, 20, 30, null, 40] }, columns: ["a", "b"], params: { k: 1, weights: "uniform" } },
     { name: "no donor → training mean", corpus: "edge_missing", columns: ["a", "b", "c"], params: { k: 2, weights: "uniform" } },
     { name: "k larger than the donors", data: { a: [1, 2, null, 4], b: [1, null, 3, 4] }, columns: ["a", "b"], params: { k: 10, weights: "distance" } },
   ],

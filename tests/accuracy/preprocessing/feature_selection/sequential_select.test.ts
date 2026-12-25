@@ -1,5 +1,5 @@
 /** sequential_select against sklearn.feature_selection.SequentialFeatureSelector (linear regression, unshuffled 5-fold R²) (Proving scientific accuracy §3.5). Harness: ../ops.shared.ts; reference: reference/preprocessing/ops.py. Fitted on the training rows (with or without a 70/30 split). */
-import { opSuite, corpusData, randomNumbers } from "../ops.shared";
+import { opSuite, selectionProperties, corpusData, randomNumbers } from "../ops.shared";
 
 const REG = ["reg_small", "reg_medium", "diabetes"];
 const target = (corpus: string) => Object.keys(corpusData(corpus)).at(-1)!;
@@ -18,6 +18,14 @@ opSuite({
     ]),
   ],
   edge: [
+    { name: "2 folds (the minimum)", corpus: "diabetes", columns: features("diabetes"), params: { ...LR, direction: "forward", nFeatures: 2, cvFolds: 2 }, roles: { target: "target" } },
+    { name: "scoring r2", corpus: "reg_small", columns: features("reg_small"), params: { ...LR, direction: "forward", nFeatures: 2, scoring: "r2" }, roles: { y: "target" } },
+    { name: "logistic regression, scoring roc_auc", data: { ...corpusData("bin_small"), y: corpusData("bin_small").y!.map((v) => (v === 1 ? "yes" : "no")) }, columns: ["x1", "x2", "x3", "x4"], params: { ...LR, algorithm: "logistic_regression", algorithmParams: '{"C":1}', direction: "forward", nFeatures: 2, scoring: "roc_auc", cvFolds: 3 }, roles: { y: "target" } },
+    { name: "ridge α 1", corpus: "diabetes", columns: features("diabetes"), params: { ...LR, algorithm: "ridge", algorithmParams: '{"alpha":1}', direction: "forward", nFeatures: 3 }, roles: { target: "target" } },
+    { name: "elastic net α 0.05", corpus: "diabetes", columns: features("diabetes"), params: { ...LR, algorithm: "elastic_net", algorithmParams: '{"alpha":0.05,"l1Ratio":0.5}', direction: "forward", nFeatures: 3 }, roles: { target: "target" } },
+    { name: "a missing feature value → refused (scikit-learn cannot fit on missing values)", data: { a: [1, 2, null, 4, 5, 6, 7, 8], b: [2, 1, 4, 3, 6, 5, 8, 7], y: [1.5, 2, 3.5, 4, 5.5, 6, 7.5, 8] }, columns: ["a", "b"], params: { ...LR, direction: "forward", nFeatures: 1, cvFolds: 2 }, roles: { y: "target" }, refuse: /missing/i },
+    { name: "a constant feature", corpus: "edge_constant", columns: ["const", "x"], params: { ...LR, direction: "forward", nFeatures: 1, cvFolds: 2 }, roles: { y: "target" } },
+    { name: "one training row → refused", data: { a: [1], b: [2], y: [3] }, columns: ["a", "b"], params: { ...LR, direction: "forward", nFeatures: 1, cvFolds: 2 }, roles: { y: "target" }, refuse: /row|sample/i },
     { name: "collinear features", corpus: "edge_collinear", columns: ["a", "b", "a_plus_b"], params: { ...LR, direction: "forward", nFeatures: 1 }, roles: { y: "target" } },
   ],
   fuzz: { seed: 8089, count: 40, make: (r) => {
@@ -28,3 +36,5 @@ opSuite({
     return { name: "", data: { f1: cols[0]!, f2: cols[1]!, f3: cols[2]!, f4: cols[3]!, f5: cols[4]!, y }, columns: ["f1", "f2", "f3", "f4", "f5"], params: { ...LR, direction: r() < 0.5 ? "forward" : "backward", nFeatures: 1 + Math.floor(r() * 4) }, roles: { y: "target" } };
   } },
 });
+
+selectionProperties("sequential_select", (algorithm) => ({ ...LR, algorithm, direction: "forward", nFeatures: 2, cvFolds: 2 }), { max: 2, exact: true });

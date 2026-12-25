@@ -1,10 +1,10 @@
 {
  "format": "spinoml-replication",
  "note": "Expected outputs of an accuracy run (Proving scientific accuracy §7.3), checked by `npm run accuracy:replicate`.",
- "generatedAt": "2026-12-22T03:09:32.285Z",
+ "generatedAt": "2026-12-25T23:50:23.086Z",
  "appVersion": "1.0.0",
- "gitCommit": null,
- "engineSha256": "a1153b09e10ea024ea451fd60387375fa50200eb7b089da8436dc8472681396f",
+ "gitCommit": "51c981438c15098cce38a6834d11c133f2207c29",
+ "engineSha256": "ed9eab2d2c0bde6379ece995215f1ff294b4be0d44c859597c33ae9b70818924",
  "corpus": {
   "reg_small.csv": "a8b4946303351f1218f68d2796fe66b844d865ba5064ffed713bdd40a8addbb5",
   "bin_small.csv": "6279c4ed9f370b5b1cd33faaa8bfaf44a700b6b6f96a456cd4d7527d84f3a170",
@@ -509,7 +509,7 @@
   "annex:display.svg_values": "verified"
  },
  "statusDigest": "dccf37eaff2a0a54352de7ba2eb2b0eb3f2991f2d031a9a53650ae867d45c74a",
- "probeDigest": null,
+ "probeDigest": "edb374d78ebdbdfdb6af3543b038dece06588bc6ea76bca99279eee33b1e049b",
  "mutation": {
   "score": 1,
   "killed": 25,

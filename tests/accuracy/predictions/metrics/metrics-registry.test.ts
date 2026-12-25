@@ -130,4 +130,29 @@ describe("metric registry", () => {
     const b = evaluateMetrics(ex, { task: "regression", yTrue: yr, yPred: pr }, { ids: ["mae"], ci: { nResamples: 50, seed: 1n } });
     expect(a.metrics[0]!.ci).toEqual(b.metrics[0]!.ci);
   });
+
+  // Step 0 (Tests Completeness Scan), G4: no rows, and a missing (non-finite) value, for every metric of every
+  // task. A metric gives a number only when it is defined: never NaN or ±∞ reported as a value, never a throw.
+  it("every metric: no rows, and a non-finite input, give null (with a note) or a finite number (G4)", () => {
+    const inputs: Array<[string, MetricInput]> = [
+      ["regression, no rows", { task: "regression", yTrue: [], yPred: [] }],
+      ["regression, a NaN prediction", { task: "regression", yTrue: [1, 2, 3, 4], yPred: [1.5, Number.NaN, 2.5, 4] }],
+      ["regression, an infinite true value", { task: "regression", yTrue: [1, Number.POSITIVE_INFINITY, 3, 4], yPred: [1.5, 2, 2.5, 4] }],
+      ["binary, no rows", { task: "binary", yTrue: [], yPred: [], proba: [], k: 2 }],
+      ["binary, a NaN probability", { task: "binary", yTrue: [0, 1, 0, 1], yPred: [0, 1, 1, 1], proba: [0.8, 0.2, 0.3, 0.7, Number.NaN, Number.NaN, 0.1, 0.9], k: 2 }],
+      ["multiclass, no rows", { task: "multiclass", yTrue: [], yPred: [], proba: [], k: 3 }],
+    ];
+    const bad: string[] = [];
+    for (const [name, input] of inputs) {
+      let r: MetricReport;
+      try {
+        r = evaluateMetrics(ex, input, { ci: false, details: false });
+      } catch (e) {
+        bad.push(`${name}: throws ${e instanceof Error ? e.message : String(e)}`);
+        continue;
+      }
+      for (const m of r.metrics) if (m.value !== null && !Number.isFinite(m.value)) bad.push(`${name}: ${m.id} = ${m.value}`);
+    }
+    expect(bad).toEqual([]);
+  });
 });

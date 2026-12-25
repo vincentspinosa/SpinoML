@@ -141,3 +141,16 @@ describe("a dataset that needs fixing", () => {
     await expect(Dataset.load(tutorialFile, { skip_rows: -1 })).rejects.toBeInstanceOf(OptionError);
   });
 });
+
+// Step 0 (Tests Completeness Scan), S1: loaded_at is when the data was read, in ISO 8601.
+describe("loaded_at (S1)", () => {
+  it("an ISO 8601 time between before and after the read", async () => {
+    const before = Date.now();
+    const d = await Dataset.fromText("a,b\n1,2\n", { name: "t.csv" });
+    const after = Date.now();
+    expect(d.loaded_at).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/);
+    const t = Date.parse(d.loaded_at);
+    expect(t).toBeGreaterThanOrEqual(before - 1000);
+    expect(t).toBeLessThanOrEqual(after + 1000);
+  });
+});

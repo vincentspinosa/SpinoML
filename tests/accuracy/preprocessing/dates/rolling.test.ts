@@ -11,6 +11,12 @@ opSuite({
     ...["reg_small", "diabetes", "wine", "iris", "clusters"].flatMap((corpus) => { const names = Object.keys(corpusData(corpus)).slice(0, 2); return CASES.map(([label, params]) => ({ name: `${corpus}, ${label}`, corpus, columns: names, params })); }),
   ],
   edge: [
+    { name: "window 1 (the minimum)", corpus: "reg_small", columns: ["x1"], params: { window: 1, stat: "mean", minPeriods: null, closed: "right", groupBy: null } },
+    { name: "quantile q = 0", corpus: "reg_small", columns: ["x1"], params: { window: 4, stat: "quantile", q: 0, minPeriods: null, closed: "right", groupBy: null } },
+    { name: "quantile q = 1", corpus: "reg_small", columns: ["x1"], params: { window: 4, stat: "quantile", q: 1, minPeriods: null, closed: "right", groupBy: null } },
+    { name: "a constant column: std 0", corpus: "edge_constant", columns: ["const", "near_const"], params: { window: 3, stat: "std", minPeriods: null, closed: "right", groupBy: null } },
+    { name: "tied values: median", corpus: "edge_ties", columns: ["score"], params: { window: 2, stat: "median", minPeriods: null, closed: "right", groupBy: null } },
+    { name: "extreme magnitudes: var of tiny and subnormal values", corpus: "edge_magnitudes", columns: ["tiny", "subnormal"], params: { window: 2, stat: "var", minPeriods: null, closed: "right", groupBy: null } },
     { name: "groups and missing values", data: { g: ["a", "b", "a", "b", "a", "b", null, "a"], x: [1, 0, 3, null, 5, 2, 4, null] }, columns: ["x"], params: { ...CASES[0]![1], groupBy: "g" } },
     { name: "missing values", corpus: "edge_missing", columns: ["a"], params: CASES[1]![1] },
   ],

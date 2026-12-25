@@ -93,11 +93,14 @@ const gnb: AlgorithmSpec<GnbState> = {
   scaleSensitive: false,
   stateKinds: ["gnb"],
   fit(ex, d, p) {
+    if (p.priors !== null && p.priors !== undefined && (p.priors as number[]).length !== d.nClasses) throw new Error(`priors: one prior per class is needed (${d.nClasses} classes, ${(p.priors as number[]).length} given).`);
     const fit = fitGaussianNb(ex, d.X, d.y!, d.nFeatures, d.nClasses!, {
       varSmoothing: p.varSmoothing as number,
       priors: (p.priors as number[] | null) ?? null,
       ...(d.sampleWeights ? { sampleWeights: d.sampleWeights } : {}),
     });
+    // A variance of 0 (a feature constant within a class, with no smoothing) makes the likelihood undefined.
+    if (fit.variance.some((v) => !(v > 0))) throw new Error("A feature is constant within a class and the smoothing adds nothing: its variance is 0. Use var_smoothing > 0, or remove the constant feature.");
     return { state: { kind: "gnb", ...fit }, converged: null };
   },
   predict(ex, s, X) {

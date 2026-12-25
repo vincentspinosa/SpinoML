@@ -22,6 +22,8 @@ modelSuite({
     { name: "clusters corpus, k 4, random init", corpus: "clusters", task: "clustering", params: { nClusters: 4, init: "random", nInit: 10, maxIter: 300, tol: 1e-4, seed: "1" }, compare: ["labels"] },
   ],
   edge: [
+    { name: "extreme magnitudes (1e100)", data: { a: [1e100, 2e100, 3e100, 10e100, 11e100, 12e100], b: [1e100, 1.5e100, 1e100, 10e100, 10.5e100, 11e100] }, task: "clustering", params: { nClusters: 2, init: "k-means++", nInit: 10, maxIter: 300, tol: 1e-4, seed: "1" }, compare: ["labels"] },
+    { name: "a constant feature", data: { c: [1, 1, 1, 1, 1, 1], x: [0, 0.2, 0.4, 5, 5.2, 5.4] }, task: "clustering", params: { nClusters: 2, init: "k-means++", nInit: 10, maxIter: 300, tol: 1e-4, seed: "1" }, compare: ["labels"] },
     { name: "one cluster", data: blobs(7, 1, 30), task: "clustering", params: { nClusters: 1, init: "k-means++", nInit: 10, maxIter: 300, tol: 1e-4, seed: "1" }, compare: ["labels"] },
   ],
   fuzz: { seed: 72495, count: 30, make: (r) => { const k = 2 + Math.floor(r() * 4); return { name: "", data: blobs(Math.floor(r() * 1e6), k, 10 + Math.floor(r() * 30)), task: "clustering", params: { nClusters: k, init: "k-means++", nInit: 10, maxIter: 300, tol: 1e-4, seed: "2" }, compare: ["labels"] }; } },

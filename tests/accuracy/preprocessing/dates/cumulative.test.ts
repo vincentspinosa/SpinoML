@@ -11,6 +11,9 @@ opSuite({
     ...["reg_small", "diabetes", "wine", "iris", "clusters"].flatMap((corpus) => { const names = Object.keys(corpusData(corpus)).slice(0, 2); return CASES.filter(([label]) => label !== "prod").map(([label, params]) => ({ name: `${corpus}, ${label}`, corpus, columns: names, params })); }),
   ],
   edge: [
+    { name: "a constant column", corpus: "edge_constant", columns: ["const"], params: { stat: "var", groupBy: null } },
+    { name: "extreme magnitudes (overflow of the sum)", corpus: "edge_magnitudes", columns: ["huge", "tiny", "mixed"], params: { stat: "sum", groupBy: null } },
+    { name: "extreme magnitudes: product (underflow)", corpus: "edge_magnitudes", columns: ["tiny", "subnormal"], params: { stat: "prod", groupBy: null } },
     { name: "product of values near 1, with missing values", data: { x: [1.5, null, 0.5, 2, -1.25, null, 3, 0.1] }, columns: ["x"], params: { stat: "prod", groupBy: null } },
     { name: "std and var need two values", data: { g: ["a", "b", "a", "b", "b"], x: [1, 2, null, 4, 7] }, columns: ["x"], params: { stat: "std", groupBy: "g" } },
     { name: "groups and missing values", data: { g: ["a", "b", "a", "b", "a", "b", null, "a"], x: [1, 0, 3, null, 5, 2, 4, null] }, columns: ["x"], params: { ...CASES[0]![1], groupBy: "g" } },

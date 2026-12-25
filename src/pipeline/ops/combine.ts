@@ -157,7 +157,7 @@ const join: OperationSpec = {
   doc: {
     summary: "Add columns of another dataset by matching key columns: inner, left, right, full, semi (keep matched rows), anti (keep unmatched rows) or cross. Checks key types, optionally the expected cardinality, and reports unmatched rows.",
     reference: "pandas.merge(how, left_on, right_on, validate, indicator) — semi/anti as isin filters",
-    notes: "Row order: this dataset's rows in order (each followed by its matches), then unmatched rows of the other dataset (full); a right join follows the other dataset's order. pandas sorts the keys of a full join. After a split, a join may not add or repeat rows (use left / inner / semi / anti with a many-to-one key).",
+    notes: "A missing key matches nothing, as in SQL (pandas.merge matches missing keys with each other). Row order: this dataset's rows in order (each followed by its matches), then unmatched rows of the other dataset (full); a right join follows the other dataset's order. pandas sorts the keys of a full join. After a split, a join may not add or repeat rows (use left / inner / semi / anti with a many-to-one key).",
   },
   params: [
     { name: "other", type: "dataset", default: "", basic: true },

@@ -261,8 +261,18 @@ def make_model(c, params=None):
     raise ValueError(a)
 
 
+SCORERS = {"r2": "r2", "accuracy": "accuracy", "mae": "neg_mean_absolute_error", "mse": "neg_mean_squared_error", "rmse": "neg_root_mean_squared_error", "balanced_accuracy": "balanced_accuracy", "f1": "f1"}
+
+
 def scoring(c):
-    return "r2" if c["task"] == "regression" else "accuracy"
+    """The chart's metric option (default: R² or accuracy), as a scikit-learn scorer name."""
+    met = (c.get("options") or {}).get("metric") or ("r2" if c["task"] == "regression" else "accuracy")
+    return SCORERS[met]
+
+
+def score_sign(c):
+    """scikit-learn's error scorers are negated; SpinoML's curves show the error itself."""
+    return -1 if scoring(c).startswith("neg_") else 1
 
 
 def meanstd(v):
@@ -301,7 +311,7 @@ def learning_curve(c):
             continue
         try:
             _, tr, te = lc(make_model(c), X, y, cv=cv, train_sizes=[m], scoring=scoring(c), shuffle=False, error_score="raise")
-            res += meanstd(te[0]) + meanstd(tr[0])
+            res += meanstd(score_sign(c) * te[0]) + meanstd(score_sign(c) * tr[0])
         except ValueError:
             res += [NAN] * 6
     return out(res)
@@ -317,7 +327,7 @@ def validation_curve(c):
     name = c["options"]["param"]
     vals = c["extra"]["values"]
     tr, te = vc(make_model(c), X, y, param_name=NAMES[name], param_range=vals, cv=cv, scoring=scoring(c))
-    return out([v for i in range(len(vals)) for v in meanstd(te[i]) + meanstd(tr[i])])
+    return out([v for i in range(len(vals)) for v in meanstd(score_sign(c) * te[i]) + meanstd(score_sign(c) * tr[i])])
 
 
 def regularization_path(c):

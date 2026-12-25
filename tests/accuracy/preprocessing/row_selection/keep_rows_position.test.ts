@@ -14,6 +14,7 @@ opSuite({
     ]),
   ],
   edge: [
+    { name: "rows 1 to 1 (end at the minimum)", corpus: "iris", columns: [], params: { mode: "range", n: 5, start: 1, end: 1 } },
     { name: "first 0", data: { a: [1, 2, 3] }, columns: [], params: { mode: "first", n: 0, start: 1, end: null } },
     { name: "more than the rows", data: { a: [1, 2, 3] }, columns: [], params: { mode: "last", n: 10, start: 1, end: null } },
     { name: "range to the end", data: { a: [1, 2, 3, 4] }, columns: [], params: { mode: "range", n: 1, start: 3, end: null } },

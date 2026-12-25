@@ -10,6 +10,8 @@ opSuite({
     ...["edge_missing", "edge_magnitudes"].map((corpus) => ({ name: `${corpus}, every statistic`, corpus, columns: Object.keys(corpusData(corpus)).slice(0, 3), params: { stats: ["sum", "mean", "std", "min", "max", "count", "l1", "l2"], prefix: "agg" } })),
   ],
   edge: [
+    { name: "no statistic → refused", corpus: "reg_small", columns: ["x1", "x2"], params: { stats: [], prefix: "row" }, refuse: /stat/i },
+    { name: "a constant row", data: { a: [2, 2, 1], b: [2, 2, 5], c: [2, 2, -3] }, columns: ["a", "b", "c"], params: { stats: ["sum", "mean", "std", "min", "max", "count", "l1", "l2"], prefix: "row" } },
     { name: "one present value: std missing", data: { a: [1, null], b: [null, null] }, columns: ["a", "b"], params: { stats: ["std", "mean", "count"], prefix: "row" } },
     { name: "cancellation", data: { a: [1e16, 1], b: [1, 1e16], c: [-1e16, -1e16] }, columns: ["a", "b", "c"], params: { stats: ["sum", "mean"], prefix: "row" } },
   ],

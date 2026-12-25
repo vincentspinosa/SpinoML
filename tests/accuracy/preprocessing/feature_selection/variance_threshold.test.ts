@@ -13,6 +13,8 @@ opSuite({
     ...["reg_small", "wine"].map((corpus) => ({ name: `${corpus}, threshold 0`, corpus, columns: Object.keys(corpusData(corpus)).slice(0, 4), params: { threshold: 0 } })),
   ],
   edge: [
+    { name: "missing values skipped (nanvar)", corpus: "edge_missing", columns: ["a", "b", "c"], params: { threshold: 0.5 } },
+    { name: "one training row: every variance 0", data: { a: [1], b: [2] }, columns: ["a", "b"], params: { threshold: 0 } },
     { name: "constant column dropped at threshold 0", corpus: "edge_constant", columns: ["const", "near_const", "x"], params: { threshold: 0 } },
     { name: "variance exactly the threshold is dropped", data: { a: [0, 2, 0, 2], b: [1, 2, 3, 4] }, columns: ["a", "b"], params: { threshold: 1 } },
   ],

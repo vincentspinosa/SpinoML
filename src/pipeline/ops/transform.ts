@@ -33,6 +33,10 @@ function powerOp(kind: "box_cox" | "yeo_johnson") {
       { name: "standardize", type: "bool", default: true, basic: true, doc: "Zero mean, unit variance after the transform (sklearn default)." },
     ],
     fit: (ex, v, ok, p) => {
+      if (isBC && p.lambda === null) {
+        const seen = new Set(v.filter((_, i) => ok[i]));
+        if (seen.size === 1) throw new Error("λ cannot be estimated from a constant column (as scipy.stats.boxcox): give λ.");
+      }
       const lambda = (p.lambda as number | null) ?? (isBC ? tr.fitBoxCoxLambda(ex, v, ok) : tr.fitYeoJohnsonLambda(ex, v, ok));
       const t = isBC ? tr.transformBoxCox(ex, v, ok, lambda) : tr.transformYeoJohnson(ex, v, ok, lambda);
       const s = pre.fitStandard(ex, t.values, t.valid);
@@ -300,7 +304,7 @@ export const transformOps: OperationSpec[] = [
     ],
     fit: (ex, v, ok, p) => {
       const n = ok.filter(Boolean).length;
-      if (n < 1) throw new Error("No training value to learn quantiles from.");
+      if (n < 2) throw new Error(n < 1 ? "No training value to learn quantiles from." : "One training value is not enough to learn quantiles: at least 2 are needed.");
       return tr.fitQuantileTransform(ex, v, ok, Math.min(p.nQuantiles as number, n));
     },
     apply: (ex, v, ok, p, s) => tr.transformQuantile(ex, v, ok, s!, p.output as "uniform" | "normal"),

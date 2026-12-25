@@ -27,6 +27,9 @@ modelSuite({
     ]),
   ],
   edge: [
+    { name: "no covariance regularisation on well-conditioned blobs", data: blobs(11, 2, 40), task: "clustering", params: { ...P, regCovar: 0 }, compare: ["labels"] },
+    { name: "no covariance regularisation and a constant feature → refused (singular covariance)", data: { c: [1, 1, 1, 1, 1, 1, 1, 1], x: [0, 0.1, 0.2, 0.3, 5, 5.1, 5.2, 5.3] }, task: "clustering", params: { ...P, regCovar: 0 }, compare: ["labels"], refuse: /singular|covariance|regulari/i },
+    { name: "a constant feature with regularisation", data: { c: [1, 1, 1, 1, 1, 1, 1, 1], x: [0, 0.1, 0.2, 0.3, 5, 5.1, 5.2, 5.3] }, task: "clustering", params: P, compare: ["labels"] },
     { name: "one component", data: blobs(11, 1, 40), task: "clustering", params: { ...P, nComponents: 1 }, compare: ["labels"] },
   ],
   fuzz: { seed: 62015, count: 20, make: (r) => { const k = 2 + Math.floor(r() * 3); return { name: "", data: blobs(Math.floor(r() * 1e6), k, 20 + Math.floor(r() * 30)), task: "clustering", params: { ...P, nComponents: k, covarianceType: (["full", "tied", "diag", "spherical"] as const)[Math.floor(r() * 4)]! }, compare: ["labels"] }; } },

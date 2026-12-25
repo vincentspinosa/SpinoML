@@ -14,6 +14,8 @@ metricSuite({
   fuzzCount: 200,
   corpus: () => ["reg_small", "reg_medium", "diabetes", "edge_constant", "edge_collinear", "edge_n_lt_p", "edge_categories"].flatMap((c, i) => regressionCases(c, 100 + 10 * i)),
   edge: () => [
+    reg("extreme magnitudes (1e±150)", [1e150, -2e150, 3e-150, 4e150, 5e-150], [1.1e150, -2.2e150, 1e-150, 4.1e150, 6e-150]),
+    reg("values near the smallest normal numbers (1e-300)", [1e-300, 2e-300, 0, 4e-300], [0, 2e-300, 1e-300, 4e-300]),
     reg("perfect predictions", [1, 2, 3, 4, 5], [1, 2, 3, 4, 5]),
     reg("constant target, imperfect predictions", [3, 3, 3, 3], [2.5, 3, 3.5, 3]),
     reg("constant target, perfect predictions", [3, 3, 3, 3], [3, 3, 3, 3]),

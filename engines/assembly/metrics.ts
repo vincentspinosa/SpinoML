@@ -217,7 +217,8 @@ export function metricMape(
   for (let i = 0; i < k; i++) {
     const yi = f64Load(denseY, i);
     if (yi == 0) return ERR_UNDEFINED;
-    f64Store(buf, i, abs(yi - f64Load(denseP, i)) / abs(yi));
+    // sklearn: |y − ŷ| / max(|y|, ε), ε the float64 machine epsilon (the documented formula).
+    f64Store(buf, i, abs(yi - f64Load(denseP, i)) / max(abs(yi), 2.220446049250313e-16));
   }
   const rc = neumaierMean(buf, k, outValue);
   if (rc != OK) return rc;

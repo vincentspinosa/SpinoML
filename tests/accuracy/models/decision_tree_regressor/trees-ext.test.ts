@@ -128,4 +128,69 @@ describe("tree, forest and boosting options", () => {
     const mf2 = fitGbmRegressor(ex, Xf, YR, P, { nEstimators: 20, maxDepth: 2, maxFeatures: 1, seed: 2n });
     expect(predictGbmRegressor(ex, Xf, mf)).toEqual(predictGbmRegressor(ex, Xf, mf2));
   });
+
+  // Step 0 (Tests Completeness Scan): random options have no value-by-value scikit-learn reference (another
+  // random generator), so these check properties: valid outputs, the same seed gives the same model, the
+  // option changes the model, and seed 0 is used as 0 (G6).
+  it("max_features log2 (tree and forest): valid, seeded, different from all features", () => {
+    const all = fitDecisionTree(ex, Xf, YR, P, { task: "regressor", maxDepth: 3, maxFeatures: null, seed: 3n });
+    const l2a = fitDecisionTree(ex, Xf, YR, P, { task: "regressor", maxDepth: 3, maxFeatures: "log2", seed: 3n });
+    const l2b = fitDecisionTree(ex, Xf, YR, P, { task: "regressor", maxDepth: 3, maxFeatures: "log2", seed: 3n });
+    expect(predictDecisionTree(ex, Xf, l2a)).toEqual(predictDecisionTree(ex, Xf, l2b));
+    expect(predictDecisionTree(ex, Xf, l2a)).not.toEqual(predictDecisionTree(ex, Xf, all));
+    const f1 = fitRandomForest(ex, Xf, YM, P, { task: "classifier", nClasses: 3, nEstimators: 10, seed: 4n, maxFeatures: "log2" });
+    const f2 = fitRandomForest(ex, Xf, YM, P, { task: "classifier", nClasses: 3, nEstimators: 10, seed: 4n, maxFeatures: "log2" });
+    expect(predictRandomForest(ex, Xf, f1).proba).toEqual(predictRandomForest(ex, Xf, f2).proba);
+    expect(predictRandomForest(ex, Xf, f1).proba!.every((v) => v >= 0 && v <= 1)).toBe(true);
+  });
+
+  it("max_features as a fraction (0.5): one feature of three per split, seeded", () => {
+    const a = fitRandomForest(ex, Xf, YR, P, { task: "regressor", nEstimators: 10, seed: 5n, maxFeatures: 0.5 });
+    const b = fitRandomForest(ex, Xf, YR, P, { task: "regressor", nEstimators: 10, seed: 5n, maxFeatures: 0.5 });
+    const all = fitRandomForest(ex, Xf, YR, P, { task: "regressor", nEstimators: 10, seed: 5n, maxFeatures: null });
+    expect(predictRandomForest(ex, Xf, a).predictions).toEqual(predictRandomForest(ex, Xf, b).predictions);
+    expect(predictRandomForest(ex, Xf, a).predictions).not.toEqual(predictRandomForest(ex, Xf, all).predictions);
+  });
+
+  it("forest out-of-bag score: a number in the documented range, equal for the same seed", () => {
+    const a = fitRandomForest(ex, Xf, YM, P, { task: "classifier", nClasses: 3, nEstimators: 30, seed: 6n, oobScore: true });
+    const b = fitRandomForest(ex, Xf, YM, P, { task: "classifier", nClasses: 3, nEstimators: 30, seed: 6n, oobScore: true });
+    expect(a.oobScore).toBeTypeOf("number");
+    expect(a.oobScore!).toBeGreaterThanOrEqual(0);
+    expect(a.oobScore!).toBeLessThanOrEqual(1);
+    expect(a.oobScore).toBe(b.oobScore);
+  });
+
+  it("seed 0 is used as 0, not replaced by the default seed (G6)", () => {
+    const z1 = fitRandomForest(ex, Xf, YR, P, { task: "regressor", nEstimators: 8, seed: 0n });
+    const z2 = fitRandomForest(ex, Xf, YR, P, { task: "regressor", nEstimators: 8, seed: 0n });
+    const one = fitRandomForest(ex, Xf, YR, P, { task: "regressor", nEstimators: 8, seed: 1n });
+    expect(predictRandomForest(ex, Xf, z1).predictions).toEqual(predictRandomForest(ex, Xf, z2).predictions);
+    expect(predictRandomForest(ex, Xf, z1).predictions).not.toEqual(predictRandomForest(ex, Xf, one).predictions);
+  });
+
+  it("gradient boosting: subsample 0.5, max_features sqrt and log2, fraction 0.5: valid, seeded, each different from the default", () => {
+    const base = predictGbmRegressor(ex, Xf, fitGbmRegressor(ex, Xf, YR, P, { nEstimators: 20, maxDepth: 2, seed: 2n }));
+    for (const o of [{ subsample: 0.5 }, { maxFeatures: "sqrt" as const }, { maxFeatures: "log2" as const }, { maxFeatures: 0.5 }]) {
+      const a = predictGbmRegressor(ex, Xf, fitGbmRegressor(ex, Xf, YR, P, { nEstimators: 20, maxDepth: 2, seed: 2n, ...o }));
+      const b = predictGbmRegressor(ex, Xf, fitGbmRegressor(ex, Xf, YR, P, { nEstimators: 20, maxDepth: 2, seed: 2n, ...o }));
+      expect(a, JSON.stringify(o)).toEqual(b);
+      expect(a.every(Number.isFinite), JSON.stringify(o)).toBe(true);
+      expect(a, JSON.stringify(o)).not.toEqual(base);
+    }
+    const c = fitGbmClassifier(ex, Xf, YB, P, 2, { nEstimators: 20, maxDepth: 2, seed: 2n, subsample: 0.5 });
+    expect(predictGbmClassifier(ex, Xf, c).proba.every((v) => v >= 0 && v <= 1)).toBe(true);
+  });
+
+  it("gradient boosting early stopping: n_iter_no_change 1 (the minimum) and validation fraction 0.3 stop no later than without", () => {
+    const full = fitGbmRegressor(ex, Xf, YR, P, { nEstimators: 200, maxDepth: 2, learningRate: 0.5, seed: 2n });
+    const one = fitGbmRegressor(ex, Xf, YR, P, { nEstimators: 200, maxDepth: 2, learningRate: 0.5, seed: 2n, nIterNoChange: 1, validationFraction: 0.3, tol: 0 });
+    const one2 = fitGbmRegressor(ex, Xf, YR, P, { nEstimators: 200, maxDepth: 2, learningRate: 0.5, seed: 2n, nIterNoChange: 1, validationFraction: 0.3, tol: 0 });
+    expect(one.nEstimatorsFitted).toBe(one2.nEstimatorsFitted);
+    expect(one.nEstimatorsFitted!).toBeGreaterThanOrEqual(1);
+    expect(one.nEstimatorsFitted!).toBeLessThanOrEqual(full.nEstimatorsFitted ?? 200);
+    const v1 = fitGbmRegressor(ex, Xf, YR, P, { nEstimators: 200, maxDepth: 2, learningRate: 0.5, seed: 2n, nIterNoChange: 3, validationFraction: 0.1, tol: 0 });
+    const v3 = fitGbmRegressor(ex, Xf, YR, P, { nEstimators: 200, maxDepth: 2, learningRate: 0.5, seed: 2n, nIterNoChange: 3, validationFraction: 0.3, tol: 0 });
+    expect(predictGbmRegressor(ex, Xf, v1), "the validation fraction reaches the fit").not.toEqual(predictGbmRegressor(ex, Xf, v3));
+  });
 });

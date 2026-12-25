@@ -18,6 +18,12 @@ opSuite({
     }),
   ],
   edge: [
+    { name: "contamination 0.5 (the maximum)", corpus: "reg_small", columns: ["x1", "x2", "x3"], params: { ...P, nNeighbors: 10, contamination: 0.5 } },
+    { name: "LOF k = 1", corpus: "reg_small", columns: ["x1", "x2", "x3"], params: { ...P, nNeighbors: 1 } },
+    { name: "Mahalanobis χ² quantile 0.5 (the minimum)", corpus: "diabetes", columns: ["age", "bmi", "bp"], params: { ...P, method: "mahalanobis", chi2Quantile: 0.5 } },
+    { name: "Mahalanobis χ² quantile 0.99999 (the maximum)", corpus: "diabetes", columns: ["age", "bmi", "bp"], params: { ...P, method: "mahalanobis", chi2Quantile: 0.99999 } },
+    { name: "a constant column (singular covariance) → refused", corpus: "edge_constant", columns: ["const", "x"], params: { ...P, method: "mahalanobis" }, refuse: /singular/i },
+    { name: "one training row (no covariance) → refused", data: { a: [1], b: [2] }, columns: ["a", "b"], params: { ...P, method: "mahalanobis" }, refuse: /singular|row|undefined/i },
     { name: "one column", corpus: "anomaly", columns: ["x1"], params: { ...P, method: "mahalanobis" } },
     { name: "k larger than the rows", corpus: "reg_small", columns: ["x1", "x2"], params: { ...P, nNeighbors: 50 } },
   ],
