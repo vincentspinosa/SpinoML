@@ -1,0 +1,52 @@
+{
+  "name": "spinoml",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SpinoML — local no-code ML environment for researchers (Phase 1 foundation)",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "asbuild": "asc engines/assembly/index.ts --target release --outFile build/spinoml-engine.wasm --textFile build/spinoml-engine.wat --sourceMap --optimizeLevel 3 --runtime stub --exportRuntime --noAssert",
+    "asbuild:debug": "asc engines/assembly/index.ts --target debug --outFile build/spinoml-engine.wasm --textFile build/spinoml-engine.wat --sourceMap --optimizeLevel 0 --runtime stub --exportRuntime",
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "accuracy": "node scripts/accuracy.mjs",
+    "accuracy:matrix": "node scripts/accuracy-matrix.mjs",
+    "accuracy:mutants": "node scripts/accuracy-mutants.mjs --all",
+    "accuracy:browsers": "playwright test tests/e2e/engine-parity.spec.ts",
+    "accuracy:report": "node scripts/accuracy-report.mjs",
+    "accuracy:replicate": "node scripts/accuracy-replicate.mjs",
+    "accuracy:corpus-check": "python3 tests/accuracy/corpus/generate.py --check",
+    "capacity": "node scripts/capacity.mjs",
+    "test:e2e": "playwright test",
+    "sdk:gen": "node scripts/sdk-gen.mjs",
+    "sdk:build": "node sdk/node/build.mjs",
+    "sdk:test": "vitest run --root sdk/node",
+    "sdk:parity": "node scripts/sdk-parity.mjs"
+  },
+  "dependencies": {
+    "@preact/signals": "2.12.0",
+    "assemblyscript": "0.28.21",
+    "echarts": "6.1.0",
+    "esbuild": "0.28.2",
+    "mathjs": "15.3.0",
+    "papaparse": "5.7.2",
+    "playwright": "1.66.0",
+    "preact": "11.3.0",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "2.6.2",
+    "@types/node": "22.19.3",
+    "@types/papaparse": "5.5.2",
+    "fake-indexeddb": "6.2.9",
+    "jpeg-js": "0.4.4",
+    "jsdom": "25.0.1"
+  }
+}

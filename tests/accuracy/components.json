@@ -1,0 +1,731 @@
+{
+ "note": "Further engines and components of the suites that cover more than the folder they live in (Proving scientific accuracy §8): scripts/accuracy.mjs selects a suite by its folder and file name, and by these lists.",
+ "suites": {
+  "tests/accuracy/models/agglomerative/agglomerative-connectivity.test.ts": {
+   "models": [
+    "agglomerative"
+   ]
+  },
+  "tests/accuracy/predictions/metrics/audit-metrics.test.ts": {
+   "predictions": [
+    "metrics"
+   ]
+  },
+  "tests/accuracy/models/annex/audit-models.test.ts": {
+   "preprocessing": [
+    "rank",
+    "transform"
+   ]
+  },
+  "tests/accuracy/preprocessing/scaling/audit-preprocess-scaling.test.ts": {
+   "preprocessing": [
+    "normalization",
+    "normalize_rows",
+    "scale_minmax",
+    "scale_robust",
+    "scale_standard",
+    "scaling"
+   ]
+  },
+  "tests/accuracy/predictions/annex/audit-special.test.ts": {
+   "predictions": [
+    "special-functions",
+    "tests"
+   ]
+  },
+  "tests/accuracy/preprocessing/transform/audit-transforms.test.ts": {
+   "preprocessing": [
+    "binning",
+    "box_cox",
+    "quantile_transform",
+    "transform",
+    "yeo_johnson"
+   ]
+  },
+  "tests/accuracy/visualization/annex/charts-data.test.ts": {
+   "visualization": [
+    "box_grouped",
+    "charts",
+    "contingency_heatmap",
+    "grouped_bars",
+    "hist2d",
+    "kde",
+    "line",
+    "mean_ci",
+    "missing_matrix",
+    "pair_plot",
+    "parallel",
+    "scatter_trend",
+    "strip"
+   ]
+  },
+  "tests/accuracy/visualization/annex/charts-model.test.ts": {
+   "models": [
+    "isolation_forest",
+    "kmeans",
+    "linear_regression",
+    "logistic_regression",
+    "mlp",
+    "pca"
+   ],
+   "predictions": [
+    "metrics"
+   ],
+   "visualization": [
+    "anomaly_scores",
+    "biplot",
+    "charts",
+    "cluster_scatter",
+    "coefficients",
+    "confusion",
+    "cv_folds",
+    "importances",
+    "k_distance",
+    "loss_curve",
+    "pr",
+    "pred_vs_actual",
+    "proba_hist",
+    "reliability",
+    "residual_hist",
+    "residual_qq",
+    "residuals_vs_fitted",
+    "residuals_vs_leverage",
+    "roc",
+    "scale_location",
+    "scree",
+    "silhouette",
+    "threshold"
+   ]
+  },
+  "tests/accuracy/visualization/annex/charts-refit.test.ts": {
+   "models": [
+    "agglomerative",
+    "gaussian_mixture",
+    "gradient_boosting_classifier",
+    "gradient_boosting_regressor",
+    "kmeans",
+    "lasso",
+    "linear_regression",
+    "logistic_regression",
+    "ridge"
+   ],
+   "predictions": [
+    "metrics"
+   ],
+   "visualization": [
+    "charts",
+    "elbow",
+    "learning_curve",
+    "model_dendrogram",
+    "pdp_ice",
+    "regularization_path",
+    "staged_curve",
+    "validation_curve"
+   ]
+  },
+  "tests/accuracy/visualization/annex/charts-registry.test.ts": {
+   "models": [
+    "linear_regression"
+   ],
+   "predictions": [
+    "metrics"
+   ],
+   "visualization": [
+    "box_grouped",
+    "boxplot",
+    "categorical_bars",
+    "charts",
+    "contingency_heatmap",
+    "correlation_heatmap",
+    "dendrogram",
+    "ecdf",
+    "grouped_bars",
+    "hexbin",
+    "hist2d",
+    "histogram",
+    "k_distance",
+    "kde",
+    "line",
+    "mean_ci",
+    "metric_bars",
+    "missing_bars",
+    "missing_matrix",
+    "pair_plot",
+    "parallel",
+    "qq_normal",
+    "residual_vs_feature",
+    "scatter",
+    "scatter_trend",
+    "strip",
+    "violin"
+   ]
+  },
+  "tests/accuracy/visualization/annex/charts-workflow.test.ts": {
+   "models": [
+    "linear_regression"
+   ],
+   "visualization": [
+    "charts",
+    "line",
+    "pred_vs_actual",
+    "scatter_trend",
+    "strip"
+   ]
+  },
+  "tests/accuracy/models/annex/clustering.test.ts": {
+   "models": [
+    "agglomerative",
+    "kmeans"
+   ]
+  },
+  "tests/accuracy/predictions/annex/compare-predict.test.ts": {
+   "models": [
+    "knn_classifier",
+    "linear_regression",
+    "logistic_regression"
+   ],
+   "predictions": [
+    "metrics",
+    "tests"
+   ]
+  },
+  "tests/accuracy/models/annex/cv-splitters.test.ts": {
+   "models": [
+    "protocol"
+   ]
+  },
+  "tests/accuracy/models/dbscan/dbscan-iforest.test.ts": {
+   "models": [
+    "dbscan",
+    "isolation_forest"
+   ]
+  },
+  "tests/accuracy/models/elastic_net/enet-logistic.test.ts": {
+   "models": [
+    "elastic_net",
+    "lasso",
+    "logistic_regression"
+   ]
+  },
+  "tests/accuracy/models/elastic_net/enet-random-positive.test.ts": {
+   "models": [
+    "elastic_net",
+    "lasso"
+   ]
+  },
+  "tests/accuracy/models/annex/evaluation.test.ts": {
+   "models": [
+    "dbscan",
+    "decision_tree_classifier",
+    "decision_tree_regressor",
+    "gaussian_mixture",
+    "gaussian_nb",
+    "isolation_forest",
+    "knn_classifier",
+    "logistic_regression",
+    "mlp",
+    "protocol",
+    "random_forest_regressor",
+    "ridge",
+    "svc"
+   ],
+   "preprocessing": [
+    "imbalance",
+    "one_hot",
+    "oversample",
+    "scale_standard",
+    "scaling",
+    "split",
+    "split_train_test"
+   ]
+  },
+  "tests/accuracy/preprocessing/formula/expression-ext.test.ts": {
+   "preprocessing": [
+    "expression",
+    "filter_rows",
+    "formula",
+    "row_selection"
+   ]
+  },
+  "tests/accuracy/models/annex/foreign-export.test.ts": {
+   "models": [
+    "decision_tree_regressor",
+    "elastic_net",
+    "lasso",
+    "linear_regression",
+    "logistic_regression",
+    "mlp",
+    "model-file",
+    "ridge"
+   ]
+  },
+  "tests/accuracy/models/gradient_boosting_regressor/gbm-huber-quantile.test.ts": {
+   "models": [
+    "tree-criterion",
+    "tree-splitter"
+   ]
+  },
+  "tests/accuracy/models/gradient_boosting_regressor/gbm.test.ts": {
+   "models": [
+    "gradient_boosting_classifier",
+    "gradient_boosting_regressor",
+    "tree-criterion",
+    "tree-splitter"
+   ]
+  },
+  "tests/accuracy/models/gaussian_mixture/gmm.test.ts": {
+   "models": [
+    "gaussian_mixture",
+    "kmeans"
+   ]
+  },
+  "tests/accuracy/models/annex/hyperparam-search.test.ts": {
+   "models": [
+    "ridge",
+    "search"
+   ]
+  },
+  "tests/accuracy/models/svc/kernel-svc-ovo.test.ts": {
+   "models": [
+    "kernel",
+    "svc"
+   ]
+  },
+  "tests/accuracy/models/svc/kernel-svc-platt.test.ts": {
+   "models": [
+    "kernel",
+    "svc"
+   ]
+  },
+  "tests/accuracy/models/svc/kernel-svm.test.ts": {
+   "models": [
+    "kernel"
+   ]
+  },
+  "tests/accuracy/models/svr/kernel-svr.test.ts": {
+   "models": [
+    "kernel"
+   ]
+  },
+  "tests/accuracy/models/annex/kernels.test.ts": {
+   "models": [
+    "kernel"
+   ]
+  },
+  "tests/accuracy/models/kmeans/kmeans-lloyd-locked.test.ts": {
+   "models": [
+    "kmeans"
+   ]
+  },
+  "tests/accuracy/models/annex/knn-trees.test.ts": {
+   "models": [
+    "distance",
+    "tree-criterion",
+    "tree-splitter"
+   ]
+  },
+  "tests/accuracy/models/linear_regression/linear-inference.test.ts": {
+   "models": [
+    "elastic_net",
+    "lasso",
+    "linear_regression",
+    "ridge"
+   ],
+   "predictions": [
+    "metrics"
+   ]
+  },
+  "tests/accuracy/models/linear_regression/linear-models.test.ts": {
+   "models": [
+    "linear_regression",
+    "ridge"
+   ]
+  },
+  "tests/accuracy/models/logistic_regression/logistic-ext.test.ts": {
+   "models": [
+    "logistic_regression"
+   ]
+  },
+  "tests/accuracy/models/logistic_regression/logistic-lbfgs.test.ts": {
+   "models": [
+    "logistic_regression"
+   ]
+  },
+  "tests/accuracy/predictions/metrics/metrics-registry.test.ts": {
+   "predictions": [
+    "metrics"
+   ]
+  },
+  "tests/accuracy/predictions/metrics/metrics-unsup.test.ts": {
+   "predictions": [
+    "metrics"
+   ]
+  },
+  "tests/accuracy/predictions/metrics/metrics-basics.test.ts": {
+   "predictions": [
+    "metrics"
+   ]
+  },
+  "tests/accuracy/models/mlp/mlp-bn-schedules.test.ts": {
+   "models": [
+    "mlp",
+    "mlp-activation",
+    "mlp-init",
+    "mlp-loss",
+    "mlp-optimizer",
+    "mlp-schedule",
+    "mlp-training"
+   ]
+  },
+  "tests/accuracy/models/mlp/mlp-ext-torch.test.ts": {
+   "models": [
+    "mlp",
+    "mlp-activation",
+    "mlp-init",
+    "mlp-loss",
+    "mlp-optimizer",
+    "mlp-schedule",
+    "mlp-training"
+   ]
+  },
+  "tests/accuracy/models/mlp/mlp-ext.test.ts": {
+   "models": [
+    "mlp",
+    "mlp-activation",
+    "mlp-init",
+    "mlp-loss",
+    "mlp-optimizer",
+    "mlp-schedule",
+    "mlp-training"
+   ]
+  },
+  "tests/accuracy/models/mlp/mlp-extra-optimizers.test.ts": {
+   "models": [
+    "mlp",
+    "mlp-activation",
+    "mlp-init",
+    "mlp-loss",
+    "mlp-optimizer",
+    "mlp-schedule",
+    "mlp-training"
+   ]
+  },
+  "tests/accuracy/models/mlp/mlp-extras.test.ts": {
+   "models": [
+    "mlp",
+    "mlp-activation",
+    "mlp-init",
+    "mlp-loss",
+    "mlp-optimizer",
+    "mlp-schedule",
+    "mlp-training"
+   ]
+  },
+  "tests/accuracy/models/mlp/mlp-huber-penalties.test.ts": {
+   "models": [
+    "mlp",
+    "mlp-activation",
+    "mlp-init",
+    "mlp-loss",
+    "mlp-optimizer",
+    "mlp-schedule",
+    "mlp-training"
+   ],
+   "predictions": [
+    "metrics"
+   ]
+  },
+  "tests/accuracy/models/mlp/mlp-basics.test.ts": {
+   "models": [
+    "mlp",
+    "mlp-activation",
+    "mlp-init",
+    "mlp-loss",
+    "mlp-optimizer",
+    "mlp-schedule",
+    "mlp-training"
+   ]
+  },
+  "tests/accuracy/models/annex/models-ext.test.ts": {
+   "models": [
+    "agglomerative",
+    "gradient_boosting_classifier",
+    "gradient_boosting_regressor",
+    "isolation_forest",
+    "knn_classifier",
+    "knn_regressor",
+    "pca"
+   ]
+  },
+  "tests/accuracy/preprocessing/outliers/outliers-select.test.ts": {
+   "preprocessing": [
+    "outliers",
+    "outliers_multivariate",
+    "outliers_multivariate_remove",
+    "outliers_remove_rows"
+   ]
+  },
+  "tests/accuracy/models/annex/pca-knn-gnb.test.ts": {
+   "models": [
+    "agglomerative",
+    "calibrated",
+    "dbscan",
+    "decision_tree_classifier",
+    "decision_tree_regressor",
+    "distance",
+    "elastic_net",
+    "gaussian_mixture",
+    "gaussian_nb",
+    "gradient_boosting_classifier",
+    "gradient_boosting_regressor",
+    "isolation_forest",
+    "kmeans",
+    "knn_classifier",
+    "knn_regressor",
+    "lasso",
+    "linear_regression",
+    "logistic_regression",
+    "mlp",
+    "pca",
+    "random_forest_classifier",
+    "random_forest_regressor",
+    "ridge",
+    "svc",
+    "svr"
+   ]
+  },
+  "tests/accuracy/models/pca/pca-minka-mle.test.ts": {
+   "predictions": [
+    "metrics"
+   ]
+  },
+  "tests/accuracy/preprocessing/combine/pipeline-combine.test.ts": {
+   "preprocessing": [
+    "combine",
+    "concat_rows",
+    "group_by",
+    "imbalance",
+    "join",
+    "melt_longer",
+    "oversample",
+    "pivot_wider",
+    "reshape",
+    "row_set_operation",
+    "smote",
+    "split",
+    "split_train_test",
+    "undersample"
+   ]
+  },
+  "tests/accuracy/preprocessing/annex/pipeline-ops.test.ts": {
+   "preprocessing": [
+    "binning",
+    "box_cox",
+    "cumulative",
+    "dates",
+    "diff",
+    "encode_ordinal",
+    "feature_selection",
+    "impute_simple",
+    "lag",
+    "missing",
+    "normalization",
+    "normalize_rows",
+    "one_hot",
+    "other_encodings",
+    "outliers",
+    "polynomial_features",
+    "quantile_transform",
+    "rolling",
+    "scale_maxabs",
+    "scale_minmax",
+    "scale_robust",
+    "scale_standard",
+    "scaling",
+    "select_univariate",
+    "split",
+    "split_train_test",
+    "transform",
+    "variance_threshold",
+    "yeo_johnson"
+   ]
+  },
+  "tests/accuracy/preprocessing/annex/pipeline-ops2.test.ts": {
+   "preprocessing": [
+    "cyclical_encode",
+    "date_difference",
+    "date_parts",
+    "dates",
+    "feature_selection",
+    "group_stats",
+    "impute_group",
+    "impute_iterative",
+    "impute_knn",
+    "missing",
+    "other_encodings",
+    "outliers",
+    "outliers_multivariate",
+    "pca_features",
+    "rank",
+    "rolling",
+    "row_aggregate",
+    "select_univariate",
+    "split",
+    "split_train_test",
+    "target_encode",
+    "transform",
+    "vector_operation"
+   ]
+  },
+  "tests/accuracy/models/calibrated/predict-calib.test.ts": {
+   "models": [
+    "calibration",
+    "logistic_regression"
+   ]
+  },
+  "tests/accuracy/preprocessing/transform/preprocess-kernels.test.ts": {
+   "models": [
+    "kernel"
+   ],
+   "preprocessing": [
+    "log",
+    "transform"
+   ]
+  },
+  "tests/accuracy/preprocessing/annex/profiling-ext.test.ts": {
+   "preprocessing": [
+    "profiling"
+   ]
+  },
+  "tests/accuracy/predictions/annex/report.test.ts": {
+   "models": [
+    "kmeans",
+    "knn_classifier",
+    "linear_regression",
+    "logistic_regression",
+    "model-file",
+    "ridge"
+   ],
+   "predictions": [
+    "metrics"
+   ],
+   "preprocessing": [
+    "scale_standard",
+    "scaling"
+   ]
+  },
+  "tests/accuracy/models/annex/search-progress.test.ts": {
+   "models": [
+    "logistic_regression",
+    "random_forest_regressor",
+    "ridge",
+    "search"
+   ]
+  },
+  "tests/accuracy/preprocessing/feature_selection/selection-calibration.test.ts": {
+   "models": [
+    "calibrated",
+    "calibration",
+    "gaussian_nb",
+    "lasso",
+    "linear_regression",
+    "logistic_regression"
+   ],
+   "predictions": [
+    "metrics"
+   ],
+   "preprocessing": [
+    "clip",
+    "feature_selection",
+    "rfe",
+    "rfecv",
+    "transform"
+   ]
+  },
+  "tests/accuracy/predictions/intervals/stats-bootstrap.test.ts": {
+   "predictions": [
+    "intervals"
+   ]
+  },
+  "tests/accuracy/predictions/tests/stats-distributions.test.ts": {
+   "predictions": [
+    "tests"
+   ]
+  },
+  "tests/accuracy/predictions/tests/stats-tests.test.ts": {
+   "predictions": [
+    "tests"
+   ]
+  },
+  "tests/accuracy/models/svc/svm.test.ts": {
+   "models": [
+    "kernel",
+    "svc",
+    "svr"
+   ]
+  },
+  "tests/accuracy/models/annex/train-usage.test.ts": {
+   "models": [
+    "gaussian_mixture",
+    "kmeans",
+    "lasso",
+    "linear_regression",
+    "logistic_regression",
+    "model-file",
+    "pca",
+    "ridge"
+   ],
+   "predictions": [
+    "metrics"
+   ]
+  },
+  "tests/accuracy/preprocessing/transform/transforms-eng.test.ts": {
+   "preprocessing": [
+    "binning",
+    "box_cox",
+    "quantile_transform",
+    "transform",
+    "yeo_johnson"
+   ]
+  },
+  "tests/accuracy/models/decision_tree_regressor/tree-mae-oob.test.ts": {
+   "models": [
+    "tree-criterion",
+    "tree-splitter"
+   ]
+  },
+  "tests/accuracy/models/decision_tree_regressor/tree-nodes.test.ts": {
+   "models": [
+    "decision_tree_classifier",
+    "decision_tree_regressor",
+    "gradient_boosting_classifier",
+    "isolation_forest",
+    "random_forest_regressor",
+    "tree-criterion",
+    "tree-splitter"
+   ]
+  },
+  "tests/accuracy/models/decision_tree_regressor/tree-sample-weight.test.ts": {
+   "models": [
+    "tree-criterion",
+    "tree-splitter"
+   ]
+  },
+  "tests/accuracy/models/decision_tree_regressor/trees-ext.test.ts": {
+   "models": [
+    "tree-criterion",
+    "tree-splitter"
+   ]
+  },
+  "tests/accuracy/models/decision_tree_classifier/trees.test.ts": {
+   "models": [
+    "decision_tree_classifier",
+    "decision_tree_regressor",
+    "random_forest_classifier",
+    "random_forest_regressor",
+    "tree-criterion",
+    "tree-splitter"
+   ]
+  }
+ }
+}

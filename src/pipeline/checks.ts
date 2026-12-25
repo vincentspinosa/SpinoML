@@ -1,0 +1,186 @@
+/**
+ * Checks attached to the executor (engines plan 5.7).
+ * P-G3 contamination after a split: identical rows, shared groups or ids
+ * across partitions. P-G5 target leakage before evaluation: |r| ≈ 1 or an
+ * exact mapping to the target, features whose lineage includes the target,
+ * identifier-like columns used as features.
+ */
+import type { CanonicalDataset, ColumnData } from "../dataset/types";
+import type { EngineExports } from "../engine/types";
+import { pearsonTest } from "../engine/stats-api";
+import type { RoleMap } from "../workspace/roles";
+import type { Partitions } from "./spec";
+
+export interface CheckFinding {
+  id:
+    | "contamination_rows"
+    | "contamination_groups"
+    | "contamination_ids"
+    | "leak_correlation"
+    | "leak_mapping"
+    | "leak_lineage"
+    | "leak_id_like";
+  severity: "error" | "warning" | "info";
+  message: string;
+  columns?: string[];
+  details?: Record<string, unknown>;
+}
+
+export const LEAK_CORRELATION_THRESHOLD = 0.99;
+
+function cellKey(col: ColumnData, i: number): string {
+  if (!col.valid[i]) return "\u0000NA";
+  const v = col.values[i];
+  if (typeof v === "bigint") return `i${v}`;
+  if (typeof v === "object" && v !== null) return `d${JSON.stringify(v)}`;
+  return `${typeof v}${String(v)}`;
+}
+
+function partitionOfRow(p: Partitions): Map<string, string> {
+  const m = new Map<string, string>();
+  for (const [name, ids] of Object.entries(p.rowIds)) for (const id of ids) m.set(id, name);
+  return m;
+}
+
+/** P-G3: run right after the split step. */
+export function contaminationCheck(ds: CanonicalDataset, roles: RoleMap, p: Partitions): CheckFinding[] {
+  const out: CheckFinding[] = [];
+  const part = partitionOfRow(p);
+  const fit = p.fitPartition;
+  const rowsOf = (name: string) => ds.rowIds.map((id, i) => (part.get(id) === name ? i : -1)).filter((i) => i >= 0);
+  const fitRows = rowsOf(fit);
+  const others = p.names.filter((n) => n !== fit);
+
+  // Identical content (every column except id / exclude roles).
+  const contentCols = ds.columns.filter((c) => roles[c.meta.id] !== "id" && roles[c.meta.id] !== "exclude");
+  if (contentCols.length) {
+    const key = (i: number) => contentCols.map((c) => cellKey(c, i)).join("\u0001");
+    const trainKeys = new Set(fitRows.map(key));
+    for (const name of others) {
+      const dup = rowsOf(name).filter((i) => trainKeys.has(key(i))).length;
+      if (dup > 0) {
+        out.push({
+          id: "contamination_rows",
+          severity: "warning",
+          message: `${dup} row(s) of "${name}" are identical to training rows: scores on "${name}" will be optimistic. Remove duplicates before the split.`,
+          details: { partition: name, rows: dup },
+        });
+      }
+    }
+  }
+  for (const role of ["group", "id"] as const) {
+    const col = ds.columns.find((c) => roles[c.meta.id] === role);
+    if (!col) continue;
+    const trainVals = new Set(fitRows.filter((i) => col.valid[i]).map((i) => cellKey(col, i)));
+    for (const name of others) {
+      const shared = new Set(rowsOf(name).filter((i) => col.valid[i] && trainVals.has(cellKey(col, i))).map((i) => cellKey(col, i)));
+      if (shared.size) {
+        out.push({
+          id: role === "group" ? "contamination_groups" : "contamination_ids",
+          severity: role === "group" ? "error" : "warning",
+          message:
+            role === "group"
+              ? `${shared.size} group(s) of "${col.meta.name}" appear in both training and "${name}": use a group split.`
+              : `${shared.size} id value(s) of "${col.meta.name}" appear in both training and "${name}" (repeated entities).`,
+          columns: [col.meta.id],
+          details: { partition: name, shared: shared.size },
+        });
+      }
+    }
+  }
+  return out;
+}
+
+function numeric(col: ColumnData): number[] | null {
+  const t = col.meta.storedType;
+  if (t !== "Float" && t !== "Integer" && t !== "Boolean") return null;
+  return col.values.map((v) => (typeof v === "bigint" ? Number(v) : typeof v === "boolean" ? (v ? 1 : 0) : (v as number)));
+}
+
+/** P-G5: target-leakage warnings on the pipeline output. */
+export function leakageWarnings(
+  exports: EngineExports,
+  ds: CanonicalDataset,
+  roles: RoleMap,
+  lineage: Record<string, string[]>,
+  partitions: Partitions | null,
+): CheckFinding[] {
+  const out: CheckFinding[] = [];
+  const targets = ds.columns.filter((c) => roles[c.meta.id] === "target");
+  const features = ds.columns.filter((c) => (roles[c.meta.id] ?? "feature") === "feature");
+  for (const f of features) {
+    if (f.meta.identifierLike) {
+      out.push({
+        id: "leak_id_like",
+        severity: "warning",
+        message: `"${f.meta.name}" looks like an identifier but is used as a feature: set its role to id if it carries no information.`,
+        columns: [f.meta.id],
+      });
+    }
+  }
+  if (!targets.length) return out;
+  // Statistics on the training rows when a split exists (what a model would see).
+  let rows = ds.rowIds.map((_, i) => i);
+  if (partitions) {
+    const train = new Set(partitions.rowIds[partitions.fitPartition] ?? []);
+    rows = rows.filter((i) => train.has(ds.rowIds[i]!));
+  }
+  for (const t of targets) {
+    const tn = numeric(t);
+    for (const f of features) {
+      if ((lineage[f.meta.id] ?? []).includes(t.meta.id)) {
+        out.push({
+          id: "leak_lineage",
+          severity: "error",
+          message: `Feature "${f.meta.name}" was computed from the target "${t.meta.name}".`,
+          columns: [f.meta.id, t.meta.id],
+        });
+        continue;
+      }
+      const both = rows.filter((i) => f.valid[i] && t.valid[i]);
+      if (both.length < 3) continue;
+      const fn = numeric(f);
+      if (fn && tn) {
+        try {
+          const r = pearsonTest(exports, both.map((i) => fn[i]!), both.map((i) => tn[i]!));
+          if (Math.abs(r.coefficient) >= LEAK_CORRELATION_THRESHOLD) {
+            out.push({
+              id: "leak_correlation",
+              severity: "warning",
+              message: `"${f.meta.name}" has |r| = ${Math.abs(r.coefficient).toFixed(4)} with the target "${t.meta.name}": possible leakage.`,
+              columns: [f.meta.id, t.meta.id],
+              details: { r: r.coefficient },
+            });
+            continue;
+          }
+        } catch {
+          // constant column: no correlation
+        }
+      }
+      // Exact mapping feature value → one target value (non-trivial cardinality).
+      const map = new Map<string, string>();
+      let exact = true;
+      for (const i of both) {
+        const k = cellKey(f, i);
+        const v = cellKey(t, i);
+        const prev = map.get(k);
+        if (prev === undefined) map.set(k, v);
+        else if (prev !== v) {
+          exact = false;
+          break;
+        }
+      }
+      const targetValues = new Set(both.map((i) => cellKey(t, i)));
+      if (exact && targetValues.size > 1 && map.size >= 2 && map.size <= 0.5 * both.length) {
+        out.push({
+          id: "leak_mapping",
+          severity: "warning",
+          message: `Each value of "${f.meta.name}" maps to exactly one value of the target "${t.meta.name}": possible leakage.`,
+          columns: [f.meta.id, t.meta.id],
+          details: { distinct: map.size },
+        });
+      }
+    }
+  }
+  return out;
+}

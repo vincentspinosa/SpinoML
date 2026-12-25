@@ -1,0 +1,18 @@
+/** random_forest_classifier against sklearn.ensemble.RandomForestClassifier(bootstrap=False, max_features=None): the deterministic forest (every tree the same CART tree; the random variants are compared by convergence in A3) (Proving scientific accuracy §3.3). Harness: ../models.shared.ts; reference: reference/models/algos.py. */
+import { modelSuite, corpusTable } from "../models.shared";
+import { randomNumbers } from "../../preprocessing/ops.shared";
+
+const CRIT = "gini";
+const P = { ...({ nEstimators: 4, criterion: CRIT, maxDepth: null as number | null, minSamplesSplit: 2, minSamplesLeaf: 1, minImpurityDecrease: 0, maxLeafNodes: null as number | null, minWeightFractionLeaf: 0, maxFeatures: "all", maxFeaturesValue: 1, splitter: "best", ccpAlpha: 0, bootstrap: false, oobScore: false, maxSamples: null, seed: "0" }), maxFeatures: "all", classWeight: "none" };
+
+modelSuite({
+  id: "random_forest_classifier",
+  reference: "sklearn.ensemble.RandomForestClassifier(bootstrap=False, max_features=None): the deterministic forest (every tree the same CART tree; the random variants are compared by convergence in A3)",
+  corpus: [
+    ...[["bin_medium", "binary"], ["clusters", "multiclass"], ["multi_small", "multiclass"]].flatMap(([corpus, task]) => ["gini", "entropy"].filter((criterion) => (criterion !== "poisson" || corpus === "diabetes") && (criterion !== "absolute_error" || corpus !== "reg_medium") && (criterion === "absolute_error" || corpus !== "reg_small")).flatMap((criterion) => ([["depth 3", { maxDepth: 3 }], ["depth 6, min leaf 5", { maxDepth: 6, minSamplesLeaf: 5 }], ["8 leaves (best first)", { maxLeafNodes: 8 }], ["full depth, min split 10", { minSamplesSplit: 10 }], ["min impurity decrease 0.01", { minImpurityDecrease: 0.01 }]] as Array<[string, Record<string, unknown>]>).filter(([label]) => !(criterion === "absolute_error" && (label.startsWith("cost") || label.startsWith("8 leaves")))).map(([label, v], k) => ({ name: `${corpus}, ${criterion}, ${label} (weighted)`, corpus: corpus!, task: task as never, params: { ...P, criterion, ...v }, split: true, weighted: true, rows: "train" as const, compare: ["predictions" as const, "proba" as const] })))),
+  ],
+  edge: [
+    { name: "one tree", corpus: "bin_small", task: "binary", params: { ...P, nEstimators: 1 }, split: true, weighted: true, rows: "train", compare: ["predictions", "proba"] },
+  ],
+  fuzz: { seed: 87544, count: 30, make: (r) => { const n = 20 + Math.floor(r() * 60); const a = randomNumbers(r, n, { missing: 0 }) as number[]; return { name: "", data: { a, b: randomNumbers(r, n, { missing: 0 }) as number[], y: a.map((v, i) => (i % 3 === 0 ? "u" : i % 3 === 1 ? "v" : v + r() > 0 ? "u" : "v")) }, task: "binary", params: { ...P, maxDepth: 1 + Math.floor(r() * 4) }, split: true, weighted: true, rows: "train", compare: ["predictions", "proba"] }; } },
+});

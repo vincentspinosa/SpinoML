@@ -1,0 +1,73 @@
+{
+  "kind": "spinoml-script",
+  "schemaVersion": "2.1.0",
+  "id": "script_my1xqcvy1",
+  "name": "Clean customers",
+  "steps": [
+    {
+      "id": "step_my1xqcvy2",
+      "opId": "impute_simple",
+      "opVersion": 1,
+      "columns": {
+        "mode": "include",
+        "explicit": [
+          "age"
+        ],
+        "rules": []
+      },
+      "params": {
+        "strategy": "median"
+      },
+      "fitOn": "train",
+      "enabled": true,
+      "downloadAfter": false
+    },
+    {
+      "id": "step_my1xqcvy3",
+      "opId": "scale_standard",
+      "opVersion": 1,
+      "columns": {
+        "mode": "include",
+        "explicit": [
+          "age",
+          "income"
+        ],
+        "rules": []
+      },
+      "params": {},
+      "fitOn": "train",
+      "enabled": true,
+      "downloadAfter": false
+    },
+    {
+      "id": "step_my1xqcvy4",
+      "opId": "one_hot",
+      "opVersion": 1,
+      "columns": {
+        "mode": "include",
+        "explicit": [
+          "city"
+        ],
+        "rules": []
+      },
+      "params": {},
+      "fitOn": "train",
+      "enabled": true,
+      "downloadAfter": false
+    }
+  ],
+  "output": {
+    "mode": "train_test",
+    "percentages": [
+      80,
+      20
+    ],
+    "stratifyBy": false,
+    "seed": "42"
+  },
+  "columnNames": {
+    "age": "age",
+    "income": "income",
+    "city": "city"
+  }
+}

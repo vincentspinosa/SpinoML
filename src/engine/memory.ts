@@ -1,0 +1,93 @@
+import type { EngineExports } from "./types";
+
+/** Grow Wasm memory if needed and return a pointer to `byteLength` zeroed bytes. */
+export function alloc(exports: EngineExports, byteLength: number): number {
+  // Wasm returns i32: addresses above 2 GiB arrive negative; >>> 0 restores the unsigned address.
+  const ptr = exports.allocBytes(byteLength) >>> 0;
+  if (!ptr) {
+    throw new Error(
+      "Wasm linear memory allocation failed (growth refused). Reduce dataset size or free memory.",
+    );
+  }
+  return ptr;
+}
+
+export function writeF64(
+  exports: EngineExports,
+  ptr: number,
+  values: ArrayLike<number>,
+): void {
+  const view = new Float64Array(exports.memory.buffer, ptr, values.length);
+  view.set(values);
+}
+
+export function readF64(
+  exports: EngineExports,
+  ptr: number,
+  length: number,
+): Float64Array {
+  return new Float64Array(exports.memory.buffer, ptr, length).slice();
+}
+
+export function writeI32(
+  exports: EngineExports,
+  ptr: number,
+  values: ArrayLike<number>,
+): void {
+  const view = new Int32Array(exports.memory.buffer, ptr, values.length);
+  view.set(values);
+}
+
+export function readI32(
+  exports: EngineExports,
+  ptr: number,
+  length: number,
+): Int32Array {
+  return new Int32Array(exports.memory.buffer, ptr, length).slice();
+}
+
+/**
+ * Arena scope of one job (engines plan 9.2): every Wasm buffer allocated while `fn` runs is freed
+ * when the outermost concurrent job ends. Results must be copied into JS arrays (all wrappers do).
+ * Overlapping jobs (two runs awaiting at once) share one scope, freed when the last one ends.
+ */
+const scopes = new WeakMap<EngineExports, { depth: number; mark: number }>();
+export async function withArenaScope<T>(exports: EngineExports, fn: () => Promise<T>): Promise<T> {
+  let s = scopes.get(exports);
+  if (!s || s.depth === 0) {
+    s = { depth: 0, mark: exports.heapMark() >>> 0 };
+    scopes.set(exports, s);
+  }
+  s.depth++;
+  try {
+    return await fn();
+  } finally {
+    s.depth--;
+    if (s.depth === 0) exports.heapReset(s.mark);
+  }
+}
+
+/**
+ * Write a packed tree-node array (CART / boosting: 4 f64 per node, isolation forest: 3) back into
+ * Wasm memory. Each node's first f64 packs two i32 (feature, left child); a leaf stores (−1, −1),
+ * whose bit pattern is a NaN. JavaScript may canonicalize NaN payloads (copies, JSON turns NaN
+ * into null), which would turn a leaf into a node with a garbage child index. Any NaN / null /
+ * missing first word is therefore written back as the leaf pair (−1, −1): internal nodes always
+ * have a non-negative left child, so their first word is never NaN.
+ */
+export function writeTreeNodes(exports: EngineExports, ptr: number, nodes: ArrayLike<number | null>, strideF64: 3 | 4): void {
+  const n = nodes.length;
+  const f = new Float64Array(exports.memory.buffer, ptr, n);
+  for (let k = 0; k < n; k++) {
+    const v = nodes[k];
+    f[k] = typeof v === "number" ? v : NaN;
+  }
+  const iv = new Int32Array(exports.memory.buffer, ptr, n * 2);
+  for (let k = 0; k < n; k += strideF64) {
+    const v = nodes[k];
+    if (typeof v !== "number" || Number.isNaN(v)) {
+      iv[2 * k] = -1;
+      iv[2 * k + 1] = -1;
+    }
+  }
+}

@@ -1,0 +1,48 @@
+/**
+ * SpinoML color palette — the ONLY file that may contain hex/rgb color literals.
+ * Charts, UI, and export resolve colors via CSS variables / parsePaletteCss().
+ * F-56 / SPI-54: as many viz colors as needed; each literal appears once.
+ */
+:root {
+  /* Core UI (F-56) */
+  --color-blue: #2563eb;
+  --color-black: #000000;
+  --color-white: #f4f4f5;
+  --color-red: #b42318;
+  --color-green: #067647;
+
+  /* Chart series (violin / multi-series) — beyond the five-color UI set */
+  --color-amber: #b45309;
+  --color-emerald: #047857;
+  --color-violet: #7c3aed;
+  --color-rose: #be123c;
+
+  /* UI accent (the Landing page's "publicly tested" card) */
+  --color-orange: #c2410c;
+
+  /* Diverging scale (correlations): ColorBrewer RdBu ends, colour-blind safe, symmetric */
+  --color-div-neg: #2166ac;
+  --color-div-mid: #f7f7f7;
+  --color-div-pos: #b2182b;
+}
+
+/* Chart surface, computed on :root: charts and their exports keep the light colours in every theme. */
+:root {
+  --chart-paper: var(--color-white);
+  --chart-ink: var(--color-black);
+}
+
+/*
+ * Dark theme (Settings → Display → Theme). Set on <body>, so :root keeps the light values that
+ * chartPalette() reads (charts and exported figures stay light, as in a paper).
+ */
+body[data-theme="dark"] {
+  --color-blue: #7aa7ff;
+  --color-black: #e6e6ea;
+  --color-white: #15171c;
+  --color-red: #ff8a7a;
+  --color-green: #5fd49a;
+  --color-amber: #f5b14c;
+  --color-orange: #fb923c;
+  color-scheme: dark;
+}

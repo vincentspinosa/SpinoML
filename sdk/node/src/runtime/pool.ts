@@ -1,0 +1,331 @@
+/**
+ * Worker pool (SDK Implementation, Step 4 C T3–T6): N worker threads, each with its own engine,
+ * a FIFO queue, one job per worker at a time. A dataset travels to a worker once (by fingerprint).
+ * - Cooperative cancel: the job's `isCancelled` becomes true (it stops at its next check).
+ * - Force cancel: the worker is terminated and replaced.
+ * - A worker that crashes is replaced, and its job fails with EngineError.
+ * - A worker is replaced after `max_jobs_per_worker` jobs, so that engine memory growth is capped
+ *   (each job's Wasm buffers are already released at its end: arena scope, worker-host.ts).
+ * Idle workers do not keep the process alive.
+ */
+import { Worker } from "node:worker_threads";
+import type { CanonicalDataset } from "../../../../src/dataset/types";
+import type { JobProgress } from "../../../../src/workers/jobs";
+import { extractDatasets } from "../../../../src/workers/datasets-wire";
+import { CancelledError, EngineError, SpinoMLError } from "../internal/errors";
+import { workerPath } from "./paths";
+import type { FromWorker, ToWorker, WorkerInit } from "./protocol";
+
+export interface PoolOptions {
+  workers: number;
+  max_jobs_per_worker: number;
+}
+
+export interface SubmitOptions {
+  onProgress?: (p: JobProgress) => void;
+  signal?: AbortSignal;
+}
+
+export interface JobHandle<T> {
+  readonly promise: Promise<T>;
+  /** Cooperative by default; `force` terminates the worker running it. */
+  cancel(options?: { force?: boolean }): void;
+}
+
+export interface PoolStats {
+  workers: number;
+  started: number;
+  recycled: number;
+  replacedAfterCrash: number;
+  datasetsSent: number;
+  completed: number;
+}
+
+interface Job {
+  id: number;
+  kind: string;
+  payload: unknown;
+  datasets: Map<string, CanonicalDataset>;
+  options: SubmitOptions;
+  resolve(v: unknown): void;
+  reject(e: unknown): void;
+  slot: Slot | null;
+  done: boolean;
+  cancelRequested: boolean;
+}
+
+interface Slot {
+  worker: Worker;
+  ready: Promise<void>;
+  flag: Int32Array;
+  sent: Set<string>;
+  jobs: number;
+  job: Job | null;
+  /** Terminated by the pool (recycle, force cancel, close): its exit is not a crash. */
+  retired: boolean;
+  /** Its engine started (a worker that fails before is not started again: the cause would repeat). */
+  started: boolean;
+  fail(err: unknown): void;
+}
+
+/** The job's error, as the SDK reports it. */
+function jobError(e: Extract<FromWorker, { type: "error" }>["error"]): Error {
+  if (/CancelledError$/.test(e.name)) return new CancelledError(e.message || "Cancelled.");
+  if (e.causes) return new EngineError(e.message, { causes: e.causes });
+  const err = new Error(e.message);
+  err.name = e.name;
+  return err;
+}
+
+export class Pool {
+  private slots: Slot[] = [];
+  private queue: Job[] = [];
+  private nextId = 1;
+  private closed = false;
+  private readonly entry: string;
+  readonly stats: PoolStats;
+
+  constructor(readonly options: PoolOptions) {
+    const entry = workerPath();
+    if (!entry) throw new EngineError("The worker entry (runtime/worker-host.js) is missing from the package; build the SDK (npm run sdk:build).", { causes: ["runtime/worker-host.js not found"] });
+    this.entry = entry;
+    this.stats = { workers: options.workers, started: 0, recycled: 0, replacedAfterCrash: 0, datasetsSent: 0, completed: 0 };
+    for (let i = 0; i < options.workers; i++) this.slots.push(this.spawn());
+  }
+
+  /** Resolves when every worker's engine is running (rejects with EngineError if one cannot start). */
+  async ready(): Promise<void> {
+    await Promise.all(this.slots.map((s) => s.ready));
+  }
+
+  private spawn(): Slot {
+    const shared = new SharedArrayBuffer(4);
+    // The worker gets the process's Node options, except those that only apply to the main entry.
+    const execArgv = process.execArgv.filter((a) => !/^--(input-type|eval|print|test)\b/.test(a) && a !== "-e" && a !== "-p");
+    const worker = new Worker(this.entry, { workerData: { cancel: shared } satisfies WorkerInit, execArgv });
+    this.stats.started++;
+    let readyResolve!: () => void;
+    let readyReject!: (e: unknown) => void;
+    const ready = new Promise<void>((res, rej) => {
+      readyResolve = res;
+      readyReject = rej;
+    });
+    ready.catch(() => {});
+    const slot: Slot = { worker, ready, flag: new Int32Array(shared), sent: new Set(), jobs: 0, job: null, retired: false, started: false, fail: readyReject };
+    worker.on("message", (m: FromWorker) => {
+      if (m.type === "ready") {
+        slot.started = true;
+        // A starting worker keeps the process alive (something awaits it); an idle one does not.
+        // (Unref'd only now: adding the "message" listener above refs the worker's port again.)
+        if (!slot.job) worker.unref();
+        readyResolve();
+        this.pump();
+      } else if (m.type === "initFailed") {
+        worker.unref();
+        readyReject(new EngineError("The computation engine could not start in a worker thread.", { causes: m.causes }));
+        this.failQueue(new EngineError("The computation engine could not start in a worker thread.", { causes: m.causes }));
+      } else this.onJobMessage(slot, m);
+    });
+    worker.on("error", (err) => this.onCrash(slot, err));
+    worker.on("exit", (code) => {
+      if (!slot.retired) this.onCrash(slot, new Error(`The worker thread stopped (exit code ${code}).`));
+    });
+    return slot;
+  }
+
+  private onJobMessage(slot: Slot, m: Exclude<FromWorker, { type: "ready" } | { type: "initFailed" }>): void {
+    const job = slot.job;
+    if (!job || job.id !== m.id) return;
+    if (m.type === "progress") {
+      try {
+        job.options.onProgress?.(m.progress);
+      } catch {
+        // A failing progress callback does not stop the job.
+      }
+      return;
+    }
+    if (m.type === "error" && m.error.missingDataset && !job.cancelRequested) {
+      // The worker lost a dataset (it is never dropped while a job is queued): send it again once.
+      slot.sent.delete(m.error.missingDataset);
+      this.send(slot, job);
+      return;
+    }
+    this.finish(slot, job, m.type === "result" ? { ok: true, value: m.result } : { ok: false, error: jobError(m.error) });
+  }
+
+  private finish(slot: Slot, job: Job, outcome: { ok: true; value: unknown } | { ok: false; error: unknown }): void {
+    if (job.done) return;
+    job.done = true;
+    slot.job = null;
+    slot.jobs++;
+    this.stats.completed++;
+    Atomics.store(slot.flag, 0, 0);
+    if (outcome.ok) job.resolve(outcome.value);
+    else job.reject(outcome.error);
+    if (slot.jobs >= this.options.max_jobs_per_worker) this.replace(slot, "recycled");
+    else slot.worker.unref();
+    this.pump();
+  }
+
+  private onCrash(slot: Slot, err: unknown): void {
+    if (slot.retired) return;
+    if (!slot.started) {
+      // The worker could not even start (missing file, broken install): report it, do not loop.
+      slot.retired = true;
+      this.slots.splice(this.slots.indexOf(slot), 1);
+      const e = new EngineError(`A worker thread could not start: ${(err as Error)?.message ?? String(err)}`, { causes: [String((err as Error)?.message ?? err)] }, { cause: err });
+      slot.fail(e);
+      const job = slot.job;
+      slot.job = null;
+      if (job && !job.done) {
+        job.done = true;
+        job.reject(e);
+      }
+      if (!this.slots.length) this.failQueue(e);
+      void slot.worker.terminate();
+      return;
+    }
+    const job = slot.job;
+    this.replace(slot, "replacedAfterCrash");
+    if (job && !job.done) {
+      job.done = true;
+      job.reject(new EngineError(`The computation stopped unexpectedly: ${(err as Error)?.message ?? String(err)}`, { causes: [String((err as Error)?.message ?? err)] }, { cause: err }));
+    }
+    this.pump();
+  }
+
+  /** Terminate a worker and put a new one in its place. */
+  private replace(slot: Slot, why: "recycled" | "replacedAfterCrash" | null): void {
+    slot.retired = true;
+    slot.job = null;
+    void slot.worker.terminate();
+    const i = this.slots.indexOf(slot);
+    if (i < 0) return;
+    if (why) this.stats[why]++;
+    if (this.closed) this.slots.splice(i, 1);
+    else this.slots[i] = this.spawn();
+  }
+
+  private failQueue(err: unknown): void {
+    for (const job of this.queue.splice(0)) {
+      job.done = true;
+      job.reject(err);
+    }
+  }
+
+  submit<T>(kind: string, payload: unknown, options: SubmitOptions = {}): JobHandle<T> {
+    if (!this.closed && !this.slots.length) throw new EngineError("No worker thread could start (see the earlier error).", { causes: ["no worker"] });
+    if (this.closed) throw new SpinoMLError("CLOSED", "SpinoML.close() was called: no more jobs run (call SpinoML.configure() or any computation to start again).");
+    const { payload: wire, datasets } = extractDatasets(payload);
+    let job!: Job;
+    const promise = new Promise<T>((resolve, reject) => {
+      job = { id: this.nextId++, kind, payload: wire, datasets, options, resolve: resolve as (v: unknown) => void, reject, slot: null, done: false, cancelRequested: false };
+    });
+    const cancel = (o: { force?: boolean } = {}) => this.cancel(job, !!o.force);
+    if (options.signal) {
+      if (options.signal.aborted) queueMicrotask(() => cancel());
+      else options.signal.addEventListener("abort", () => cancel(), { once: true });
+    }
+    this.queue.push(job);
+    this.pump();
+    return { promise, cancel };
+  }
+
+  private cancel(job: Job, force: boolean): void {
+    if (job.done) return;
+    job.cancelRequested = true;
+    const slot = job.slot;
+    if (!slot) {
+      // Still queued: it never starts.
+      this.queue.splice(this.queue.indexOf(job), 1);
+      job.done = true;
+      job.reject(new CancelledError());
+      return;
+    }
+    if (force) {
+      job.done = true;
+      this.replace(slot, null);
+      job.reject(new CancelledError("Cancelled (the worker running it was stopped)."));
+      this.pump();
+    } else Atomics.store(slot.flag, 0, 1);
+  }
+
+  private send(slot: Slot, job: Job): void {
+    for (const [fp, ds] of job.datasets) {
+      if (slot.sent.has(fp)) continue;
+      slot.worker.postMessage({ type: "dataset", dataset: ds } satisfies ToWorker);
+      slot.sent.add(fp);
+      this.stats.datasetsSent++;
+    }
+    slot.worker.postMessage({ type: "job", id: job.id, kind: job.kind, payload: job.payload } satisfies ToWorker);
+  }
+
+  private pump(): void {
+    for (;;) {
+      if (!this.queue.length) return;
+      const free = this.slots.filter((s) => !s.job && !s.retired);
+      if (!free.length) return;
+      // A worker that holds the job's datasets already comes first.
+      const job = this.queue.shift()!;
+      const pick = free.find((s) => [...job.datasets.keys()].every((fp) => s.sent.has(fp))) ?? free[0]!;
+      job.slot = pick;
+      pick.job = job;
+      Atomics.store(pick.flag, 0, 0);
+      pick.worker.ref();
+      pick.ready.then(
+        () => {
+          if (job.done || pick.job !== job) return;
+          this.send(pick, job);
+        },
+        (err: unknown) => {
+          if (job.done) return;
+          job.done = true;
+          pick.job = null;
+          job.reject(err);
+        },
+      );
+    }
+  }
+
+  /** Workers that hold no queued or running job's dataset forget the others (memory). */
+  dropUnusedDatasets(): void {
+    const keep = new Set([...this.queue, ...this.slots.map((s) => s.job).filter((j): j is Job => !!j)].flatMap((j) => [...j.datasets.keys()]));
+    for (const s of this.slots) {
+      if (s.retired) continue;
+      for (const fp of [...s.sent]) if (!keep.has(fp)) s.sent.delete(fp);
+      s.worker.postMessage({ type: "dropDatasets", keep: [...s.sent] } satisfies ToWorker);
+    }
+  }
+
+  /** Reject queued and running jobs with CancelledError and terminate every worker. */
+  async close(): Promise<void> {
+    if (this.closed) return;
+    this.closed = true;
+    this.failQueue(new CancelledError("SpinoML.close() was called."));
+    const slots = this.slots.splice(0);
+    await Promise.all(
+      slots.map(async (s) => {
+        s.retired = true;
+        const job = s.job;
+        s.job = null;
+        if (job && !job.done) {
+          job.done = true;
+          job.reject(new CancelledError("SpinoML.close() was called."));
+        }
+        // An idle worker is unref'd: ref it, or the process may exit before \`terminate\` settles
+        // (and \`await SpinoML.close()\` would never return).
+        s.worker.ref();
+        await s.worker.terminate();
+      }),
+    );
+  }
+
+  get isClosed(): boolean {
+    return this.closed;
+  }
+
+  /** Jobs queued or running. */
+  get pending(): number {
+    return this.queue.length + this.slots.filter((s) => s.job).length;
+  }
+}

@@ -1,0 +1,39 @@
+# Reference environment for the accuracy suites (Proving scientific accuracy §6.1).
+# Exact versions of every package (direct and transitive), frozen from the environment that produced
+# validation/summary.json. Python 3.10.12. Install: python3 -m pip install -r tests/accuracy/requirements.lock
+# Wheel hashes differ per platform; the platform-exact environment is the Docker image (tests/accuracy/Dockerfile).
+cloudpickle==3.1.3
+contourpy==1.3.2
+cycler==0.12.1
+filelock==4.1.0
+fonttools==4.65.0
+formulaic==1.2.2
+fsspec==2026.9.0
+interface_meta==2.0.1
+Jinja2==3.1.6
+joblib==1.6.0
+kiwisolver==1.5.1
+MarkupSafe==3.0.4
+matplotlib==3.9.4
+mpmath==1.3.0
+narwhals==2.30.0
+networkx==3.4.2
+numpy==2.0.2
+packaging==26.4
+pandas==2.3.3
+patsy==1.0.3
+pillow==12.3.0
+pyparsing==3.3.4
+python-dateutil==3.0.0
+pytz==2026.6
+scikit-learn==1.6.1
+scipy==1.13.1
+seaborn==0.13.2
+six==1.17.0
+statsmodels==0.15.0
+sympy==1.13.1
+threadpoolctl==3.8.0
+torch==2.5.1
+typing_extensions==4.16.0
+tzdata==2026.6
+wrapt==2.5.2

@@ -1,0 +1,9 @@
+{
+ "platform": "darwin",
+ "arch": "arm64",
+ "node": "v24.19.0",
+ "browser": "webkit",
+ "results": 1229,
+ "identical": true,
+ "sha256": "edb374d78ebdbdfdb6af3543b038dece06588bc6ea76bca99279eee33b1e049b"
+}

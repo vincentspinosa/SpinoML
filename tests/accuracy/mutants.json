@@ -1,0 +1,271 @@
+{
+ "note": "Negative controls (Proving scientific accuracy §5.1): one deliberate fault at a time, applied to the source, the engine rebuilt when the file is an engine file, then the suites listed run. A mutant is killed when a suite fails. Run: node scripts/accuracy-mutants.mjs [--list | --only id,… | --all]. A surviving mutant becomes a new test case.",
+ "mutants": [
+  {
+   "id": "density-sd-n",
+   "kind": "n instead of n − 1 in a variance",
+   "file": "engines/assembly/density.ts",
+   "find": "const sd = Math.sqrt(ss / f64(n - 1));",
+   "replace": "const sd = Math.sqrt(ss / f64(n));",
+   "suites": [
+    "tests/accuracy/visualization/charts/data.test.ts"
+   ]
+  },
+  {
+   "id": "density-scott-constant",
+   "kind": "wrong constant",
+   "file": "engines/assembly/density.ts",
+   "find": "a = 1.06 * sd;",
+   "replace": "a = 1.059 * sd;",
+   "suites": [
+    "tests/accuracy/visualization/charts/data.test.ts"
+   ]
+  },
+  {
+   "id": "histogram-edge-correction",
+   "kind": "missing correction",
+   "file": "engines/assembly/density.ts",
+   "find": "if (v < f64Load(outEdges, b) && b > 0) b--;",
+   "replace": "",
+   "suites": [
+    "tests/accuracy/visualization/charts/data.test.ts"
+   ]
+  },
+  {
+   "id": "argsort-ties",
+   "kind": "lost tie-break",
+   "file": "engines/assembly/kernels.ts",
+   "find": "return va > vb || (va == vb && a > b);",
+   "replace": "return va > vb;",
+   "suites": [
+    "tests/accuracy/visualization/charts/data.test.ts"
+   ]
+  },
+  {
+   "id": "mean-ci-df",
+   "kind": "off by one (degrees of freedom)",
+   "file": "engines/assembly/chartstats.ts",
+   "find": "const t = statTPpf(0.5 + level / 2.0, f64(n - 1));",
+   "replace": "const t = statTPpf(0.5 + level / 2.0, f64(n));",
+   "suites": [
+    "tests/accuracy/visualization/charts/data.test.ts"
+   ]
+  },
+  {
+   "id": "k-distance-self",
+   "kind": "missing exclusion",
+   "file": "engines/assembly/modelcharts.ts",
+   "find": "      if (j == i) continue;",
+   "replace": "",
+   "suites": [
+    "tests/accuracy/visualization/charts/data.test.ts"
+   ]
+  },
+  {
+   "id": "r2-sign",
+   "kind": "sign error",
+   "file": "engines/assembly/metrics.ts",
+   "find": "f64Store(outValue, 0, 1.0 - ssRes / ssTot);",
+   "replace": "f64Store(outValue, 0, 1.0 + ssRes / ssTot);",
+   "suites": [
+    "tests/accuracy/predictions/metrics/regression.test.ts"
+   ]
+  },
+  {
+   "id": "msle-log",
+   "kind": "wrong function",
+   "file": "engines/assembly/metrics.ts",
+   "find": "const d = Math.log1p(yi) - Math.log1p(pi);",
+   "replace": "const d = Math.log(1.0 + yi) - Math.log1p(pi);",
+   "suites": [
+    "tests/accuracy/predictions/metrics/regression.test.ts"
+   ],
+   "equivalent": "log(1 + y) and log1p(y) differ only for |y| < 1e-8, by less than 1e-16 in absolute terms: below the comparison rule (relative 1e-12, absolute under 1), so no test can see it. Kept as a known equivalent mutant."
+  },
+  {
+   "id": "precision-swap",
+   "kind": "swapped argument",
+   "file": "engines/assembly/metrics.ts",
+   "find": "const precision = tp / (tp + fp);",
+   "replace": "const precision = fp / (tp + fp);",
+   "suites": [
+    "tests/accuracy/predictions/metrics/binary.test.ts",
+    "tests/accuracy/predictions/metrics/multiclass.test.ts"
+   ]
+  },
+  {
+   "id": "norm-cdf-sign",
+   "kind": "sign error",
+   "file": "engines/assembly/stats.ts",
+   "find": "  return 0.5 * erfcApprox(-z / SQRT2);",
+   "replace": "  return 0.5 * erfcApprox(z / SQRT2);",
+   "suites": [
+    "tests/accuracy/predictions/annex/special-functions.test.ts",
+    "tests/accuracy/predictions/annex/intervals-bootstrap.test.ts"
+   ]
+  },
+  {
+   "id": "pearson-denominator",
+   "kind": "swapped argument",
+   "file": "engines/assembly/stats.ts",
+   "find": "  let r = sxy / Math.sqrt(sxx * syy);",
+   "replace": "  let r = sxy / Math.sqrt(sxx * sxx);",
+   "suites": [
+    "tests/accuracy/visualization/charts/data.test.ts"
+   ]
+  },
+  {
+   "id": "xoshiro-rotation",
+   "kind": "wrong constant",
+   "file": "engines/assembly/prng.ts",
+   "find": "const result = rotl(s1 * 5, 7) * 9;",
+   "replace": "const result = rotl(s1 * 5, 8) * 9;",
+   "suites": [
+    "tests/accuracy/models/annex/prng.test.ts"
+   ]
+  },
+  {
+   "id": "kmeans-inertia",
+   "kind": "off by one in a loop result",
+   "file": "engines/assembly/kmeans.ts",
+   "find": "    inertia += bestD;",
+   "replace": "    inertia += bestD * 1.000001;",
+   "suites": [
+    "tests/accuracy/models/kmeans/kmeans.test.ts",
+    "tests/accuracy/models/kmeans/kmeans-inertia.test.ts"
+   ]
+  },
+  {
+   "id": "tree-threshold",
+   "kind": "wrong comparison",
+   "file": "engines/assembly/cart.ts",
+   "find": "    if (f64Load(X, row * nFeat + feat) <= thr) node = nodeLeft(nodes, node);",
+   "replace": "    if (f64Load(X, row * nFeat + feat) < thr) node = nodeLeft(nodes, node);",
+   "suites": [
+    "tests/accuracy/models/decision_tree_regressor/decision_tree_regressor.test.ts",
+    "tests/accuracy/models/decision_tree_regressor/tree-thresholds.test.ts",
+    "tests/accuracy/models/decision_tree_classifier"
+   ]
+  },
+  {
+   "id": "sgd-dampening",
+   "kind": "sign error",
+   "file": "engines/assembly/mlp.ts",
+   "find": "const b = first ? g : momentum * f64Load(buf, i) + (1.0 - dampening) * g;",
+   "replace": "const b = first ? g : momentum * f64Load(buf, i) + (1.0 + dampening) * g;",
+   "suites": [
+    "tests/accuracy/models/annex/mlp-optimizer.test.ts"
+   ]
+  },
+  {
+   "id": "gmm-reg-covar",
+   "kind": "missing term",
+   "file": "engines/assembly/gmm.ts",
+   "find": "      f64Store(cov, j * d + j, f64Load(cov, j * d + j) + regCovar);",
+   "replace": "      f64Store(cov, j * d + j, f64Load(cov, j * d + j));",
+   "suites": [
+    "tests/accuracy/models/gaussian_mixture"
+   ]
+  },
+  {
+   "id": "hist2d-edge",
+   "kind": "missing correction",
+   "file": "engines/assembly/chartstats.ts",
+   "find": "  if (v < left && b > 0) b--;\n  else if",
+   "replace": "  if (false) b--;\n  else if",
+   "suites": [
+    "tests/accuracy/visualization/charts/data.test.ts"
+   ]
+  },
+  {
+   "id": "residual-sign",
+   "kind": "sign error",
+   "file": "src/charts/specs/model.ts",
+   "find": "const residuals = e.yTrue.map((y, i) => y - e.predictions[i]!);",
+   "replace": "const residuals = e.yTrue.map((y, i) => e.predictions[i]! - y);",
+   "suites": [
+    "tests/accuracy/visualization/charts/model.test.ts"
+   ]
+  },
+  {
+   "id": "qq-plotting-position",
+   "kind": "off by one",
+   "file": "src/charts/specs/model.ts",
+   "find": "const theoretical = sample.map((_, i) => inv((i + 0.5) / n));",
+   "replace": "const theoretical = sample.map((_, i) => inv((i + 1) / (n + 1)));",
+   "suites": [
+    "tests/accuracy/visualization/charts/model.test.ts"
+   ]
+  },
+  {
+   "id": "violin-grid-pad",
+   "kind": "wrong constant",
+   "file": "src/charts/compute.ts",
+   "find": "const pad = 3 * Math.max(...hs);",
+   "replace": "const pad = 2 * Math.max(...hs);",
+   "suites": [
+    "tests/accuracy/visualization/charts/data.test.ts"
+   ]
+  },
+  {
+   "id": "chart-missing-check",
+   "kind": "missing missing-value check",
+   "file": "src/charts/compute.ts",
+   "find": "  for (let i = 0; i < col.values.length; i++) {\n    if (!col.valid[i]) continue;\n    const v = col.values[i];\n    let n: number;",
+   "replace": "  for (let i = 0; i < col.values.length; i++) {\n    const v = col.values[i];\n    let n: number;",
+   "suites": [
+    "tests/accuracy/visualization/charts/data.test.ts"
+   ]
+  },
+  {
+   "id": "line-row-number",
+   "kind": "off by one",
+   "file": "src/charts/specs/data.ts",
+   "find": "} else x = rows.map((i) => i + 1);",
+   "replace": "} else x = rows.map((i) => i);",
+   "suites": [
+    "tests/accuracy/visualization/charts/data.test.ts"
+   ]
+  },
+  {
+   "id": "missing-token",
+   "kind": "missing missing-value check",
+   "file": "src/preprocessing/import/defaults.ts",
+   "find": "  \"?\",\n",
+   "replace": "",
+   "suites": [
+    "tests/accuracy/preprocessing/annex/import.test.ts"
+   ]
+  },
+  {
+   "id": "export-integral-float",
+   "kind": "lost format",
+   "file": "src/dataset/csv-export.ts",
+   "find": "Number.isInteger(v) ? `${v}.0` : String(v)",
+   "replace": "String(v)",
+   "suites": [
+    "tests/accuracy/preprocessing/annex/import.test.ts"
+   ]
+  },
+  {
+   "id": "codegen-blank-lines",
+   "kind": "missing step",
+   "file": "src/pipeline/codegen/pandas.ts",
+   "find": "    \"df = df[~_raw.apply(lambda c: c.str.strip() == \\\"\\\").all(axis=1)].reset_index(drop=True)\",\n",
+   "replace": "",
+   "suites": [
+    "tests/accuracy/preprocessing/annex/pandas-export.test.ts"
+   ]
+  },
+  {
+   "id": "random-threshold-skew",
+   "kind": "wrong distribution (random splitter threshold skewed towards the minimum)",
+   "file": "engines/assembly/cart.ts",
+   "find": "let thr = vmin + prngNextF64() * (vmax - vmin);",
+   "replace": "let thr = vmin + prngNextF64() * prngNextF64() * (vmax - vmin);",
+   "suites": [
+    "tests/accuracy/models/annex/tree-splitter.test.ts"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,397 @@
+{
+ "format": "spinoml-mutation-results",
+ "generatedAt": "2026-12-22T03:09:26.035Z",
+ "note": "Proving scientific accuracy §5.1. Mutation score = killed / (killed + survived); stillborn mutants (the engine does not compile) and equivalent mutants (no effect any comparison can observe, with the reason) are left out.",
+ "total": 26,
+ "run": 26,
+ "killed": 25,
+ "survived": [],
+ "equivalent": [
+  "msle-log"
+ ],
+ "score": 1,
+ "mutants": [
+  {
+   "id": "density-sd-n",
+   "kind": "n instead of n − 1 in a variance",
+   "file": "engines/assembly/density.ts",
+   "suites": [
+    "tests/accuracy/visualization/charts/data.test.ts"
+   ],
+   "status": "killed",
+   "failing": [
+    "tests/accuracy/visualization/charts/data.test.ts › violin: cases",
+    "tests/accuracy/visualization/charts/data.test.ts › violin: edge cases",
+    "tests/accuracy/visualization/charts/data.test.ts › kde: cases",
+    "tests/accuracy/visualization/charts/data.test.ts › kde: edge cases",
+    "tests/accuracy/visualization/charts/data.test.ts › hist2d: cases"
+   ],
+   "seconds": 23.4
+  },
+  {
+   "id": "density-scott-constant",
+   "kind": "wrong constant",
+   "file": "engines/assembly/density.ts",
+   "suites": [
+    "tests/accuracy/visualization/charts/data.test.ts"
+   ],
+   "status": "killed",
+   "failing": [
+    "tests/accuracy/visualization/charts/data.test.ts › violin: cases",
+    "tests/accuracy/visualization/charts/data.test.ts › violin: edge cases",
+    "tests/accuracy/visualization/charts/data.test.ts › kde: cases",
+    "tests/accuracy/visualization/charts/data.test.ts › kde: edge cases",
+    "tests/accuracy/visualization/charts/data.test.ts › hist2d: cases"
+   ],
+   "seconds": 26.4
+  },
+  {
+   "id": "histogram-edge-correction",
+   "kind": "missing correction",
+   "file": "engines/assembly/density.ts",
+   "suites": [
+    "tests/accuracy/visualization/charts/data.test.ts"
+   ],
+   "status": "killed",
+   "failing": [
+    "tests/accuracy/visualization/charts/data.test.ts › histogram: edge cases"
+   ],
+   "seconds": 22.1
+  },
+  {
+   "id": "argsort-ties",
+   "kind": "lost tie-break",
+   "file": "engines/assembly/kernels.ts",
+   "suites": [
+    "tests/accuracy/visualization/charts/data.test.ts"
+   ],
+   "status": "killed",
+   "failing": [
+    "tests/accuracy/visualization/charts/data.test.ts › line: cases",
+    "tests/accuracy/visualization/charts/data.test.ts › line: edge cases"
+   ],
+   "seconds": 23.8
+  },
+  {
+   "id": "mean-ci-df",
+   "kind": "off by one (degrees of freedom)",
+   "file": "engines/assembly/chartstats.ts",
+   "suites": [
+    "tests/accuracy/visualization/charts/data.test.ts"
+   ],
+   "status": "killed",
+   "failing": [
+    "tests/accuracy/visualization/charts/data.test.ts › mean_ci: cases"
+   ],
+   "seconds": 23.7
+  },
+  {
+   "id": "k-distance-self",
+   "kind": "missing exclusion",
+   "file": "engines/assembly/modelcharts.ts",
+   "suites": [
+    "tests/accuracy/visualization/charts/data.test.ts"
+   ],
+   "status": "killed",
+   "failing": [
+    "tests/accuracy/visualization/charts/data.test.ts › k_distance: cases"
+   ],
+   "seconds": 24.8
+  },
+  {
+   "id": "r2-sign",
+   "kind": "sign error",
+   "file": "engines/assembly/metrics.ts",
+   "suites": [
+    "tests/accuracy/predictions/metrics/regression.test.ts"
+   ],
+   "status": "killed",
+   "failing": [
+    "tests/accuracy/predictions/metrics/regression.test.ts › corpus cases",
+    "tests/accuracy/predictions/metrics/regression.test.ts › edge cases",
+    "tests/accuracy/predictions/metrics/regression.test.ts › differential fuzzing (200 inputs)"
+   ],
+   "seconds": 9.9
+  },
+  {
+   "id": "msle-log",
+   "kind": "wrong function",
+   "file": "engines/assembly/metrics.ts",
+   "suites": [
+    "tests/accuracy/predictions/metrics/regression.test.ts"
+   ],
+   "status": "equivalent",
+   "equivalent": "log(1 + y) and log1p(y) differ only for |y| < 1e-8, by less than 1e-16 in absolute terms: below the comparison rule (relative 1e-12, absolute under 1), so no test can see it. Kept as a known equivalent mutant.",
+   "failing": [],
+   "seconds": 9.4
+  },
+  {
+   "id": "precision-swap",
+   "kind": "swapped argument",
+   "file": "engines/assembly/metrics.ts",
+   "suites": [
+    "tests/accuracy/predictions/metrics/binary.test.ts",
+    "tests/accuracy/predictions/metrics/multiclass.test.ts"
+   ],
+   "status": "killed",
+   "failing": [
+    "tests/accuracy/predictions/metrics/binary.test.ts › corpus cases",
+    "tests/accuracy/predictions/metrics/binary.test.ts › edge cases",
+    "tests/accuracy/predictions/metrics/binary.test.ts › differential fuzzing (200 inputs)",
+    "tests/accuracy/predictions/metrics/multiclass.test.ts › corpus cases",
+    "tests/accuracy/predictions/metrics/multiclass.test.ts › edge cases"
+   ],
+   "seconds": 14.4
+  },
+  {
+   "id": "norm-cdf-sign",
+   "kind": "sign error",
+   "file": "engines/assembly/stats.ts",
+   "suites": [
+    "tests/accuracy/predictions/annex/special-functions.test.ts",
+    "tests/accuracy/predictions/annex/intervals-bootstrap.test.ts"
+   ],
+   "status": "killed",
+   "failing": [
+    "tests/accuracy/predictions/annex/intervals-bootstrap.test.ts › bootstrap: cases",
+    "tests/accuracy/predictions/annex/intervals-bootstrap.test.ts › bootstrap: edge cases"
+   ],
+   "seconds": 29.5
+  },
+  {
+   "id": "pearson-denominator",
+   "kind": "swapped argument",
+   "file": "engines/assembly/stats.ts",
+   "suites": [
+    "tests/accuracy/visualization/charts/data.test.ts"
+   ],
+   "status": "killed",
+   "failing": [
+    "tests/accuracy/visualization/charts/data.test.ts › correlation_heatmap: cases",
+    "tests/accuracy/visualization/charts/data.test.ts › correlation_heatmap: edge cases"
+   ],
+   "seconds": 24.2
+  },
+  {
+   "id": "xoshiro-rotation",
+   "kind": "wrong constant",
+   "file": "engines/assembly/prng.ts",
+   "suites": [
+    "tests/accuracy/models/annex/prng.test.ts"
+   ],
+   "status": "killed",
+   "failing": [
+    "tests/accuracy/models/annex/prng.test.ts › xoshiro256: cases",
+    "tests/accuracy/models/annex/prng.test.ts › xoshiro256: edge cases",
+    "tests/accuracy/models/annex/prng.test.ts › xoshiro256: differential fuzzing (30 inputs)",
+    "tests/accuracy/models/annex/prng.test.ts › jump: cases",
+    "tests/accuracy/models/annex/prng.test.ts › jump: edge cases"
+   ],
+   "seconds": 7.2
+  },
+  {
+   "id": "kmeans-inertia",
+   "kind": "off by one in a loop result",
+   "file": "engines/assembly/kmeans.ts",
+   "suites": [
+    "tests/accuracy/models/kmeans/kmeans.test.ts",
+    "tests/accuracy/models/kmeans/kmeans-inertia.test.ts"
+   ],
+   "status": "killed",
+   "failing": [
+    "tests/accuracy/models/kmeans/kmeans-inertia.test.ts › inertia = scikit-learn's inertia_ and = Σ‖x − centre‖² of SpinoML's own labels"
+   ],
+   "seconds": 8.7
+  },
+  {
+   "id": "tree-threshold",
+   "kind": "wrong comparison",
+   "file": "engines/assembly/cart.ts",
+   "suites": [
+    "tests/accuracy/models/decision_tree_regressor/decision_tree_regressor.test.ts",
+    "tests/accuracy/models/decision_tree_regressor/tree-thresholds.test.ts",
+    "tests/accuracy/models/decision_tree_classifier"
+   ],
+   "status": "killed",
+   "failing": [
+    "tests/accuracy/models/decision_tree_regressor/tree-thresholds.test.ts › a row on a threshold goes left, as in scikit-learn"
+   ],
+   "seconds": 11
+  },
+  {
+   "id": "sgd-dampening",
+   "kind": "sign error",
+   "file": "engines/assembly/mlp.ts",
+   "suites": [
+    "tests/accuracy/models/annex/mlp-optimizer.test.ts"
+   ],
+   "status": "killed",
+   "failing": [
+    "tests/accuracy/models/annex/mlp-optimizer.test.ts › sgd: cases",
+    "tests/accuracy/models/annex/mlp-optimizer.test.ts › sgd: differential fuzzing (20 inputs)"
+   ],
+   "seconds": 38.4
+  },
+  {
+   "id": "gmm-reg-covar",
+   "kind": "missing term",
+   "file": "engines/assembly/gmm.ts",
+   "suites": [
+    "tests/accuracy/models/gaussian_mixture"
+   ],
+   "status": "killed",
+   "failing": [
+    "tests/accuracy/models/gaussian_mixture/gmm.test.ts › tied covariance runs and weights sum to 1"
+   ],
+   "seconds": 8.9
+  },
+  {
+   "id": "hist2d-edge",
+   "kind": "missing correction",
+   "file": "engines/assembly/chartstats.ts",
+   "suites": [
+    "tests/accuracy/visualization/charts/data.test.ts"
+   ],
+   "status": "killed",
+   "failing": [
+    "tests/accuracy/visualization/charts/data.test.ts › hist2d: edge cases"
+   ],
+   "seconds": 23.7
+  },
+  {
+   "id": "residual-sign",
+   "kind": "sign error",
+   "file": "src/charts/specs/model.ts",
+   "suites": [
+    "tests/accuracy/visualization/charts/model.test.ts"
+   ],
+   "status": "killed",
+   "failing": [
+    "tests/accuracy/visualization/charts/model.test.ts › pred_vs_actual: cases",
+    "tests/accuracy/visualization/charts/model.test.ts › residuals_vs_fitted: cases",
+    "tests/accuracy/visualization/charts/model.test.ts › residuals_vs_fitted: edge cases",
+    "tests/accuracy/visualization/charts/model.test.ts › residual_qq: cases",
+    "tests/accuracy/visualization/charts/model.test.ts › residual_qq: edge cases"
+   ],
+   "seconds": 34.7
+  },
+  {
+   "id": "qq-plotting-position",
+   "kind": "off by one",
+   "file": "src/charts/specs/model.ts",
+   "suites": [
+    "tests/accuracy/visualization/charts/model.test.ts"
+   ],
+   "status": "killed",
+   "failing": [
+    "tests/accuracy/visualization/charts/model.test.ts › residual_qq: cases",
+    "tests/accuracy/visualization/charts/model.test.ts › residual_qq: edge cases"
+   ],
+   "seconds": 35.4
+  },
+  {
+   "id": "violin-grid-pad",
+   "kind": "wrong constant",
+   "file": "src/charts/compute.ts",
+   "suites": [
+    "tests/accuracy/visualization/charts/data.test.ts"
+   ],
+   "status": "killed",
+   "failing": [
+    "tests/accuracy/visualization/charts/data.test.ts › violin: cases",
+    "tests/accuracy/visualization/charts/data.test.ts › violin: edge cases",
+    "tests/accuracy/visualization/charts/data.test.ts › kde: cases",
+    "tests/accuracy/visualization/charts/data.test.ts › kde: edge cases"
+   ],
+   "seconds": 16.6
+  },
+  {
+   "id": "chart-missing-check",
+   "kind": "missing missing-value check",
+   "file": "src/charts/compute.ts",
+   "suites": [
+    "tests/accuracy/visualization/charts/data.test.ts"
+   ],
+   "status": "killed",
+   "failing": [
+    "tests/accuracy/visualization/charts/data.test.ts › histogram: cases",
+    "tests/accuracy/visualization/charts/data.test.ts › boxplot: cases",
+    "tests/accuracy/visualization/charts/data.test.ts › ecdf: cases",
+    "tests/accuracy/visualization/charts/data.test.ts › qq_normal: cases",
+    "tests/accuracy/visualization/charts/data.test.ts › kde: cases"
+   ],
+   "seconds": 17.6
+  },
+  {
+   "id": "line-row-number",
+   "kind": "off by one",
+   "file": "src/charts/specs/data.ts",
+   "suites": [
+    "tests/accuracy/visualization/charts/data.test.ts"
+   ],
+   "status": "killed",
+   "failing": [
+    "tests/accuracy/visualization/charts/data.test.ts › line: cases",
+    "tests/accuracy/visualization/charts/data.test.ts › line: edge cases"
+   ],
+   "seconds": 17.7
+  },
+  {
+   "id": "missing-token",
+   "kind": "missing missing-value check",
+   "file": "src/preprocessing/import/defaults.ts",
+   "suites": [
+    "tests/accuracy/preprocessing/annex/import.test.ts"
+   ],
+   "status": "killed",
+   "failing": [
+    "tests/accuracy/preprocessing/annex/import.test.ts › types: differential fuzzing (25 inputs)",
+    "tests/accuracy/preprocessing/annex/import.test.ts › missing_tokens: cases",
+    "tests/accuracy/preprocessing/annex/import.test.ts › missing_tokens: edge cases",
+    "tests/accuracy/preprocessing/annex/import.test.ts › missing_tokens: differential fuzzing (25 inputs)",
+    "tests/accuracy/preprocessing/annex/import.test.ts › round_trip: differential fuzzing (25 inputs)"
+   ],
+   "seconds": 4.9
+  },
+  {
+   "id": "export-integral-float",
+   "kind": "lost format",
+   "file": "src/dataset/csv-export.ts",
+   "suites": [
+    "tests/accuracy/preprocessing/annex/import.test.ts"
+   ],
+   "status": "killed",
+   "failing": [
+    "tests/accuracy/preprocessing/annex/import.test.ts › round_trip: cases"
+   ],
+   "seconds": 5.4
+  },
+  {
+   "id": "codegen-blank-lines",
+   "kind": "missing step",
+   "file": "src/pipeline/codegen/pandas.ts",
+   "suites": [
+    "tests/accuracy/preprocessing/annex/pandas-export.test.ts"
+   ],
+   "status": "killed",
+   "failing": [
+    "tests/accuracy/preprocessing/annex/pandas-export.test.ts › equivalence: cases"
+   ],
+   "seconds": 3.8
+  },
+  {
+   "id": "random-threshold-skew",
+   "kind": "wrong distribution (random splitter threshold skewed towards the minimum)",
+   "file": "engines/assembly/cart.ts",
+   "suites": [
+    "tests/accuracy/models/annex/tree-splitter.test.ts"
+   ],
+   "status": "killed",
+   "failing": [
+    "tests/accuracy/models/annex/tree-splitter.test.ts › random: cases",
+    "tests/accuracy/models/annex/tree-splitter.test.ts › random: edge cases"
+   ],
+   "seconds": 16
+  }
+ ]
+}

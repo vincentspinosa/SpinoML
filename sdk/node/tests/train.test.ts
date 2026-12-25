@@ -1,0 +1,287 @@
+/**
+ * Training (SDK Implementation, Step 8 C–D): `model.train` builds the experiment as Train a Model
+ * does and gives the engine's result; the options; the preprocessing kept in the model file; the
+ * result's mapping; the pre-flight; the browser-exported training files reproduced.
+ */
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import fs from "node:fs";
+import path from "node:path";
+import { buildExperimentCore, experimentRolesCore } from "../../../src/app-core/training";
+import { taskInForce, trainBlockersCore, trainProblemsCore } from "../../../src/app-core/preflight";
+import { metricsReportFile, outputsFile } from "../../../src/app-core/training-files";
+import { runExperiment, type ExperimentResult } from "../../../src/evaluation/protocol";
+import { buildModelFileV2, predictWithModelFile } from "../../../src/evaluation/model-file";
+import type { EngineExports } from "../../../src/engine/types";
+import { t } from "../../../src/i18n/translate";
+import type { SpinomlModelFile } from "../../../src/models/bundle";
+import { getAlgorithm } from "../../../src/models/registry";
+import { FACTORY_CELL_WARN_PRODUCT, FACTORY_MEMORY_WARN_BYTES } from "../../../src/settings/defaults";
+import type { FittedPipeline } from "../../../src/pipeline/fitted";
+import { Data, Dataset, DataScript, type SplitDatasets } from "../src/data/index";
+import { stateOf } from "../src/data/dataset";
+import * as pre from "../src/preprocessing/index";
+import { GaussianNB, KMeans, LinearRegression, LogisticRegression, MLP, Model, Ridge, TrainedModel, TrainingResult } from "../src/models/index";
+import { CancelledError, ColumnNotFoundError, DatasetNeedsFixingError, OptionError, UnsupportedFormatError } from "../src/internal/errors";
+import { SpinoML, workerPool } from "../src/runtime/spinoml";
+import { repoRoot, unitTestEngine } from "./helpers";
+import { tmpDir } from "./data-helpers";
+
+let ex: EngineExports;
+let tutorial: Dataset;
+beforeAll(async () => {
+  ex = (await unitTestEngine()).ex;
+  tutorial = await Dataset.tutorial();
+});
+afterAll(() => SpinoML.close());
+const fixtures = path.join(repoRoot, "tests/fixtures/sdk");
+const dir = tmpDir("train");
+const UI_PROTOCOL = { kind: "holdout" as const, test: 0.2, stratify: true, shuffle: true, nFolds: 5, nRepeats: 3 };
+const TH = { memoryWarnBytes: FACTORY_MEMORY_WARN_BYTES, cellWarnProduct: FACTORY_CELL_WARN_PRODUCT };
+
+/** Everything of a result except what depends on the clock. */
+function comparable(r: ExperimentResult): unknown {
+  const { timings: _t, ...rest } = r;
+  return JSON.parse(JSON.stringify({ ...rest, splits: r.splits.map(({ fitMs: _f, ...s }) => s) }, (_k, v) => (typeof v === "bigint" ? v.toString() : v)));
+}
+
+/** Train a Model's own sequence on a dataset handle: roles, task, buildExperimentCore, runExperiment. */
+async function direct(d: Dataset, algorithmId: string, target: string | null, o: { params?: Record<string, unknown>; protocol?: Record<string, unknown>; seed?: string; validation?: Dataset; include?: string[]; task?: "regression" | "classification" } = {}) {
+  const s = stateOf(d);
+  const tid = target ? s.ds.columns.find((c) => c.meta.name === target)!.meta.id : null;
+  const sel = o.include ? { mode: "include" as const, explicit: o.include.map((n) => s.ds.columns.find((c) => c.meta.name === n)!.meta.id), rules: [] } : { mode: "exclude" as const, explicit: [], rules: [] };
+  const roles = experimentRolesCore(s.ds, s.roles, tid, sel);
+  const task = taskInForce(tid ? s.ds.columns.find((c) => c.meta.id === tid)! : null, o.task ?? null);
+  const b = await buildExperimentCore({ dataset: s.ds, roles, algorithmId, params: (o.params ?? {}) as never, task, protocol: { ...UI_PROTOCOL, ...(o.protocol ?? {}) } as never, seed: o.seed ?? "0", validation: o.validation ? stateOf(o.validation).ds : null });
+  return { ...b, result: await runExperiment(ex, b.input, b.config) };
+}
+
+function csv(n: number): string {
+  const lines = ["id,x1,x2,count,city,y,grp"];
+  for (let i = 0; i < n; i++) lines.push([`P${i}`, (Math.sin(i * 0.7) * 10 + 50).toFixed(3), (Math.cos(i * 0.3) * 3).toFixed(3), String((i * 7) % 5), ["Paris", "Lyon", "Nice"][i % 3], (Math.sin(i * 0.7) * 2 + Math.cos(i * 0.3) + (i % 4) * 0.1).toFixed(3), `g${i % 6}`].join(","));
+  return `${lines.join("\n")}\n`;
+}
+
+describe("train() is Train a Model's training", () => {
+  it("defaults: the engine's result of No-Code's experiment (roles, task, holdout 20 %, seed 0)", async () => {
+    const r = await new LogisticRegression().train("diagnosis", tutorial);
+    const ref = await direct(tutorial, "logistic_regression", "diagnosis");
+    expect(comparable(TrainingResult.resultOf(r))).toEqual(comparable(ref.result));
+    expect(TrainingResult.preparedOf(r).config).toEqual(ref.config);
+    expect(r.algorithm_id).toBe("logistic_regression");
+    expect(r.task).toBe("binary");
+    expect(r.target).toBe("diagnosis");
+    expect(r.features).toEqual(ref.result.featureNames);
+    expect(r.labels).toEqual(ref.result.labels);
+    expect(r.protocol).toEqual({ kind: "holdout", test: 0.2, stratify: true, shuffle: true, n_folds: 5, n_repeats: 3, seed: "0" });
+    expect(r.summary).toEqual(JSON.parse(JSON.stringify(ref.result.summary)));
+    expect(r.n_train_rows).toBe(ref.result.final.nTrainRows);
+    expect(r.history).toBeNull();
+  });
+
+  it("options: features, task, protocol (snake_case), seed, baselines, permutation importance", async () => {
+    const d = await Dataset.fromText(csv(80), { name: "c.csv" });
+    const r = await new Ridge({ alpha: 0.5 }).train("y", d, { features: { include: ["x1", "x2", "count"] }, protocol: { kind: "kfold", n_folds: 4 }, seed: 7, baselines: false, permutation_importance: { n_repeats: 2 } });
+    const ref = await direct(d, "ridge", "y", { params: { alpha: 0.5 }, include: ["x1", "x2", "count"], protocol: { kind: "kfold", nFolds: 4 }, seed: "7" });
+    const p = TrainingResult.preparedOf(r);
+    expect(p.config).toEqual({ ...ref.config, baselines: false, permutationImportance: { nRepeats: 2 } });
+    expect(r.features).toEqual(["x1", "x2", "count"]);
+    expect(r.splits.length).toBe(4);
+    expect(r.outputs.map((o) => o.name)).toEqual(["out-of-fold", "test (repeat 1, fold 1)", "test (repeat 1, fold 2)", "test (repeat 1, fold 3)", "test (repeat 1, fold 4)"]);
+    expect(r.permutation_importance).toMatchObject({ n_repeats: 2, features: ["x1", "x2", "count"] });
+    expect(comparable(TrainingResult.resultOf(r))).toEqual(comparable(await runExperiment(ex, ref.input, p.config)));
+    // An Integer target is ambiguous: No-Code asks; the task option answers.
+    await expect(new Ridge().train("count", d)).rejects.toThrow(/Choose whether the target holds classes or quantities/);
+    const c = await new GaussianNB().train("count", d, { task: "classification", features: { exclude: ["id", "city", "grp", "y"] } });
+    expect(c.task).toBe("multiclass");
+    // Groups by name.
+    const g = await new Ridge().train("y", d, { features: { include: ["x1", "x2"] }, protocol: { kind: "group_kfold", n_folds: 3, group_column: "grp" } });
+    expect(g.protocol.group_column).toBe("grp");
+  });
+
+  it("a separate validation dataset: the predefined split, rows by their index in each dataset", async () => {
+    const all = await Dataset.fromText(csv(90), { name: "all.csv" });
+    const parts = (await pre.splitTrainTest(all, { test: 0.25 })) as SplitDatasets;
+    const r = await new LinearRegression().train("y", parts.train, { validation_data: parts.test!, features: { include: ["x1", "x2"] } });
+    const ref = await direct(parts.train, "linear_regression", "y", { include: ["x1", "x2"], validation: parts.test! });
+    expect(comparable(TrainingResult.resultOf(r))).toEqual(comparable(ref.result));
+    expect(Object.keys(r.summary)).toEqual(expect.arrayContaining(["test"]));
+    const ev = r.splits[0]!.evals.find((e) => e.name === "validation")!;
+    expect(ev.row_indexes).toEqual(stateOf(parts.test!).ds.rowIds.map((_, i) => i));
+    expect(r.outputs[0]!.name).toBe("validation");
+    await expect(new LinearRegression().train("y", parts.train, { validation_data: parts.test!, protocol: { kind: "kfold" } })).rejects.toThrow(/not both/);
+  });
+
+  it("a training configuration (Train › Download), applied first: explicit options win; messages in warnings", async () => {
+    const d = await Dataset.fromText(csv(80), { name: "c.csv" });
+    const r1 = await new Ridge().train("y", d, { features: { include: ["x1", "x2"] }, protocol: { kind: "kfold", n_folds: 3 }, seed: "5" });
+    const f = await r1.saveTrainingConfig(path.join(dir, "cfg"));
+    const r2 = await new Ridge().train(undefined, d, { config: f });
+    expect(TrainingResult.preparedOf(r2).config).toEqual(TrainingResult.preparedOf(r1).config);
+    expect(r2.warnings[0]).toBe("Training configuration loaded.");
+    const r3 = await new Ridge().train(undefined, d, { config: f, seed: 9, features: { include: ["x1"] } });
+    expect(r3.protocol.seed).toBe("9");
+    expect(r3.features).toEqual(["x1"]);
+    const other = await Dataset.fromText(csv(80).replace("x2", "z2"), { name: "o.csv" });
+    const r4 = await new Ridge().train(undefined, other, { config: f });
+    expect(r4.warnings[0]).toBe("Training configuration loaded; not found: feature(s) x2.");
+    await expect(new Ridge().train("y", d, { config: path.join(fixtures, "script.json") })).rejects.toBeInstanceOf(UnsupportedFormatError);
+  });
+
+  it("refusals: No-Code's blockers, unknown columns and options, data that needs fixing", async () => {
+    const d = await Dataset.fromText(csv(40), { name: "c.csv" });
+    await expect(new Ridge().train("nope", d)).rejects.toBeInstanceOf(ColumnNotFoundError);
+    await expect(new Ridge().train(99, d)).rejects.toThrow(/outside the dataset/);
+    await expect(new Ridge().train(null, d)).rejects.toThrow(/Choose the column to predict/);
+    await expect(new Ridge().train("y", d)).rejects.toThrow(/The models need numbers: “city”, “grp” are not numeric/);
+    await expect(new KMeans().train("y", d, { features: { include: ["x1"] } })).rejects.toThrow(/does not do regression/);
+    await expect(new Ridge().train("y", d, { features: { include: ["x1"], exclude: ["x2"] } } as never)).rejects.toThrow(/not both/);
+    await expect(new Ridge().train("y", d, { features: { include: ["y"] } })).rejects.toThrow(/cannot be a feature/);
+    await expect(new Ridge().train("y", d, { protocl: {} } as never)).rejects.toThrow(/did you mean "protocol"/);
+    await expect(new Ridge().train("y", d, { protocol: { kind: "kfld" } as never })).rejects.toThrow(/did you mean "kfold"/);
+    await expect(new Ridge().train("y", d, { seed: "x" })).rejects.toThrow(/digits/);
+    const nf = await Dataset.fromText("a,b\n1,2\n3,4,5\n", { ragged_policy: "reject" });
+    await expect(new Ridge().train("b", nf)).rejects.toBeInstanceOf(DatasetNeedsFixingError);
+    await expect(new Ridge().train("y", d, { features: { include: ["x1"] }, protocol: { kind: "group_kfold" } })).rejects.toThrow(/group column/);
+  });
+});
+
+describe("preprocessing kept with the model", () => {
+  it("a script (data as imported) is refitted in each training part and goes into the model file", async () => {
+    const sc = new DataScript("prep").add("impute_simple", { columns: ["x1"], strategy: "median" }).add("one_hot", { columns: ["city"] }).add("drop_columns", { columns: ["id", "grp"] }).add("scale_standard", { columns: ["x1", "x2"] });
+    const d = await Dataset.fromText(csv(80), { name: "c.csv" });
+    const r = await new Ridge().train("y", d, { script: sc });
+    const res = TrainingResult.resultOf(r);
+    expect(res.final.fittedPipeline!.steps.map((s) => s.opId)).toEqual(["impute_simple", "one_hot", "drop_columns", "scale_standard"]);
+    expect(r.model.embedded_preprocessing).toBe(true);
+    // The engine's run of the same input.
+    const p = TrainingResult.preparedOf(r);
+    expect(comparable(res)).toEqual(comparable(await runExperiment(ex, p.input, p.config)));
+    expect(p.input.pipeline!.steps.map((s) => s.opId)).toEqual(["impute_simple", "one_hot", "drop_columns", "scale_standard"]);
+    // Never twice: a preprocessed dataset refuses a script.
+    const processed = await pre.scaleStandard(d, { columns: ["x1"] });
+    await expect(new Ridge().train("y", processed, { script: sc })).rejects.toThrow(/already preprocessed/);
+    const split = new DataScript().add("scale_standard", { columns: ["x1"] });
+    split.output = { mode: "train_test" };
+    await expect(new Ridge().train("y", d, { script: split })).rejects.toThrow(/keeps the whole dataset/);
+  });
+
+  it("without a script: the dataset's chain goes into the model file (No-Code's preprocessingOf); raw data gives the processed rows' predictions", async () => {
+    const raw = await Dataset.fromText(csv(90), { name: "raw.csv" });
+    const sc = new DataScript().add("drop_columns", { columns: ["id", "grp"] }).add("impute_simple", { columns: ["x1"], strategy: "median" }).add("one_hot", { columns: ["city"] }).add("scale_standard", { columns: ["x1", "x2"] });
+    sc.output = { mode: "train_test" };
+    const parts = (await sc.run(raw)) as SplitDatasets;
+    const r = await new Ridge().train("y", parts.train, { protocol: { kind: "none" } });
+    const chain = stateOf(parts.train).prep;
+    if (chain?.kind !== "fitted") throw new Error("chain");
+    const res = TrainingResult.resultOf(r);
+    expect(res.final.fittedPipeline).toBeNull();
+    const file = TrainedModel.fileOf(r.model);
+    expect((file.details!.fittedPipeline as unknown as FittedPipeline).steps).toEqual(JSON.parse(JSON.stringify(chain.fitted.steps)));
+    const ref = await buildModelFileV2(res, { inputColumns: stateOf(parts.train).ds.columns.filter((c) => res.featureNames.includes(c.meta.name)).map((c) => ({ name: c.meta.name, type: c.meta.storedType, ...(c.meta.categories ? { categories: c.meta.categories } : {}) })), fittedPipeline: chain.fitted });
+    const noClock = (f: SpinomlModelFile) => ({ ...f, manifest: { ...f.manifest, payloadDigest: "" }, payloadDigest: "", details: { ...f.details!, createdAt: "" } });
+    expect(noClock(file)).toEqual(noClock(ref));
+    expect(r.preprocessing).toEqual({ steps: 4, unknown_reason: null });
+    // As the No-Code unit test: the test part (processed, no replay) and the raw rows (replayed) agree.
+    const skip: SpinomlModelFile = { ...file, details: { ...file.details!, fittedPipeline: null } };
+    const onTest = await predictWithModelFile(ex, skip, stateOf(parts.test!).ds);
+    const onRaw = await predictWithModelFile(ex, file, stateOf(raw).ds);
+    expect(onRaw.embeddedPreprocessing).toBe(true);
+    const byRow = new Map(onRaw.rowIds.map((id, i) => [id, onRaw.predictions[i]]));
+    const rawIds = stateOf(parts.test!).ds.rowIds;
+    expect(rawIds.map((id) => byRow.get(id))).toEqual(onTest.predictions);
+  });
+
+  it("a chain that cannot be kept (several inputs): No-Code's message in warnings", async () => {
+    const a = await Dataset.fromText("k,x\n1,10\n2,20\n3,30\n4,40\n5,50\n6,60\n7,70\n8,80\n9,90\n10,100\n", { name: "a.csv" });
+    const b = await Dataset.fromText("k,y\n1,1.5\n2,2.1\n3,3.9\n4,4.2\n5,5.1\n6,6.3\n7,6.8\n8,8.4\n9,9.1\n10,10.2\n", { name: "b.csv" });
+    const j = (await Data.run(new DataScript().add("join", { inputs: ["A", "B"], how: "inner", left_keys: ["k"], right_keys: ["k"] }), [a, b])) as Dataset;
+    const r = await new LinearRegression().train("y", j, { protocol: { kind: "none" } });
+    expect(r.warnings[0]).toBe(t("tp.prepUnknown", { reason: "it was made by a script that combines several datasets" }));
+    expect(r.preprocessing.unknown_reason).toBe("it was made by a script that combines several datasets");
+    expect(r.model.embedded_preprocessing).toBe(false);
+  });
+
+  it("the browser's training files: the same metrics, outputs and model (Step 3 B fixtures)", async () => {
+    const parts = (await Data.run(path.join(fixtures, "script.json"), tutorial)) as SplitDatasets;
+    for (const alg of ["logistic_regression", "random_forest_classifier", "mlp"]) {
+      const browserModel = JSON.parse(fs.readFileSync(path.join(fixtures, `${alg}_model.json`), "utf8")) as SpinomlModelFile;
+      const model = new Model(alg, {});
+      const r = await model.train(undefined, parts.train, { config: path.join(fixtures, `${alg}_training-config.json`) });
+      const res = TrainingResult.resultOf(r);
+      const metrics = metricsReportFile(res, {});
+      const browserMetrics = JSON.parse(fs.readFileSync(path.join(fixtures, `${alg}_metrics.json`), "utf8"));
+      const noTime = (m: { splits: Array<Record<string, unknown>> }) => ({ ...m, splits: m.splits.map(({ fitMs: _f, ...s }) => s) });
+      expect(noTime(JSON.parse(JSON.stringify(metrics))), alg).toEqual(noTime(browserMetrics));
+      expect(JSON.parse(JSON.stringify(outputsFile(res, {}))), alg).toEqual(JSON.parse(fs.readFileSync(path.join(fixtures, `${alg}_outputs.json`), "utf8")));
+      const mine = r.model.toJSON() as unknown as SpinomlModelFile;
+      const strip = (f: SpinomlModelFile) => ({ ...f, manifest: { ...f.manifest, payloadDigest: "" }, payloadDigest: "", details: { ...f.details!, createdAt: "", timings: null } });
+      expect(strip(mine), alg).toEqual(strip(browserModel));
+    }
+  });
+});
+
+describe("TrainingResult", () => {
+  it("MLP: epochs reported, loss history; progress events", async () => {
+    const d = await Dataset.fromText(csv(60), { name: "c.csv" });
+    const events: string[] = [];
+    let epochs = 0;
+    const run = new MLP({ epochs: 6 }).train("y", d, { features: { include: ["x1", "x2"] }, protocol: { kind: "none" }, on_progress: () => events.push("cb") });
+    run.on("progress", () => events.push("p")).on("epoch", () => epochs++);
+    const r = await run;
+    expect(run.state).toBe("completed");
+    expect(r.history!.loss.length).toBe(6);
+    expect(r.history!.loss).toEqual(r.introspection!.lossHistory);
+    expect(events).toContain("p");
+    expect(events).toContain("cb");
+    expect(epochs).toBeGreaterThan(0);
+  });
+
+  it("outputs and splits are No-Code's outputs file with row indexes; unsupervised training", async () => {
+    const d = await Dataset.fromText(csv(60), { name: "c.csv" });
+    const r = await new KMeans({ n_clusters: 3 }).train(null, d, { features: { include: ["x1", "x2"] } });
+    const res = TrainingResult.resultOf(r);
+    const of = outputsFile(res, {});
+    expect(r.outputs.map((o) => o.predictions)).toEqual(of.sets.map((s) => Array.from(s.predictions)));
+    expect(r.outputs[0]!.row_indexes).toEqual(of.sets[0]!.rowIds.map((id) => stateOf(d).ds.rowIds.indexOf(id)));
+    expect(r.task).toBe("clustering");
+    expect(r.target).toBeNull();
+  });
+
+  it("cancel: the run rejects with CancelledError and its state is cancelled", async () => {
+    const d = await Dataset.fromText(csv(200), { name: "c.csv" });
+    const run = new MLP({ epochs: 3000, hidden_layers: [64, 64] }).train("y", d, { features: { include: ["x1", "x2"] }, protocol: { kind: "none" } });
+    await new Promise<void>((res) => run.on("epoch", () => res()));
+    await run.cancel();
+    await expect(run).rejects.toBeInstanceOf(CancelledError);
+    expect(run.state).toBe("cancelled");
+    // The pool goes on.
+    expect((await new Ridge().train("y", d, { features: { include: ["x1"] } })).task).toBe("regression");
+  });
+});
+
+describe("Model.preflight", () => {
+  it("No-Code's pre-flight: blockers, the dataset problems under the select, the memory line", async () => {
+    const d = await Dataset.fromText(csv(40).replace(/\n(P3,)[^,]*/, "\n$1"), { name: "c.csv" });
+    const pf = await new Ridge().preflight("y", d);
+    const s = stateOf(d);
+    const tid = s.ds.columns.find((c) => c.meta.name === "y")!.meta.id;
+    const roles = experimentRolesCore(s.ds, s.roles, tid, { mode: "exclude", explicit: [], rules: [] });
+    const feats = Object.entries(roles).filter(([, r]) => r === "feature").map(([k]) => k);
+    const spec = getAlgorithm("ridge");
+    expect(pf.blockers).toEqual(trainBlockersCore({ datasetName: "c.csv", needsFixing: false, algorithm: spec, targetId: tid, task: "regression", featureIds: feats, nonNumeric: s.ds.columns.filter((c) => feats.includes(c.meta.id) && !["Integer", "Float", "Boolean"].includes(c.meta.storedType)), validationMissing: false }));
+    expect(pf.dataset_problems).toEqual(trainProblemsCore(s.ds, ex, { features: feats, target: tid, scaleSensitive: !!spec.scaleSensitive }, TH).map((p) => ({ id: p.id, text: p.text })));
+    expect(pf.ok).toBe(false);
+    expect(pf.task).toBe("regression");
+    expect(pf.memory.warning).toBeNull();
+    const ok = await Model.preflight("y", d, { model: "ridge", features: { include: ["x1", "x2"] } });
+    expect(ok.ok).toBe(true);
+  });
+});
+
+describe("the experiment.run job", () => {
+  it("each run is one job on the pool (no main-thread engine run)", async () => {
+    const before = workerPool().stats.completed;
+    await new Ridge().train("y", await Dataset.fromText(csv(40), { name: "c.csv" }), { features: { include: ["x1"] } });
+    expect(workerPool().stats.completed).toBe(before + 1);
+  });
+});

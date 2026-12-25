@@ -1,0 +1,38 @@
+{
+  "kind": "spinoml-script",
+  "schemaVersion": "2.1.0",
+  "id": "script_my1z3kzt1",
+  "name": "Scale the measurements",
+  "steps": [
+    {
+      "id": "step_my1z3kzu2",
+      "opId": "scale_standard",
+      "opVersion": 1,
+      "columns": {
+        "mode": "include",
+        "explicit": [],
+        "rules": [
+          {
+            "by": "type",
+            "types": [
+              "numeric"
+            ]
+          }
+        ]
+      },
+      "params": {},
+      "fitOn": "train",
+      "enabled": true,
+      "downloadAfter": false
+    }
+  ],
+  "output": {
+    "mode": "full",
+    "percentages": [
+      100
+    ],
+    "stratifyBy": false,
+    "seed": "0"
+  },
+  "columnNames": {}
+}

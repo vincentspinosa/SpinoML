@@ -1,0 +1,54 @@
+{
+  "kind": "spinoml-script",
+  "schemaVersion": "2.1.0",
+  "id": "script_my1xqcw45",
+  "name": "Clean",
+  "steps": [
+    {
+      "id": "step_my1xqcw46",
+      "opId": "impute_simple",
+      "opVersion": 1,
+      "columns": {
+        "mode": "include",
+        "explicit": [
+          "age"
+        ],
+        "rules": []
+      },
+      "params": {
+        "strategy": "median"
+      },
+      "fitOn": "all",
+      "enabled": true,
+      "downloadAfter": false
+    },
+    {
+      "id": "step_my1xqcw47",
+      "opId": "scale_minmax",
+      "opVersion": 1,
+      "columns": {
+        "mode": "include",
+        "explicit": [
+          "income"
+        ],
+        "rules": []
+      },
+      "params": {},
+      "fitOn": "all",
+      "enabled": true,
+      "downloadAfter": false
+    }
+  ],
+  "output": {
+    "mode": "full",
+    "percentages": [
+      100
+    ],
+    "stratifyBy": false,
+    "seed": "0"
+  },
+  "columnNames": {
+    "age": "age",
+    "income": "income"
+  }
+}

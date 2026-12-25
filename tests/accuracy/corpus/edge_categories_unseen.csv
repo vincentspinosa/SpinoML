@@ -1,0 +1,5 @@
+cat,x,y
+common,0.5,1.0
+frequent,0.5,1.0
+never_seen,0.5,1.0
+rare_a,0.5,1.0

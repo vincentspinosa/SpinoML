@@ -1,0 +1,6 @@
+x,y
+1e-3,inf
+2.5E+4,-inf
+-3e2,nan
+4,NaN
+5,Infinity

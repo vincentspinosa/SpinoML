@@ -1,0 +1,43 @@
+{
+  "kind": "spinoml-script",
+  "schemaVersion": "2.1.0",
+  "id": "script_my1xqcw68",
+  "name": "Join customers and orders",
+  "steps": [
+    {
+      "id": "step_my1xqcw69",
+      "opId": "join",
+      "opVersion": 1,
+      "columns": {
+        "mode": "include",
+        "explicit": [],
+        "rules": []
+      },
+      "params": {
+        "how": "left",
+        "leftKeys": [
+          "customer_id"
+        ],
+        "rightKeys": [
+          "customer_id"
+        ]
+      },
+      "fitOn": "train",
+      "enabled": true,
+      "downloadAfter": false,
+      "inputs": [
+        "A",
+        "B"
+      ]
+    }
+  ],
+  "output": {
+    "mode": "full",
+    "percentages": [
+      100
+    ],
+    "stratifyBy": false,
+    "seed": "0"
+  },
+  "columnNames": {}
+}

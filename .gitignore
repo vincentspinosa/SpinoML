@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+.venv/
+
+# Build output (npm run asbuild, npm run build)
+build/
+dist/
+
+# Python caches
+__pycache__/
+*.pyc
+
+# Test artifacts (validation/raw*: per-run records, rebuilt by npm run accuracy)
+validation/raw/
+validation/raw-partial/
+test-results/
+playwright-report/
+
+# OS files
+.DS_Store
+SDK Implementation.md

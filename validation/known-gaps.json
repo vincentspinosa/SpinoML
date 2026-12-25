@@ -1,0 +1,5 @@
+{
+ "note": "Items without a passing comparison with a reference yet (Proving scientific accuracy \u00a71, \u00a79). This list only shrinks: the gate (tests/accuracy/gate.test.ts) fails when an item outside it has no comparison, and when an item in it gains one (remove it then). Baseline of phase A0.",
+ "baseline": "2026-12-20T14:01:51.206Z",
+ "items": []
+}

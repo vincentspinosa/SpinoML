@@ -1,0 +1,5 @@
+yn,tf,z,zz
+yes,true,0,0
+no,false,1,2
+yes,TRUE,1,1
+no,False,0,0

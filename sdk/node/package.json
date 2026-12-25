@@ -1,0 +1,125 @@
+{
+  "name": "spinoml",
+  "version": "0.1.0",
+  "description": "SpinoML for Node.js: data preprocessing, 24 types of ML models and data visualization, with the same engine as the No-Code website, on your own machine.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "homepage": "https://spinoml.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vincentspinosa/SpinoML.git",
+    "directory": "sdk/node"
+  },
+  "bugs": {
+    "email": "spinoml@proton.me"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/types/sdk/node/src/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./data": {
+      "types": "./dist/types/sdk/node/src/data/index.d.ts",
+      "import": "./dist/data/index.js"
+    },
+    "./preprocessing": {
+      "types": "./dist/types/sdk/node/src/preprocessing/index.d.ts",
+      "import": "./dist/preprocessing/index.js"
+    },
+    "./preprocessing/feature_selection": {
+      "types": "./dist/types/sdk/node/src/preprocessing/feature_selection.generated.d.ts",
+      "import": "./dist/preprocessing/feature_selection.js"
+    },
+    "./preprocessing/row_selection": {
+      "types": "./dist/types/sdk/node/src/preprocessing/row_selection.generated.d.ts",
+      "import": "./dist/preprocessing/row_selection.js"
+    },
+    "./preprocessing/other_encodings": {
+      "types": "./dist/types/sdk/node/src/preprocessing/other_encodings.generated.d.ts",
+      "import": "./dist/preprocessing/other_encodings.js"
+    },
+    "./preprocessing/normalization": {
+      "types": "./dist/types/sdk/node/src/preprocessing/normalization.generated.d.ts",
+      "import": "./dist/preprocessing/normalization.js"
+    },
+    "./preprocessing/scaling": {
+      "types": "./dist/types/sdk/node/src/preprocessing/scaling.generated.d.ts",
+      "import": "./dist/preprocessing/scaling.js"
+    },
+    "./preprocessing/transform": {
+      "types": "./dist/types/sdk/node/src/preprocessing/transform.generated.d.ts",
+      "import": "./dist/preprocessing/transform.js"
+    },
+    "./preprocessing/missing": {
+      "types": "./dist/types/sdk/node/src/preprocessing/missing.generated.d.ts",
+      "import": "./dist/preprocessing/missing.js"
+    },
+    "./preprocessing/outliers": {
+      "types": "./dist/types/sdk/node/src/preprocessing/outliers.generated.d.ts",
+      "import": "./dist/preprocessing/outliers.js"
+    },
+    "./preprocessing/text": {
+      "types": "./dist/types/sdk/node/src/preprocessing/text.generated.d.ts",
+      "import": "./dist/preprocessing/text.js"
+    },
+    "./preprocessing/dates": {
+      "types": "./dist/types/sdk/node/src/preprocessing/dates.generated.d.ts",
+      "import": "./dist/preprocessing/dates.js"
+    },
+    "./preprocessing/combine": {
+      "types": "./dist/types/sdk/node/src/preprocessing/combine.generated.d.ts",
+      "import": "./dist/preprocessing/combine.js"
+    },
+    "./preprocessing/reshape": {
+      "types": "./dist/types/sdk/node/src/preprocessing/reshape.generated.d.ts",
+      "import": "./dist/preprocessing/reshape.js"
+    },
+    "./preprocessing/imbalance": {
+      "types": "./dist/types/sdk/node/src/preprocessing/imbalance.generated.d.ts",
+      "import": "./dist/preprocessing/imbalance.js"
+    },
+    "./preprocessing/split": {
+      "types": "./dist/types/sdk/node/src/preprocessing/split.generated.d.ts",
+      "import": "./dist/preprocessing/split.js"
+    },
+    "./models": {
+      "types": "./dist/types/sdk/node/src/models/index.d.ts",
+      "import": "./dist/models/index.js"
+    },
+    "./charts": {
+      "types": "./dist/types/sdk/node/src/charts/index.d.ts",
+      "import": "./dist/charts/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "spinoml": "dist/cli/main.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md",
+    "CHANGELOG.md"
+  ],
+  "dependencies": {
+    "echarts": "6.1.0",
+    "mathjs": "15.3.0",
+    "papaparse": "5.7.2"
+  },
+  "peerDependencies": {
+    "@resvg/resvg-js": "*",
+    "jpeg-js": "*"
+  },
+  "peerDependenciesMeta": {
+    "@resvg/resvg-js": {
+      "optional": true
+    },
+    "jpeg-js": {
+      "optional": true
+    }
+  }
+}

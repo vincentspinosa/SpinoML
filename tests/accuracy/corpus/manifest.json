@@ -1,0 +1,517 @@
+{
+  "format": "spinoml-accuracy-corpus",
+  "version": 1,
+  "generator": "tests/accuracy/corpus/generate.py",
+  "numpy": "2.0.2",
+  "scikit-learn": "1.6.1",
+  "files": {
+    "reg_small": {
+      "file": "reg_small.csv",
+      "sha256": "a8b4946303351f1218f68d2796fe66b844d865ba5064ffed713bdd40a8addbb5",
+      "rows": 30,
+      "columns": [
+        "x1",
+        "x2",
+        "x3",
+        "x4",
+        "y"
+      ],
+      "task": "regression",
+      "target": "y",
+      "description": "Linear signal plus Gaussian noise, 30 rows, 4 features of different scales"
+    },
+    "bin_small": {
+      "file": "bin_small.csv",
+      "sha256": "6279c4ed9f370b5b1cd33faaa8bfaf44a700b6b6f96a456cd4d7527d84f3a170",
+      "rows": 30,
+      "columns": [
+        "x1",
+        "x2",
+        "x3",
+        "x4",
+        "y"
+      ],
+      "task": "binary",
+      "target": "y",
+      "description": "make_classification, 2 classes, 30 rows"
+    },
+    "multi_small": {
+      "file": "multi_small.csv",
+      "sha256": "f3ca14fabcd1176ec67f7106b4bca301e2062902b50006b0fa9454a69ff1dde2",
+      "rows": 30,
+      "columns": [
+        "x1",
+        "x2",
+        "x3",
+        "x4",
+        "y"
+      ],
+      "task": "multiclass",
+      "target": "y",
+      "description": "make_classification, 3 classes, 30 rows"
+    },
+    "reg_medium": {
+      "file": "reg_medium.csv",
+      "sha256": "fcba1c2a7febb1d58294d298d7e48de9ea390fcff0bb36d81900541ef46e9aa2",
+      "rows": 2000,
+      "columns": [
+        "x1",
+        "x2",
+        "x3",
+        "x4",
+        "x5",
+        "x6",
+        "x7",
+        "x8",
+        "y"
+      ],
+      "task": "regression",
+      "target": "y",
+      "description": "Linear signal plus Gaussian noise, 2000 rows, 8 features of different scales"
+    },
+    "bin_medium": {
+      "file": "bin_medium.csv",
+      "sha256": "1508cb86df25b84372e5a07d5a6b150c4617fd3b69e2f0413273ba8431f9f3f8",
+      "rows": 2000,
+      "columns": [
+        "x1",
+        "x2",
+        "x3",
+        "x4",
+        "x5",
+        "x6",
+        "x7",
+        "x8",
+        "y"
+      ],
+      "task": "binary",
+      "target": "y",
+      "description": "make_classification, 2 classes, 2000 rows"
+    },
+    "multi_medium": {
+      "file": "multi_medium.csv",
+      "sha256": "c0c9f253349807d6e6d74728dc5ed6dce408d0c42dcaaf296ee793ce87350e35",
+      "rows": 2000,
+      "columns": [
+        "x1",
+        "x2",
+        "x3",
+        "x4",
+        "x5",
+        "x6",
+        "x7",
+        "x8",
+        "y"
+      ],
+      "task": "multiclass",
+      "target": "y",
+      "description": "make_classification, 5 classes, 2000 rows"
+    },
+    "clusters": {
+      "file": "clusters.csv",
+      "sha256": "4d1d6bcc4cf0b2049ffa5ae1abeda2fd612de14aca68324372700caeceb0e8fa",
+      "rows": 600,
+      "columns": [
+        "x1",
+        "x2",
+        "x3",
+        "cluster"
+      ],
+      "task": "clustering",
+      "target": "cluster",
+      "description": "4 Gaussian blobs of different spreads (true labels in 'cluster')"
+    },
+    "anomaly": {
+      "file": "anomaly.csv",
+      "sha256": "c89fc3d5d519c2bcc1ba936b7397ac2dc84537eefeedbd7177b63aceac235245",
+      "rows": 1000,
+      "columns": [
+        "x1",
+        "x2",
+        "x3",
+        "x4",
+        "x5",
+        "outlier"
+      ],
+      "task": "anomaly",
+      "target": "outlier",
+      "description": "950 Gaussian inliers, 50 uniform outliers (label in 'outlier')"
+    },
+    "edge_constant": {
+      "file": "edge_constant.csv",
+      "sha256": "073f946dbf87ae8e0ed172d8845bf228c44f13b285822795f9efb875403f6cd8",
+      "rows": 40,
+      "columns": [
+        "const",
+        "near_const",
+        "x",
+        "y"
+      ],
+      "task": "regression",
+      "target": "y",
+      "description": "A constant column and a column constant except for 1e-13 on one row"
+    },
+    "edge_collinear": {
+      "file": "edge_collinear.csv",
+      "sha256": "7be8b838458e8d2f6cf7c49b297fb5a39aaa90c1898538681f737aa0bc4238d3",
+      "rows": 40,
+      "columns": [
+        "a",
+        "b",
+        "a_plus_b",
+        "y"
+      ],
+      "task": "regression",
+      "target": "y",
+      "description": "a_plus_b = a + b exactly"
+    },
+    "edge_n_lt_p": {
+      "file": "edge_n_lt_p.csv",
+      "sha256": "649eb11c1d5aae2912e7e9d118886c195cfa2cd282e8d2e595f60026955d3e09",
+      "rows": 10,
+      "columns": [
+        "x1",
+        "x2",
+        "x3",
+        "x4",
+        "x5",
+        "x6",
+        "x7",
+        "x8",
+        "x9",
+        "x10",
+        "x11",
+        "x12",
+        "x13",
+        "x14",
+        "x15",
+        "x16",
+        "x17",
+        "x18",
+        "x19",
+        "x20",
+        "y"
+      ],
+      "task": "regression",
+      "target": "y",
+      "description": "10 rows, 20 features"
+    },
+    "edge_ties": {
+      "file": "edge_ties.csv",
+      "sha256": "190ace256ba83a69ca5afa552952e018b19625935e579182c11d239f217886ac",
+      "rows": 36,
+      "columns": [
+        "x",
+        "score",
+        "y"
+      ],
+      "task": "binary",
+      "target": "y",
+      "description": "Many tied values and tied scores"
+    },
+    "edge_duplicates": {
+      "file": "edge_duplicates.csv",
+      "sha256": "b1e906def3d0be872f21e0007f1a86371cb14c043a87229decb825510abe7c25",
+      "rows": 21,
+      "columns": [
+        "a",
+        "b",
+        "y"
+      ],
+      "task": "binary",
+      "target": "y",
+      "description": "Exact duplicate rows"
+    },
+    "edge_single_class": {
+      "file": "edge_single_class.csv",
+      "sha256": "f1fdcd6e7c8f6ddd7394348b4fe4ea7dfa740b2274fd458c751e0338447922e2",
+      "rows": 20,
+      "columns": [
+        "x1",
+        "x2",
+        "y"
+      ],
+      "task": "binary",
+      "target": "y",
+      "description": "Only one class present"
+    },
+    "edge_imbalance": {
+      "file": "edge_imbalance.csv",
+      "sha256": "6303ff75b7823ec7d5a5664e2bed0057c03cf4be2ed5acfe439cf39ae1546f5f",
+      "rows": 2000,
+      "columns": [
+        "x1",
+        "x2",
+        "x3",
+        "x4",
+        "x5",
+        "y"
+      ],
+      "task": "binary",
+      "target": "y",
+      "description": "1 % positive class"
+    },
+    "edge_missing": {
+      "file": "edge_missing.csv",
+      "sha256": "2e5511250294da5e4acfe636418ae11af4bff5fa4f3878690bcfa21fe4155f37",
+      "rows": 60,
+      "columns": [
+        "a",
+        "b",
+        "c",
+        "all_missing"
+      ],
+      "task": "none",
+      "description": "15 % missing at random, one row and one column entirely missing"
+    },
+    "edge_magnitudes": {
+      "file": "edge_magnitudes.csv",
+      "sha256": "1c499aa8783364f44ce666d9f3e5e2824b4d80c074ea08539034e17d0cf1e545",
+      "rows": 12,
+      "columns": [
+        "huge",
+        "tiny",
+        "subnormal",
+        "mixed"
+      ],
+      "task": "none",
+      "description": "Values near the float64 limits, subnormals and mixed signs"
+    },
+    "edge_nonpositive": {
+      "file": "edge_nonpositive.csv",
+      "sha256": "0945f3dbeec6b8dd8d0f1475d2227bd163d5e1d1222337e13836fed85624c8e3",
+      "rows": 12,
+      "columns": [
+        "with_zero",
+        "with_negative",
+        "positive"
+      ],
+      "task": "none",
+      "description": "Zeros and negatives for logarithms, Box-Cox and power transforms"
+    },
+    "edge_categories": {
+      "file": "edge_categories.csv",
+      "sha256": "7894c25d295f7624a81292c2240ea14b1497556f1866ab7a97f05ce6e8bdcb09",
+      "rows": 68,
+      "columns": [
+        "cat",
+        "x",
+        "y"
+      ],
+      "task": "regression",
+      "target": "y",
+      "description": "Categories with rare levels"
+    },
+    "edge_categories_unseen": {
+      "file": "edge_categories_unseen.csv",
+      "sha256": "e0cd3f742c40dfe171d9a57b75d1a67f8fd0a1475ffdd2cacc4985c23b713d36",
+      "rows": 4,
+      "columns": [
+        "cat",
+        "x",
+        "y"
+      ],
+      "task": "regression",
+      "target": "y",
+      "description": "New rows with a level never seen in edge_categories"
+    },
+    "edge_text": {
+      "file": "edge_text.csv",
+      "sha256": "9a04f129a7da8de6e200ee5919ba1d2cd38986e743880cae31ede14d9a057276",
+      "rows": 10,
+      "columns": [
+        "text",
+        "n"
+      ],
+      "task": "none",
+      "description": "Unicode, empty, padded, separators and a line break inside quotes"
+    },
+    "edge_dates": {
+      "file": "edge_dates.csv",
+      "sha256": "61335bf0d0ae85a6aa0e3c4ff696c55bffad1d7e3a3025eb7f6c123a2652f0f3",
+      "rows": 12,
+      "columns": [
+        "date",
+        "n"
+      ],
+      "task": "none",
+      "description": "Leap years (2000 yes, 1900 no), DST changes in Europe/Paris, explicit offsets, the epoch"
+    },
+    "iris": {
+      "file": "iris.csv",
+      "sha256": "4ee430a62e58386cb7db10bc5b725c93b664dd2fe1a036284b8e9ea3f7ed1a93",
+      "rows": 150,
+      "columns": [
+        "sepal_length_cm",
+        "sepal_width_cm",
+        "petal_length_cm",
+        "petal_width_cm",
+        "target"
+      ],
+      "task": "multiclass",
+      "target": "target",
+      "description": "sklearn.datasets.load_iris"
+    },
+    "wine": {
+      "file": "wine.csv",
+      "sha256": "cd80158fad3d1e203d61dae42242620b02dd5f918e637b5f08381e39e7cf5204",
+      "rows": 178,
+      "columns": [
+        "alcohol",
+        "malic_acid",
+        "ash",
+        "alcalinity_of_ash",
+        "magnesium",
+        "total_phenols",
+        "flavanoids",
+        "nonflavanoid_phenols",
+        "proanthocyanins",
+        "color_intensity",
+        "hue",
+        "od280/od315_of_diluted_wines",
+        "proline",
+        "target"
+      ],
+      "task": "multiclass",
+      "target": "target",
+      "description": "sklearn.datasets.load_wine"
+    },
+    "breast_cancer": {
+      "file": "breast_cancer.csv",
+      "sha256": "9b9e3a2fe53a2264f7e756aff00ab883450186c47bfb2027b4d90ca51d23347d",
+      "rows": 569,
+      "columns": [
+        "mean_radius",
+        "mean_texture",
+        "mean_perimeter",
+        "mean_area",
+        "mean_smoothness",
+        "mean_compactness",
+        "mean_concavity",
+        "mean_concave_points",
+        "mean_symmetry",
+        "mean_fractal_dimension",
+        "radius_error",
+        "texture_error",
+        "perimeter_error",
+        "area_error",
+        "smoothness_error",
+        "compactness_error",
+        "concavity_error",
+        "concave_points_error",
+        "symmetry_error",
+        "fractal_dimension_error",
+        "worst_radius",
+        "worst_texture",
+        "worst_perimeter",
+        "worst_area",
+        "worst_smoothness",
+        "worst_compactness",
+        "worst_concavity",
+        "worst_concave_points",
+        "worst_symmetry",
+        "worst_fractal_dimension",
+        "target"
+      ],
+      "task": "binary",
+      "target": "target",
+      "description": "sklearn.datasets.load_breast_cancer"
+    },
+    "diabetes": {
+      "file": "diabetes.csv",
+      "sha256": "217e07ce3890b29c3e6773b7a9712c3f1d1cdb2c56d697a790ebdf8ea455a052",
+      "rows": 442,
+      "columns": [
+        "age",
+        "sex",
+        "bmi",
+        "bp",
+        "s1",
+        "s2",
+        "s3",
+        "s4",
+        "s5",
+        "s6",
+        "target"
+      ],
+      "task": "regression",
+      "target": "target",
+      "description": "sklearn.datasets.load_diabetes"
+    },
+    "digits": {
+      "file": "digits.csv",
+      "sha256": "59834b81e5525fe3152c7416217c7790c2213c0da554e89ae96dddef27b35bda",
+      "rows": 1797,
+      "columns": [
+        "pixel_0_0",
+        "pixel_0_1",
+        "pixel_0_2",
+        "pixel_0_3",
+        "pixel_0_4",
+        "pixel_0_5",
+        "pixel_0_6",
+        "pixel_0_7",
+        "pixel_1_0",
+        "pixel_1_1",
+        "pixel_1_2",
+        "pixel_1_3",
+        "pixel_1_4",
+        "pixel_1_5",
+        "pixel_1_6",
+        "pixel_1_7",
+        "pixel_2_0",
+        "pixel_2_1",
+        "pixel_2_2",
+        "pixel_2_3",
+        "pixel_2_4",
+        "pixel_2_5",
+        "pixel_2_6",
+        "pixel_2_7",
+        "pixel_3_0",
+        "pixel_3_1",
+        "pixel_3_2",
+        "pixel_3_3",
+        "pixel_3_4",
+        "pixel_3_5",
+        "pixel_3_6",
+        "pixel_3_7",
+        "pixel_4_0",
+        "pixel_4_1",
+        "pixel_4_2",
+        "pixel_4_3",
+        "pixel_4_4",
+        "pixel_4_5",
+        "pixel_4_6",
+        "pixel_4_7",
+        "pixel_5_0",
+        "pixel_5_1",
+        "pixel_5_2",
+        "pixel_5_3",
+        "pixel_5_4",
+        "pixel_5_5",
+        "pixel_5_6",
+        "pixel_5_7",
+        "pixel_6_0",
+        "pixel_6_1",
+        "pixel_6_2",
+        "pixel_6_3",
+        "pixel_6_4",
+        "pixel_6_5",
+        "pixel_6_6",
+        "pixel_6_7",
+        "pixel_7_0",
+        "pixel_7_1",
+        "pixel_7_2",
+        "pixel_7_3",
+        "pixel_7_4",
+        "pixel_7_5",
+        "pixel_7_6",
+        "pixel_7_7",
+        "target"
+      ],
+      "task": "multiclass",
+      "target": "target",
+      "description": "sklearn.datasets.load_digits"
+    }
+  }
+}
