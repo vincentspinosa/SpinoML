@@ -2,6 +2,10 @@
 
 Every version of the `spinoml` npm package (SpinoML NodeJS). The versions follow [semantic versioning](https://semver.org), independently of the No-Code website's version.
 
+## 0.1.2 — 2026-12-26
+
+- **Packaging:** the TypeScript type declarations are back in the package (0.1.1 was published without them, so TypeScript and editors found no types). `npm publish` now always rebuilds the package with its declarations first. The code and the engine are the same as 0.1.1.
+
 ## 0.1.1 — 2026-12-26
 
 Corrections found by the new completeness tests of the accuracy suite. The engine is the website's, so the same corrections apply to SpinoML No-Code.
