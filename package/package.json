@@ -1,0 +1,128 @@
+{
+  "name": "spinoml",
+  "version": "1.0.0",
+  "description": "All-in-one ML npm package, with Data preprocessing, Model training & inference, & Visualization.",
+  "keywords": [
+    "machine-learning",
+    "ml",
+    "data-science",
+    "data-preprocessing",
+    "classification",
+    "regression",
+    "clustering",
+    "neural-network",
+    "statistics",
+    "charts",
+    "typescript",
+    "webassembly",
+    "nodejs"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "prepublishOnly": "node build.mjs"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "homepage": "https://spinoml.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vincentspinosa/SpinoML.git",
+    "directory": "package"
+  },
+  "bugs": {
+    "url": "https://github.com/vincentspinosa/SpinoML/issues"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/types/package/src/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./data": {
+      "types": "./dist/types/package/src/data/index.d.ts",
+      "default": "./dist/data/index.js"
+    },
+    "./preprocessing": {
+      "types": "./dist/types/package/src/preprocessing/index.d.ts",
+      "default": "./dist/preprocessing/index.js"
+    },
+    "./preprocessing/featureSelection": {
+      "types": "./dist/types/package/src/preprocessing/featureSelection.generated.d.ts",
+      "default": "./dist/preprocessing/featureSelection.js"
+    },
+    "./preprocessing/rowSelection": {
+      "types": "./dist/types/package/src/preprocessing/rowSelection.generated.d.ts",
+      "default": "./dist/preprocessing/rowSelection.js"
+    },
+    "./preprocessing/otherEncodings": {
+      "types": "./dist/types/package/src/preprocessing/otherEncodings.generated.d.ts",
+      "default": "./dist/preprocessing/otherEncodings.js"
+    },
+    "./preprocessing/scaling": {
+      "types": "./dist/types/package/src/preprocessing/scaling.generated.d.ts",
+      "default": "./dist/preprocessing/scaling.js"
+    },
+    "./preprocessing/transform": {
+      "types": "./dist/types/package/src/preprocessing/transform.generated.d.ts",
+      "default": "./dist/preprocessing/transform.js"
+    },
+    "./preprocessing/missing": {
+      "types": "./dist/types/package/src/preprocessing/missing.generated.d.ts",
+      "default": "./dist/preprocessing/missing.js"
+    },
+    "./preprocessing/outliers": {
+      "types": "./dist/types/package/src/preprocessing/outliers.generated.d.ts",
+      "default": "./dist/preprocessing/outliers.js"
+    },
+    "./preprocessing/text": {
+      "types": "./dist/types/package/src/preprocessing/text.generated.d.ts",
+      "default": "./dist/preprocessing/text.js"
+    },
+    "./preprocessing/dates": {
+      "types": "./dist/types/package/src/preprocessing/dates.generated.d.ts",
+      "default": "./dist/preprocessing/dates.js"
+    },
+    "./preprocessing/combine": {
+      "types": "./dist/types/package/src/preprocessing/combine.generated.d.ts",
+      "default": "./dist/preprocessing/combine.js"
+    },
+    "./preprocessing/split": {
+      "types": "./dist/types/package/src/preprocessing/split.generated.d.ts",
+      "default": "./dist/preprocessing/split.js"
+    },
+    "./models": {
+      "types": "./dist/types/package/src/models/index.d.ts",
+      "default": "./dist/models/index.js"
+    },
+    "./charts": {
+      "types": "./dist/types/package/src/charts/index.d.ts",
+      "default": "./dist/charts/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "llms.txt",
+    "llms",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "dependencies": {
+    "echarts": "6.1.0",
+    "papaparse": "5.7.2"
+  },
+  "peerDependencies": {
+    "@resvg/resvg-js": "*",
+    "jpeg-js": "*"
+  },
+  "peerDependenciesMeta": {
+    "@resvg/resvg-js": {
+      "optional": true
+    },
+    "jpeg-js": {
+      "optional": true
+    }
+  }
+}

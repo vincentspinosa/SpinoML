@@ -1,0 +1,24 @@
+[
+  {
+    "longitude": -122.25,
+    "latitude": 37.85,
+    "housing_median_age": 41,
+    "total_rooms": 1800,
+    "total_bedrooms": null,
+    "population": 800,
+    "households": 330,
+    "median_income": 5.2,
+    "ocean_proximity": "NEAR BAY"
+  },
+  {
+    "longitude": -119.8,
+    "latitude": 36.7,
+    "housing_median_age": 25,
+    "total_rooms": 2100,
+    "total_bedrooms": 430,
+    "population": 1300,
+    "households": 410,
+    "median_income": 2.4,
+    "ocean_proximity": "INLAND"
+  }
+]

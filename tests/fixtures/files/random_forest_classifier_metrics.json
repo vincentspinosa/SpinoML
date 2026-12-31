@@ -1,0 +1,293 @@
+{
+  "format": "spinoml-metrics-report",
+  "formatVersion": "1.0.0",
+  "algorithmId": "random_forest_classifier",
+  "task": "binary",
+  "protocol": {
+    "kind": "holdout",
+    "test": 0.2,
+    "stratify": true,
+    "shuffle": true,
+    "nFolds": 5,
+    "nRepeats": 3,
+    "seed": "0"
+  },
+  "datasetFingerprint": "7c0abb8808fd85843c1f18e5e81c80c4c8d223fb5c5ea6bd7c2a89fce4cb9d58",
+  "evalSetNames": {},
+  "summary": {
+    "test": {
+      "accuracy": {
+        "mean": 0.989010989010989,
+        "std": null,
+        "min": 0.989010989010989,
+        "max": 0.989010989010989,
+        "n": 1
+      },
+      "balanced_accuracy": {
+        "mean": 0.9912280701754386,
+        "std": null,
+        "min": 0.9912280701754386,
+        "max": 0.9912280701754386,
+        "n": 1
+      },
+      "precision": {
+        "mean": 0.9714285714285714,
+        "std": null,
+        "min": 0.9714285714285714,
+        "max": 0.9714285714285714,
+        "n": 1
+      },
+      "recall": {
+        "mean": 1,
+        "std": null,
+        "min": 1,
+        "max": 1,
+        "n": 1
+      },
+      "f1": {
+        "mean": 0.9855072463768116,
+        "std": null,
+        "min": 0.9855072463768116,
+        "max": 0.9855072463768116,
+        "n": 1
+      },
+      "mcc": {
+        "mean": 0.9769267960867287,
+        "std": null,
+        "min": 0.9769267960867287,
+        "max": 0.9769267960867287,
+        "n": 1
+      },
+      "log_loss": {
+        "mean": 0.08878699419406913,
+        "std": null,
+        "min": 0.08878699419406913,
+        "max": 0.08878699419406913,
+        "n": 1
+      },
+      "brier": {
+        "mean": 0.021753846153846155,
+        "std": null,
+        "min": 0.021753846153846155,
+        "max": 0.021753846153846155,
+        "n": 1
+      },
+      "roc_auc": {
+        "mean": 0.9992260061919505,
+        "std": null,
+        "min": 0.9992260061919505,
+        "max": 0.9992260061919505,
+        "n": 1
+      },
+      "average_precision": {
+        "mean": 0.9982946119624321,
+        "std": null,
+        "min": 0.9982946119624321,
+        "max": 0.9982946119624321,
+        "n": 1
+      }
+    },
+    "train": {
+      "accuracy": {
+        "mean": 1,
+        "std": null,
+        "min": 1,
+        "max": 1,
+        "n": 1
+      },
+      "balanced_accuracy": {
+        "mean": 1,
+        "std": null,
+        "min": 1,
+        "max": 1,
+        "n": 1
+      },
+      "precision": {
+        "mean": 1,
+        "std": null,
+        "min": 1,
+        "max": 1,
+        "n": 1
+      },
+      "recall": {
+        "mean": 1,
+        "std": null,
+        "min": 1,
+        "max": 1,
+        "n": 1
+      },
+      "f1": {
+        "mean": 1,
+        "std": null,
+        "min": 1,
+        "max": 1,
+        "n": 1
+      },
+      "mcc": {
+        "mean": 1,
+        "std": null,
+        "min": 1,
+        "max": 1,
+        "n": 1
+      },
+      "log_loss": {
+        "mean": 0.03781253152152354,
+        "std": null,
+        "min": 0.03781253152152354,
+        "max": 0.03781253152152354,
+        "n": 1
+      },
+      "brier": {
+        "mean": 0.005451648351648352,
+        "std": null,
+        "min": 0.005451648351648352,
+        "max": 0.005451648351648352,
+        "n": 1
+      },
+      "roc_auc": {
+        "mean": 1,
+        "std": null,
+        "min": 1,
+        "max": 1,
+        "n": 1
+      },
+      "average_precision": {
+        "mean": 1,
+        "std": null,
+        "min": 1,
+        "max": 1,
+        "n": 1
+      }
+    }
+  },
+  "baselineSummary": {
+    "test": {
+      "accuracy": {
+        "mean": 0.6263736263736264,
+        "std": null,
+        "min": 0.6263736263736264,
+        "max": 0.6263736263736264,
+        "n": 1
+      },
+      "balanced_accuracy": {
+        "mean": 0.5,
+        "std": null,
+        "min": 0.5,
+        "max": 0.5,
+        "n": 1
+      },
+      "precision": {
+        "mean": 0,
+        "std": null,
+        "min": 0,
+        "max": 0,
+        "n": 1
+      },
+      "recall": {
+        "mean": 0,
+        "std": null,
+        "min": 0,
+        "max": 0,
+        "n": 1
+      },
+      "f1": {
+        "mean": 0,
+        "std": null,
+        "min": 0,
+        "max": 0,
+        "n": 1
+      },
+      "mcc": {
+        "mean": 0,
+        "std": null,
+        "min": 0,
+        "max": 0,
+        "n": 1
+      },
+      "log_loss": {
+        "mean": 0.6608575273573023,
+        "std": null,
+        "min": 0.6608575273573023,
+        "max": 0.6608575273573023,
+        "n": 1
+      },
+      "brier": {
+        "mean": 0.23402970655717908,
+        "std": null,
+        "min": 0.23402970655717908,
+        "max": 0.23402970655717908,
+        "n": 1
+      },
+      "roc_auc": {
+        "mean": 0.5,
+        "std": null,
+        "min": 0.5,
+        "max": 0.5,
+        "n": 1
+      },
+      "average_precision": {
+        "mean": 0.37362637362637363,
+        "std": null,
+        "min": 0.37362637362637363,
+        "max": 0.37362637362637363,
+        "n": 1
+      }
+    }
+  },
+  "splits": [
+    {
+      "repeat": 0,
+      "fold": 0,
+      "nTrain": 364,
+      "trainMetrics": {
+        "accuracy": 1,
+        "balanced_accuracy": 1,
+        "precision": 1,
+        "recall": 1,
+        "f1": 1,
+        "mcc": 1,
+        "log_loss": 0.03781253152152354,
+        "brier": 0.005451648351648352,
+        "roc_auc": 1,
+        "average_precision": 1
+      },
+      "evals": [
+        {
+          "name": "test",
+          "n": 91,
+          "metrics": {
+            "accuracy": 0.989010989010989,
+            "balanced_accuracy": 0.9912280701754386,
+            "precision": 0.9714285714285714,
+            "recall": 1,
+            "f1": 0.9855072463768116,
+            "mcc": 0.9769267960867287,
+            "log_loss": 0.08878699419406913,
+            "brier": 0.021753846153846155,
+            "roc_auc": 0.9992260061919505,
+            "average_precision": 0.9982946119624321
+          },
+          "baselineMetrics": {
+            "accuracy": 0.6263736263736264,
+            "balanced_accuracy": 0.5,
+            "precision": 0,
+            "recall": 0,
+            "f1": 0,
+            "mcc": 0,
+            "log_loss": 0.6608575273573023,
+            "brier": 0.23402970655717908,
+            "roc_auc": 0.5,
+            "average_precision": 0.37362637362637363
+          }
+        }
+      ],
+      "converged": null,
+      "nIter": null,
+      "fitMs": 148.90000000002328
+    }
+  ],
+  "warnings": [],
+  "status": {
+    "state": "finished"
+  }
+}

@@ -1,0 +1,691 @@
+/* Color literals live only in palette.css; build prepends that file. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 112.5%;
+  line-height: 1.5;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Source Sans 3", "Segoe UI", "Helvetica Neue", sans-serif;
+  color: var(--color-black);
+  background:
+    radial-gradient(120% 80% at 100% 0%, color-mix(in srgb, var(--color-blue) 18%, transparent), transparent 55%),
+    linear-gradient(165deg, var(--color-white), color-mix(in srgb, var(--color-blue) 6%, var(--color-white)) 45%, var(--color-white));
+}
+
+a {
+  color: var(--color-blue);
+}
+
+#app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.main-page {
+  flex: 1;
+  width: 100%;
+  max-width: 56rem;
+  margin: 0 auto;
+  padding: 2rem 1rem 3rem;
+}
+
+.main-landing {
+  flex: 1;
+  width: 100%;
+}
+
+main section {
+  margin-bottom: 2rem;
+  animation: rise 0.55s ease-out both;
+}
+
+h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.5rem;
+}
+
+h3 {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1.15rem;
+}
+
+p {
+  margin: 0 0 0.75rem;
+}
+
+input[type="search"] {
+  font: inherit;
+  width: 100%;
+  max-width: 28rem;
+  padding: 0.5rem 0.75rem;
+  border: 0.1rem solid var(--color-blue);
+  border-radius: 0.35rem;
+  background: var(--color-white);
+  color: var(--color-black);
+}
+
+button.primary {
+  font: inherit;
+  margin-top: 0.75rem;
+  padding: 0.5rem 1rem;
+  border: 0.1rem solid var(--color-blue);
+  border-radius: 0.35rem;
+  background: var(--color-blue);
+  color: var(--color-white);
+  cursor: pointer;
+}
+
+.hint {
+  color: color-mix(in srgb, var(--color-black) 70%, var(--color-white));
+  font-size: 0.95rem;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.6rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ── Site header (sticky) ─────────────────────────────────────────────── */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: color-mix(in srgb, var(--color-white) 82%, transparent);
+  backdrop-filter: blur(0.6rem);
+  -webkit-backdrop-filter: blur(0.6rem);
+  border-bottom: 0.06rem solid color-mix(in srgb, var(--color-blue) 18%, var(--color-white));
+}
+
+.site-header-inner {
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: 0.7rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.brand-link {
+  flex: none;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--color-black);
+  text-decoration: none;
+}
+
+.brand-link:hover,
+.brand-link:focus-visible {
+  color: var(--color-blue);
+}
+
+/* One line: too narrow for one line → the menu button (media query below). */
+.site-nav {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  gap: 0.1rem;
+  white-space: nowrap;
+}
+
+.site-nav a {
+  font: inherit;
+  text-decoration: none;
+  font-size: 0.9rem;
+  border: none;
+  background: transparent;
+  color: var(--color-black);
+  padding: 0.4rem 0.55rem;
+  border-radius: 999rem;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.site-nav a:hover {
+  background: color-mix(in srgb, var(--color-blue) 10%, transparent);
+}
+
+.site-nav a[aria-current="page"] {
+  background: var(--color-blue);
+  color: var(--color-white);
+}
+
+/* ── Landing ──────────────────────────────────────────────────────────── */
+.landing {
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+.landing h2 {
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  margin-bottom: 1rem;
+}
+
+.landing p {
+  font-size: 1.05rem;
+  max-width: 46rem;
+}
+
+.landing-hero {
+  text-align: center;
+  padding: 6rem 0 5rem;
+  animation: rise 0.7s ease-out both;
+}
+
+.landing-hero h1 {
+  font-size: clamp(2.3rem, 5.6vw, 4rem);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  margin: 0 auto 1.5rem;
+  max-width: 52rem;
+}
+
+.landing-hero .landing-subtitle {
+  font-size: clamp(1.3rem, 2.6vw, 1.75rem);
+  font-weight: 600;
+  line-height: 1.3;
+  max-width: 56rem;
+  margin: -0.5rem auto 1.25rem;
+  text-wrap: balance;
+}
+
+.landing-hero .landing-lead {
+  font-size: clamp(1.05rem, 1.6vw, 1.25rem);
+  max-width: 44rem;
+  margin: 0 auto 2.5rem;
+  color: color-mix(in srgb, var(--color-black) 78%, var(--color-white));
+}
+
+.landing-cta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.85rem;
+}
+
+.landing-btn {
+  display: inline-block;
+  font: inherit;
+  font-weight: 600;
+  padding: 0.8rem 1.6rem;
+  border-radius: 999rem;
+  text-decoration: none;
+  cursor: pointer;
+  border: 0.1rem solid var(--color-blue);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.landing-btn:hover {
+  transform: translateY(-0.08rem);
+}
+
+.landing-btn-primary {
+  background: var(--color-blue);
+  color: var(--color-white);
+  box-shadow: 0 0.6rem 1.6rem color-mix(in srgb, var(--color-blue) 30%, transparent);
+}
+
+.landing-btn-secondary {
+  background: var(--color-white);
+  color: var(--color-blue);
+}
+
+.landing-btn-ghost {
+  padding: 0.55rem 1.2rem;
+  font-size: 0.95rem;
+  background: transparent;
+  color: var(--color-blue);
+  border-color: color-mix(in srgb, var(--color-blue) 45%, var(--color-white));
+}
+
+.landing-btn-ghost:hover {
+  background: color-mix(in srgb, var(--color-blue) 8%, transparent);
+}
+
+.landing-engines {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1.25rem;
+  margin-bottom: 5rem;
+}
+
+.landing-engine {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 1.75rem;
+  border-radius: 1.1rem;
+  background: color-mix(in srgb, var(--color-white) 70%, transparent);
+  border: 0.06rem solid color-mix(in srgb, var(--color-blue) 18%, var(--color-white));
+  box-shadow: 0 0.8rem 2rem color-mix(in srgb, var(--color-black) 6%, transparent);
+  animation: rise 0.6s ease-out both;
+}
+
+.landing-engine h3 {
+  margin: 0.4rem 0 0.6rem;
+  font-size: 1.25rem;
+}
+
+.landing-engine p {
+  flex: 1;
+  font-size: 0.98rem;
+  margin-bottom: 1.25rem;
+  color: color-mix(in srgb, var(--color-black) 80%, var(--color-white));
+}
+
+.landing-engine-index {
+  font-family: "IBM Plex Mono", "Consolas", monospace;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-blue);
+}
+
+.landing-block {
+  padding: 3.5rem 0;
+  border-top: 0.06rem solid color-mix(in srgb, var(--color-blue) 15%, var(--color-white));
+  animation: rise 0.6s ease-out both;
+}
+
+/* Same family as the engine cards and the offline block: a tinted card with a blue accent. */
+.landing-privacy {
+  border-top: none;
+  margin: 2rem 0;
+  padding: 3rem 2.5rem;
+  border-radius: 1.4rem;
+  border: 0.06rem solid color-mix(in srgb, var(--color-blue) 25%, var(--color-white));
+  border-left: 0.35rem solid var(--color-blue);
+  background: color-mix(in srgb, var(--color-blue) 8%, var(--color-white));
+  box-shadow: 0 0.8rem 2rem color-mix(in srgb, var(--color-black) 6%, transparent);
+}
+
+.landing-privacy h2 {
+  max-width: 52rem;
+}
+
+.landing-privacy p {
+  color: color-mix(in srgb, var(--color-black) 80%, var(--color-white));
+}
+
+.landing-offline {
+  border-top: none;
+  margin-bottom: 4rem;
+  padding: 2.5rem;
+  border-radius: 1.4rem;
+  border-left: 0.35rem solid var(--color-green);
+  background: color-mix(in srgb, var(--color-green) 7%, var(--color-white));
+}
+
+/* Integration: the privacy card's design, in violet. */
+.landing-integrate {
+  border-top: none;
+  margin: 2rem 0;
+  padding: 3rem 2.5rem;
+  border-radius: 1.4rem;
+  border: 0.06rem solid color-mix(in srgb, var(--color-violet) 25%, var(--color-white));
+  border-left: 0.35rem solid var(--color-violet);
+  background: color-mix(in srgb, var(--color-violet) 8%, var(--color-white));
+  box-shadow: 0 0.8rem 2rem color-mix(in srgb, var(--color-black) 6%, transparent);
+}
+
+.landing-integrate h2 {
+  max-width: 52rem;
+}
+
+.landing-integrate p {
+  color: color-mix(in srgb, var(--color-black) 80%, var(--color-white));
+}
+
+.landing-integrate ul {
+  max-width: 46rem;
+  margin: 1rem 0 1.5rem;
+  padding-left: 1.3rem;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.landing-tested .landing-btn {
+  margin-top: 1rem;
+}
+
+.landing-install {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin: 2rem auto 0;
+  padding: 0.5rem 0.5rem 0.5rem 1.1rem;
+  border-radius: 0.6rem;
+  border: 0.06rem solid color-mix(in srgb, var(--color-blue) 35%, var(--color-white));
+  background: color-mix(in srgb, var(--color-black) 5%, var(--color-white));
+}
+
+.landing-install button {
+  font: inherit;
+  font-size: 0.9rem;
+  padding: 0.35rem 0.8rem;
+  border-radius: 0.4rem;
+  border: 0.06rem solid var(--color-blue);
+  background: transparent;
+  color: var(--color-blue);
+  cursor: pointer;
+}
+
+.landing-example {
+  max-width: 56rem;
+  margin: 0 auto 5rem;
+}
+
+/* Publicly tested: the privacy card's design, in orange. */
+.landing-tested {
+  border-top: none;
+  margin: 2rem 0;
+  padding: 3rem 2.5rem;
+  border-radius: 1.4rem;
+  border: 0.06rem solid color-mix(in srgb, var(--color-orange) 25%, var(--color-white));
+  border-left: 0.35rem solid var(--color-orange);
+  background: color-mix(in srgb, var(--color-orange) 8%, var(--color-white));
+  box-shadow: 0 0.8rem 2rem color-mix(in srgb, var(--color-black) 6%, transparent);
+}
+
+.landing-tested h2 {
+  max-width: 52rem;
+}
+
+.landing-tested p {
+  color: color-mix(in srgb, var(--color-black) 80%, var(--color-white));
+}
+
+/* ── Site footer ──────────────────────────────────────────────────────── */
+.site-footer {
+  margin-top: auto;
+  background: color-mix(in srgb, var(--color-black) 92%, var(--color-blue));
+  color: var(--color-white);
+}
+
+.site-footer-inner {
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: 2.5rem 1.25rem 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.site-footer-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.site-footer-name {
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.site-footer-tagline {
+  font-size: 0.95rem;
+  color: color-mix(in srgb, var(--color-white) 70%, var(--color-black));
+}
+
+.site-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.site-footer-links a {
+  font: inherit;
+  text-decoration: none;
+  font-size: 0.95rem;
+  color: var(--color-white);
+  background: color-mix(in srgb, var(--color-white) 8%, transparent);
+  border: 0.06rem solid color-mix(in srgb, var(--color-white) 20%, transparent);
+  border-radius: 999rem;
+  padding: 0.45rem 1rem;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.site-footer-links a:hover {
+  background: color-mix(in srgb, var(--color-white) 18%, transparent);
+}
+
+.site-footer-meta {
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: 1rem 1.25rem 1.75rem;
+  font-family: "IBM Plex Mono", "Consolas", monospace;
+  font-size: 0.8rem;
+  color: color-mix(in srgb, var(--color-white) 55%, var(--color-black));
+  border-top: 0.06rem solid color-mix(in srgb, var(--color-white) 12%, transparent);
+}
+
+/* Header menu: inline on wide screens; behind the menu button on small ones. */
+.site-header-menu {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  white-space: nowrap;
+}
+
+.menu-toggle {
+  display: none;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: none;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--color-black);
+  cursor: pointer;
+}
+
+.menu-toggle:hover,
+.menu-toggle:focus-visible {
+  background: color-mix(in srgb, var(--color-blue) 10%, transparent);
+}
+
+/* Header too narrow for one line (measured by the Header): the menu button. */
+.site-header[data-compact="true"] .site-header-inner {
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.site-header[data-compact="true"] .menu-toggle {
+  display: inline-flex;
+}
+
+.site-header[data-compact="true"] .site-header-menu {
+  display: none;
+  flex-basis: 100%;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.5rem;
+  padding: 0.25rem 0 0.5rem;
+}
+
+.site-header[data-compact="true"] .site-header-menu[data-open="true"] {
+  display: flex;
+}
+
+.site-header[data-compact="true"] .site-header-menu .site-nav {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 0.15rem;
+}
+
+.site-header[data-compact="true"] .site-header-menu .site-nav a {
+  display: block;
+  border-radius: 0.5rem;
+  padding: 0.6rem 0.75rem;
+}
+
+.site-header[data-compact="true"] .site-header-menu .nav-sep {
+  display: none;
+}
+
+@media (max-width: 52rem) {
+  .landing-hero {
+    padding: 3.5rem 0 3rem;
+  }
+
+  .landing-privacy,
+  .landing-integrate,
+  .landing-tested,
+  .landing-offline {
+    padding: 2rem 1.25rem;
+  }
+}
+
+/* ── Skip link ───────────────────────────────────────────── */
+.skip-link {
+  position: absolute;
+  left: -100vw;
+  top: 0.5rem;
+  z-index: 100;
+  padding: 0.5rem 1rem;
+  background: var(--color-blue);
+  color: var(--color-white);
+  border-radius: 0.4rem;
+}
+
+.skip-link:focus {
+  left: 0.5rem;
+}
+
+main:focus {
+  outline: none;
+}
+
+/* ── Menu buttons of the Documentation and the tutorials (small screens) ── */
+.header-btn {
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 0.35rem 0.75rem;
+  border: 0.08rem solid color-mix(in srgb, var(--color-blue) 45%, var(--color-white));
+  border-radius: 999rem;
+  background: var(--color-white);
+  color: var(--color-black);
+  cursor: pointer;
+}
+
+/* ── Shared components ───────────────────────────────────── */
+.status-warn { color: var(--color-amber); }
+.profile-table { border-collapse: collapse; font-size: 0.88rem; }
+.profile-table th, .profile-table td { padding: 0.25rem 0.5rem; border-bottom: 0.06rem solid color-mix(in srgb, var(--color-black) 8%, var(--color-white)); text-align: right; }
+.profile-table th[scope="row"], .profile-table thead th:first-child { text-align: left; }
+.table-scroll { overflow-x: auto; max-width: 100%; }
+/* The footer is darker than the page: inside it, the ink and the paper of the charts (palette.css). */
+body[data-theme="dark"] .site-footer { --color-black: var(--chart-ink); --color-white: var(--chart-paper); }
+.nav-sep { width: 0.06rem; align-self: stretch; margin: 0.3rem 0.35rem; background: color-mix(in srgb, var(--color-black) 18%, var(--color-white)); }
+.site-nav a.nav-secondary { color: color-mix(in srgb, var(--color-black) 75%, var(--color-white)); }
+.docs-crumbs { font-size: 0.9rem; margin-bottom: 0.5rem; }
+.docs-page ul li { margin: 0.3rem 0; }
+.docs-metrics > div { margin: 0.75rem 0; scroll-margin-top: 6rem; }
+.docs-metrics dd { margin: 0.2rem 0 0 1rem; }
+.site-nav a.nav-secondary[aria-current="page"] { color: var(--color-white); }
+
+/* Documentation: left menu + content at about 90 % of the width; a drawer on narrow screens. */
+.main-page:has(.docs-page) { max-width: min(90vw, 96rem); }
+.docs-layout { display: grid; grid-template-columns: 16rem minmax(0, 1fr); gap: 2rem; align-items: start; }
+.docs-menu { position: sticky; top: 5rem; max-height: calc(100vh - 6rem); overflow: auto; font-size: 0.92rem; }
+.docs-search { width: 100%; margin-bottom: 0.6rem; }
+.docs-menu-list, .docs-menu-list ul { list-style: none; padding-left: 0; margin: 0; }
+.docs-menu-list ul { padding-left: 0.9rem; }
+.docs-menu-list li { margin: 0.15rem 0; }
+.docs-menu-list summary { cursor: pointer; }
+.docs-menu-list a { text-decoration: none; }
+.docs-menu-list a.current { font-weight: 700; text-decoration: underline; }
+.docs-menu-toggle { display: none; }
+.docs-content { min-width: 0; }
+.docs-content h2, .docs-content h3, .docs-content h4 { scroll-margin-top: 6rem; }
+.docs-anchor { margin-left: 0.4rem; font-size: 0.8em; opacity: 0; text-decoration: none; }
+.docs-content :is(h2, h3, h4, h5):hover .docs-anchor, .docs-anchor:focus { opacity: 0.6; }
+.docs-callout { border-left: 0.25rem solid var(--color-blue); padding: 0.4rem 0.9rem; margin: 1rem 0; background: color-mix(in srgb, var(--color-blue) 6%, var(--color-white)); border-radius: 0.3rem; }
+.docs-callout-warning { border-left-color: var(--color-amber); background: color-mix(in srgb, var(--color-amber) 8%, var(--color-white)); }
+.docs-callout-title { display: block; margin-bottom: 0.2rem; }
+.docs-callout p { margin: 0.3rem 0; }
+.docs-code { overflow: auto; padding: 0.6rem 0.8rem; border-radius: 0.3rem; background: color-mix(in srgb, var(--color-black) 5%, var(--color-white)); }
+.docs-img { display: block; max-width: 100%; height: auto; margin: 0.8rem 0; border: 0.06rem solid color-mix(in srgb, var(--color-black) 15%, var(--color-white)); border-radius: 0.4rem; }
+.docs-img-missing { display: block; margin: 0.8rem 0; padding: 1.5rem; border: 0.1rem dashed color-mix(in srgb, var(--color-black) 25%, var(--color-white)); border-radius: 0.4rem; text-align: center; font-style: italic; }
+.docs-details { margin: 0.6rem 0; }
+.docs-details summary { cursor: pointer; font-weight: 600; }
+.docs-actions .primary { margin-top: 0; }
+.docs-menu-list > ul { padding-left: 0; }
+.docs-menu-list summary.current-branch { font-weight: 600; }
+.docs-menu-group { margin-top: 0.5rem; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.docs-details.docs-api { margin: 0.35rem 0; }
+.docs-details.docs-api > summary { font-weight: 400; }
+.docs-api-item { margin: 0.35rem 0; padding-left: 1.1rem; }
+.docs-api-body { margin: 0.3rem 0 0.6rem 1.1rem; padding-left: 0.8rem; border-left: 0.12rem solid color-mix(in srgb, var(--color-black) 12%, var(--color-white)); }
+.docs-api-line code { white-space: normal; }
+.docs-values { margin: 0.2rem 0 0.6rem; padding-left: 1.1rem; }
+.docs-chart { width: 34rem; }
+@media (max-width: 52rem) {
+  .docs-layout { grid-template-columns: minmax(0, 1fr); }
+  .docs-menu-toggle { display: inline-block; margin-bottom: 0.6rem; }
+  .docs-menu { display: none; position: static; max-height: none; }
+  .docs-page.drawer-open .docs-menu { display: block; }
+}
+.docs-table th, .docs-table td { text-align: left; vertical-align: top; }
+
+/* Information banner: sticky at the bottom; the page moves up while it shows. */
+.info-banner {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.6rem 1.25rem;
+  background: var(--color-white);
+  border-top: 0.06rem solid color-mix(in srgb, var(--color-black) 15%, var(--color-white));
+  box-shadow: 0 -0.2rem 0.8rem color-mix(in srgb, var(--color-black) 8%, transparent);
+  font-size: 0.92rem;
+}
+.info-banner p { margin: 0; flex: 1; }
+.info-banner-close { margin-left: auto; border: none; background: none; font-size: 1.4rem; line-height: 1; cursor: pointer; padding: 0.2rem 0.5rem; color: inherit; }
+body.has-info-banner { padding-bottom: 4.5rem; }
+
+/* Footer and legal pages */
+.site-footer-mail { display: block; margin-top: 0.4rem; color: inherit; }
+.legal-page { max-width: 48rem; }
+
+/* Landing: roadmap */
+.landing-roadmap-list { margin: 1rem 0 0; padding-left: 1.4rem; display: grid; gap: 0.9rem; }
+.landing-roadmap-list h3 { margin: 0 0 0.2rem; font-size: 1.05rem; }
+.landing-roadmap-list p { margin: 0; }
+/* Phones: a box can be narrower than its longest word. */
+@media (max-width: 48rem) {
+  main :is(div, section, details, li, td) { min-width: 0; }
+}
+/* Long words (file names, options) wrap instead of widening the page. */
+main { overflow-wrap: break-word; }

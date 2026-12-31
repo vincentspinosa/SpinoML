@@ -1,0 +1,14 @@
+{
+  "name": "spinoml-example-http-server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "train": "node train.mjs",
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1",
+    "spinoml": "^1.0.0"
+  }
+}

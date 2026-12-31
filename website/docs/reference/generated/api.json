@@ -1,0 +1,2231 @@
+{
+  "categories": [
+    {
+      "id": "feature_selection",
+      "namespace": "featureSelection",
+      "subpath": true,
+      "ops": [
+        {
+          "id": "drop_columns",
+          "fn": "dropColumns",
+          "kind": "stateless",
+          "returns": "Dataset",
+          "hasColumns": true,
+          "options": [
+            {
+              "name": "columns",
+              "ts": "ColumnSelectorInput"
+            }
+          ]
+        },
+        {
+          "id": "keep_columns",
+          "fn": "keepColumns",
+          "kind": "stateless",
+          "returns": "Dataset",
+          "hasColumns": true,
+          "options": [
+            {
+              "name": "columns",
+              "ts": "ColumnSelectorInput"
+            }
+          ]
+        },
+        {
+          "id": "correlation_filter",
+          "fn": "correlationFilter",
+          "kind": "fitted",
+          "returns": "Dataset",
+          "hasColumns": true,
+          "options": [
+            {
+              "name": "columns",
+              "ts": "ColumnSelectorInput"
+            },
+            {
+              "name": "fitOn",
+              "ts": "\"all\""
+            },
+            {
+              "name": "threshold",
+              "ts": "number"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "row_selection",
+      "namespace": "rowSelection",
+      "subpath": true,
+      "ops": [
+        {
+          "id": "filter_rows",
+          "fn": "filterRows",
+          "kind": "stateless",
+          "returns": "Dataset",
+          "hasColumns": false,
+          "options": [
+            {
+              "name": "formula",
+              "ts": "string"
+            },
+            {
+              "name": "missing",
+              "ts": "\"drop\" | \"keep\""
+            }
+          ]
+        },
+        {
+          "id": "sample_rows",
+          "fn": "sampleRows",
+          "kind": "stateless",
+          "returns": "Dataset",
+          "hasColumns": false,
+          "options": [
+            {
+              "name": "mode",
+              "ts": "\"fraction\" | \"count\""
+            },
+            {
+              "name": "fraction",
+              "ts": "number"
+            },
+            {
+              "name": "count",
+              "ts": "number"
+            },
+            {
+              "name": "replace",
+              "ts": "boolean"
+            },
+            {
+              "name": "seed",
+              "ts": "string | number | bigint"
+            },
+            {
+              "name": "weights",
+              "ts": "string | number | null"
+            },
+            {
+              "name": "stratifyBy",
+              "ts": "string | number | null"
+            }
+          ]
+        },
+        {
+          "id": "drop_duplicates",
+          "fn": "dropDuplicates",
+          "kind": "stateless",
+          "returns": "Dataset",
+          "hasColumns": true,
+          "options": [
+            {
+              "name": "columns",
+              "ts": "ColumnSelectorInput"
+            },
+            {
+              "name": "keep",
+              "ts": "\"first\" | \"last\" | \"none\""
+            }
+          ]
+        },
+        {
+          "id": "sort_rows",
+          "fn": "sortRows",
+          "kind": "stateless",
+          "returns": "Dataset",
+          "hasColumns": true,
+          "options": [
+            {
+              "name": "columns",
+              "ts": "ColumnSelectorInput"
+            },
+            {
+              "name": "descending",
+              "ts": "boolean | string[]"
+            },
+            {
+              "name": "naPosition",
+              "ts": "\"last\" | \"first\""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "one_hot",
+      "namespace": "oneHotOps",
+      "subpath": false,
+      "ops": [
+        {
+          "id": "one_hot",
+          "fn": "oneHot",
+          "kind": "fitted",
+          "returns": "Dataset",
+          "hasColumns": true,
+          "options": [
+            {
+              "name": "columns",
+              "ts": "ColumnSelectorInput"
+            },
+            {
+              "name": "fitOn",
+              "ts": "\"all\""
+            },
+            {
+              "name": "drop",
+              "ts": "\"none\" | \"first\" | \"if_binary\""
+            },
+            {
+              "name": "minFrequency",
+              "ts": "number | null"
+            },
+            {
+              "name": "handleUnknown",
+              "ts": "\"error\" | \"ignore\" | \"infrequent\""
+            },
+            {
+              "name": "missing",
+              "ts": "\"indicator\" | \"ignore\" | \"error\""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "other_encodings",
+      "namespace": "otherEncodings",
+      "subpath": true,
+      "ops": [
+        {
+          "id": "encode_ordinal",
+          "fn": "encodeOrdinal",
+          "kind": "fitted",
+          "returns": "Dataset",
+          "hasColumns": true,
+          "options": [
+            {
+              "name": "columns",
+              "ts": "ColumnSelectorInput"
+            },
+            {
+              "name": "fitOn",
+              "ts": "\"all\""
+            },
+            {
+              "name": "order",
+              "ts": "\"lexical\" | \"appearance\" | \"custom\""
+            },
+            {
+              "name": "categories",
+              "ts": "string[]"
+            },
+            {
+              "name": "handleUnknown",
+              "ts": "\"error\" | \"missing\""
+            }
+          ]
+        },
+        {
+          "id": "rare_group",
+          "fn": "rareGroup",
+          "kind": "fitted",
+          "returns": "Dataset",
+          "hasColumns": true,
+          "options": [
+            {
+              "name": "columns",
+              "ts": "ColumnSelectorInput"
+            },
+            {
+              "name": "fitOn",
+              "ts": "\"all\""
+            },
+            {
+              "name": "minCount",
+              "ts": "number"
+            },
+            {
+              "name": "label",
+              "ts": "string"
+            }
+          ]
+        },
+        {
+          "id": "recode",
+          "fn": "recode",
+          "kind": "stateless",
+          "returns": "Dataset",
+          "hasColumns": true,
+          "options": [
+            {
+              "name": "columns",
+              "ts": "ColumnSelectorInput"
+            },
+            {
+              "name": "mapping",
+              "ts": "Record<string, string> | string[]"
+            }
+          ]
+        },
+        {
+          "id": "target_encode",
+          "fn": "targetEncode",
+          "kind": "fitted",
+          "returns": "Dataset",
+          "hasColumns": true,
+          "options": [
+            {
+              "name": "columns",
+              "ts": "ColumnSelectorInput"
+            },
+            {
+              "name": "fitOn",
+              "ts": "\"all\""
+            },
+            {
+              "name": "smooth",
+              "ts": "number | null"
+            },
+            {
+              "name": "folds",
+              "ts": "number"
+            },
+            {
+              "name": "seed",
+              "ts": "string | number | bigint"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "normalization",
+      "namespace": "normalization",
+      "subpath": false,
+      "ops": [
+        {
+          "id": "scale_minmax",
+          "fn": "scaleMinmax",
+          "kind": "fitted",
+          "returns": "Dataset",
+          "hasColumns": true,
+          "options": [
+            {
+              "name": "columns",
+              "ts": "ColumnSelectorInput"
+            },
+            {
+              "name": "fitOn",
+              "ts": "\"all\""
+            },
+            {
+              "name": "low",
+              "ts": "number"
+            },
+            {
+              "name": "high",
+              "ts": "number"
+            },
+            {
+              "name": "clip",
+              "ts": "boolean"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scaling",
+      "namespace": "scaling",
+      "subpath": true,
+      "ops": [
+        {
+          "id": "scale_standard",
+          "fn": "scaleStandard",
+          "kind": "fitted",
+          "returns": "Dataset",
+          "hasColumns": true,
+          "options": [
+            {
+              "name": "columns",
+              "ts": "ColumnSelectorInput"
+            },
+            {
+              "name": "fitOn",
+              "ts": "\"all\""
+            },
+            {
+              "name": "withMean",
+              "ts": "boolean"
+            },
+            {
+              "name": "withStd",
+              "ts": "boolean"
+            }
+          ]
+        },
+        {
+          "id": "scale_robust",
+          "fn": "scaleRobust",
+          "kind": "fitted",
+          "returns": "Dataset",
+          "hasColumns": true,
+          "options": [
+            {
+              "name": "columns",
+              "ts": "ColumnSelectorInput"
+            },
+            {
+              "name": "fitOn",
+              "ts": "\"all\""
+            },
+            {
+              "name": "withCentering",
+              "ts": "boolean"
+            },
+            {
+              "name": "withScaling",
+              "ts": "boolean"
+            },
+            {
+              "name": "quantileLow",
+              "ts": "number"
+            },
+            {
+              "name": "quantileHigh",
+              "ts": "number"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "transform",
+      "namespace": "transform",
+      "subpath": true,
+      "ops": [
+        {
+          "id": "log",
+          "fn": "log",
+          "kind": "stateless",
+          "returns": "Dataset",
+          "hasColumns": true,
+          "options": [
+            {
+              "name": "columns",
+              "ts": "ColumnSelectorInput"
+            },
+            {
+              "name": "base",
+              "ts": "\"e\" | \"2\" | \"10\" | \"log1p\""
+            },
+            {
+              "name": "shift",
+              "ts": "number"
+            }
+          ]
+        },
+        {
+          "id": "yeo_johnson",
+          "fn": "yeoJohnson",
+          "kind": "fitted",
+          "returns": "Dataset",
+          "hasColumns": true,
+          "options": [
+            {
+              "name": "columns",
+              "ts": "ColumnSelectorInput"
+            },
+            {
+              "name": "fitOn",
+              "ts": "\"all\""
+            },
+            {
+              "name": "lambda",
+              "ts": "number | null"
+            },
+            {
+              "name": "standardize",
+              "ts": "boolean"
+            }
+          ]
+        },
+        {
+          "id": "binning",
+          "fn": "binning",
+          "kind": "fitted",
+          "returns": "Dataset",
+          "hasColumns": true,
+          "options": [
+            {
+              "name": "columns",
+              "ts": "ColumnSelectorInput"
+            },
+            {
+              "name": "fitOn",
+              "ts": "\"all\""
+            },
+            {
+              "name": "strategy",
+              "ts": "\"uniform\" | \"quantile\" | \"explicit\""
+            },
+            {
+              "name": "nBins",
+              "ts": "number"
+            },
+            {
+              "name": "edges",
+              "ts": "number[]"
+            },
+            {
+              "name": "output",
+              "ts": "\"ordinal\" | \"onehot\""
+            }
+          ]
+        },
+        {
+          "id": "cast",
+          "fn": "cast",
+          "kind": "stateless",
+          "returns": "Dataset",
+          "hasColumns": true,
+          "options": [
+            {
+              "name": "columns",
+              "ts": "ColumnSelectorInput"
+            },
+            {
+              "name": "to",
+              "ts": "\"Float\" | \"Integer\" | \"Boolean\" | \"Categorical\" | \"Text\""
+            },
+            {
+              "name": "failuresToMissing",
+              "ts": "boolean"
+            }
+          ]
+        },
+        {
+          "id": "rename_column",
+          "fn": "renameColumn",
+          "kind": "stateless",
+          "returns": "Dataset",
+          "hasColumns": true,
+          "options": [
+            {
+              "name": "columns",
+              "ts": "ColumnSelectorInput"
+            },
+            {
+              "name": "newName",
+              "ts": "string"
+            }
+          ]
+        },
+        {
+          "id": "add_row_index",
+          "fn": "addRowIndex",
+          "kind": "stateless",
+          "returns": "Dataset",
+          "hasColumns": false,
+          "options": [
+            {
+              "name": "name",
+              "ts": "string"
+            },
+            {
+              "name": "start",
+              "ts": "number"
+            }
+          ]
+        },
+        {
+          "id": "polynomial_features",
+          "fn": "polynomialFeatures",
+          "kind": "stateless",
+          "returns": "Dataset",
+          "hasColumns": true,
+          "options": [
+            {
+              "name": "columns",
+              "ts": "ColumnSelectorInput"
+            },
+            {
+              "name": "degree",
+              "ts": "number"
+            },
+            {
+              "name": "interactionOnly",
+              "ts": "boolean"
+            }
+          ]
+        },
+        {
+          "id": "group_stats",
+          "fn": "groupStats",
+          "kind": "fitted",
+          "returns": "Dataset",
+          "hasColumns": true,
+          "options": [
+            {
+              "name": "columns",
+              "ts": "ColumnSelectorInput"
+            },
+            {
+              "name": "fitOn",
+              "ts": "\"all\""
+            },
+            {
+              "name": "groupBy",
+              "ts": "string | number | null"
+            },
+            {
+              "name": "stat",
+              "ts": "\"mean\" | \"median\" | \"sum\" | \"min\" | \"max\" | \"std\" | \"var\" | \"count\" | \"first\" | \"last\" | \"nunique\" | \"mode\" | \"quantile\""
+            },
+            {
+              "name": "q",
+              "ts": "number"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "missing",
+      "namespace": "missing",
+      "subpath": true,
+      "ops": [
+        {
+          "id": "impute_simple",
+          "fn": "imputeSimple",
+          "kind": "fitted",
+          "returns": "Dataset",
+          "hasColumns": true,
+          "options": [
+            {
+              "name": "columns",
+              "ts": "ColumnSelectorInput"
+            },
+            {
+              "name": "fitOn",
+              "ts": "\"all\""
+            },
+            {
+              "name": "strategy",
+              "ts": "\"mean\" | \"median\" | \"most_frequent\" | \"constant\""
+            },
+            {
+              "name": "fillValue",
+              "ts": "string"
+            },
+            {
+              "name": "addIndicator",
+              "ts": "boolean"
+            }
+          ]
+        },
+        {
+          "id": "impute_knn",
+          "fn": "imputeKnn",
+          "kind": "fitted",
+          "returns": "Dataset",
+          "hasColumns": true,
+          "options": [
+            {
+              "name": "columns",
+              "ts": "ColumnSelectorInput"
+            },
+            {
+              "name": "fitOn",
+              "ts": "\"all\""
+            },
+            {
+              "name": "k",
+              "ts": "number"
+            },
+            {
+              "name": "weights",
+              "ts": "\"uniform\" | \"distance\""
+            }
+          ]
+        },
+        {
+          "id": "impute_group",
+          "fn": "imputeGroup",
+          "kind": "fitted",
+          "returns": "Dataset",
+          "hasColumns": true,
+          "options": [
+            {
+              "name": "columns",
+              "ts": "ColumnSelectorInput"
+            },
+            {
+              "name": "fitOn",
+              "ts": "\"all\""
+            },
+            {
+              "name": "groupBy",
+              "ts": "string | number | null"
+            },
+            {
+              "name": "strategy",
+              "ts": "\"mean\" | \"median\" | \"most_frequent\""
+            }
+          ]
+        },
+        {
+          "id": "missing_indicator",
+          "fn": "missingIndicator",
+          "kind": "stateless",
+          "returns": "Dataset",
+          "hasColumns": true,
+          "options": [
+            {
+              "name": "columns",
+              "ts": "ColumnSelectorInput"
+            }
+          ]
+        },
+        {
+          "id": "fill_forward",
+          "fn": "fillForward",
+          "kind": "stateless",
+          "returns": "Dataset",
+          "hasColumns": true,
+          "options": [
+            {
+              "name": "columns",
+              "ts": "ColumnSelectorInput"
+            },
+            {
+              "name": "limit",
+              "ts": "number | null"
+            },
+            {
+              "name": "groupBy",
+              "ts": "string | number | null"
+            }
+          ]
+        },
+        {
+          "id": "interpolate_linear",
+          "fn": "interpolateLinear",
+          "kind": "stateless",
+          "returns": "Dataset",
+          "hasColumns": true,
+          "options": [
+            {
+              "name": "columns",
+              "ts": "ColumnSelectorInput"
+            },
+            {
+              "name": "method",
+              "ts": "\"linear\" | \"nearest\" | \"pad\""
+            },
+            {
+              "name": "orderBy",
+              "ts": "string | number | null"
+            }
+          ]
+        },
+        {
+          "id": "drop_rows_missing",
+          "fn": "dropRowsMissing",
+          "kind": "stateless",
+          "returns": "Dataset",
+          "hasColumns": true,
+          "options": [
+            {
+              "name": "columns",
+              "ts": "ColumnSelectorInput"
+            },
+            {
+              "name": "how",
+              "ts": "\"any\" | \"all\" | \"threshold\""
+            },
+            {
+              "name": "maxMissing",
+              "ts": "number"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "outliers",
+      "namespace": "outliersOps",
+      "subpath": true,
+      "ops": [
+        {
+          "id": "outliers",
+          "fn": "outliers",
+          "kind": "fitted",
+          "returns": "Dataset",
+          "hasColumns": true,
+          "options": [
+            {
+              "name": "columns",
+              "ts": "ColumnSelectorInput"
+            },
+            {
+              "name": "fitOn",
+              "ts": "\"all\""
+            },
+            {
+              "name": "method",
+              "ts": "\"z\" | \"mod_z\" | \"iqr\" | \"percentile\""
+            },
+            {
+              "name": "zThreshold",
+              "ts": "number"
+            },
+            {
+              "name": "modZThreshold",
+              "ts": "number"
+            },
+            {
+              "name": "iqrMultiplier",
+              "ts": "number"
+            },
+            {
+              "name": "percentileLow",
+              "ts": "number"
+            },
+            {
+              "name": "percentileHigh",
+              "ts": "number"
+            },
+            {
+              "name": "action",
+              "ts": "\"cap\" | \"set_missing\" | \"replace_median\" | \"flag\""
+            }
+          ]
+        },
+        {
+          "id": "outliers_remove_rows",
+          "fn": "outliersRemoveRows",
+          "kind": "fitted",
+          "returns": "Dataset",
+          "hasColumns": true,
+          "options": [
+            {
+              "name": "columns",
+              "ts": "ColumnSelectorInput"
+            },
+            {
+              "name": "fitOn",
+              "ts": "\"all\""
+            },
+            {
+              "name": "method",
+              "ts": "\"z\" | \"mod_z\" | \"iqr\" | \"percentile\""
+            },
+            {
+              "name": "zThreshold",
+              "ts": "number"
+            },
+            {
+              "name": "modZThreshold",
+              "ts": "number"
+            },
+            {
+              "name": "iqrMultiplier",
+              "ts": "number"
+            },
+            {
+              "name": "percentileLow",
+              "ts": "number"
+            },
+            {
+              "name": "percentileHigh",
+              "ts": "number"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "text",
+      "namespace": "text",
+      "subpath": true,
+      "ops": [
+        {
+          "id": "text_match",
+          "fn": "textMatch",
+          "kind": "stateless",
+          "returns": "Dataset",
+          "hasColumns": true,
+          "options": [
+            {
+              "name": "columns",
+              "ts": "ColumnSelectorInput"
+            },
+            {
+              "name": "mode",
+              "ts": "\"equals\" | \"in_list\" | \"prefix\" | \"suffix\" | \"contains\" | \"regex\""
+            },
+            {
+              "name": "value",
+              "ts": "string"
+            },
+            {
+              "name": "values",
+              "ts": "string[]"
+            },
+            {
+              "name": "caseSensitive",
+              "ts": "boolean"
+            }
+          ]
+        },
+        {
+          "id": "text_length",
+          "fn": "textLength",
+          "kind": "stateless",
+          "returns": "Dataset",
+          "hasColumns": true,
+          "options": [
+            {
+              "name": "columns",
+              "ts": "ColumnSelectorInput"
+            }
+          ]
+        },
+        {
+          "id": "text_extract",
+          "fn": "textExtract",
+          "kind": "stateless",
+          "returns": "Dataset",
+          "hasColumns": true,
+          "options": [
+            {
+              "name": "columns",
+              "ts": "ColumnSelectorInput"
+            },
+            {
+              "name": "pattern",
+              "ts": "string"
+            },
+            {
+              "name": "group",
+              "ts": "number"
+            }
+          ]
+        },
+        {
+          "id": "text_case",
+          "fn": "textCase",
+          "kind": "stateless",
+          "returns": "Dataset",
+          "hasColumns": true,
+          "options": [
+            {
+              "name": "columns",
+              "ts": "ColumnSelectorInput"
+            },
+            {
+              "name": "mode",
+              "ts": "\"trim\" | \"lstrip\" | \"rstrip\" | \"lower\" | \"upper\" | \"title\" | \"capitalize\" | \"swapcase\""
+            }
+          ]
+        },
+        {
+          "id": "text_replace",
+          "fn": "textReplace",
+          "kind": "stateless",
+          "returns": "Dataset",
+          "hasColumns": true,
+          "options": [
+            {
+              "name": "columns",
+              "ts": "ColumnSelectorInput"
+            },
+            {
+              "name": "find",
+              "ts": "string"
+            },
+            {
+              "name": "replaceWith",
+              "ts": "string"
+            },
+            {
+              "name": "regex",
+              "ts": "boolean"
+            }
+          ]
+        },
+        {
+          "id": "text_concat",
+          "fn": "textConcat",
+          "kind": "stateless",
+          "returns": "Dataset",
+          "hasColumns": true,
+          "options": [
+            {
+              "name": "columns",
+              "ts": "ColumnSelectorInput"
+            },
+            {
+              "name": "separator",
+              "ts": "string"
+            },
+            {
+              "name": "name",
+              "ts": "string"
+            },
+            {
+              "name": "skipMissing",
+              "ts": "boolean"
+            }
+          ]
+        },
+        {
+          "id": "text_count",
+          "fn": "textCount",
+          "kind": "stateless",
+          "returns": "Dataset",
+          "hasColumns": true,
+          "options": [
+            {
+              "name": "columns",
+              "ts": "ColumnSelectorInput"
+            },
+            {
+              "name": "pattern",
+              "ts": "string"
+            },
+            {
+              "name": "regex",
+              "ts": "boolean"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dates",
+      "namespace": "dates",
+      "subpath": true,
+      "ops": [
+        {
+          "id": "date_parts",
+          "fn": "dateParts",
+          "kind": "stateless",
+          "returns": "Dataset",
+          "hasColumns": true,
+          "options": [
+            {
+              "name": "columns",
+              "ts": "ColumnSelectorInput"
+            },
+            {
+              "name": "parts",
+              "ts": "string[]"
+            },
+            {
+              "name": "dropOriginal",
+              "ts": "boolean"
+            }
+          ]
+        },
+        {
+          "id": "date_difference",
+          "fn": "dateDifference",
+          "kind": "stateless",
+          "returns": "Dataset",
+          "hasColumns": true,
+          "options": [
+            {
+              "name": "columns",
+              "ts": "ColumnSelectorInput"
+            },
+            {
+              "name": "other",
+              "ts": "string | number | null"
+            },
+            {
+              "name": "reference",
+              "ts": "string | null"
+            },
+            {
+              "name": "unit",
+              "ts": "\"days\" | \"hours\" | \"minutes\" | \"seconds\""
+            }
+          ]
+        },
+        {
+          "id": "cyclical_encode",
+          "fn": "cyclicalEncode",
+          "kind": "stateless",
+          "returns": "Dataset",
+          "hasColumns": true,
+          "options": [
+            {
+              "name": "columns",
+              "ts": "ColumnSelectorInput"
+            },
+            {
+              "name": "period",
+              "ts": "number"
+            },
+            {
+              "name": "dropOriginal",
+              "ts": "boolean"
+            }
+          ]
+        },
+        {
+          "id": "lag",
+          "fn": "lag",
+          "kind": "stateless",
+          "returns": "Dataset",
+          "hasColumns": true,
+          "options": [
+            {
+              "name": "columns",
+              "ts": "ColumnSelectorInput"
+            },
+            {
+              "name": "periods",
+              "ts": "number"
+            },
+            {
+              "name": "groupBy",
+              "ts": "string | number | null"
+            }
+          ]
+        },
+        {
+          "id": "diff",
+          "fn": "diff",
+          "kind": "stateless",
+          "returns": "Dataset",
+          "hasColumns": true,
+          "options": [
+            {
+              "name": "columns",
+              "ts": "ColumnSelectorInput"
+            },
+            {
+              "name": "periods",
+              "ts": "number"
+            },
+            {
+              "name": "mode",
+              "ts": "\"diff\" | \"pct_change\""
+            },
+            {
+              "name": "groupBy",
+              "ts": "string | number | null"
+            }
+          ]
+        },
+        {
+          "id": "rolling",
+          "fn": "rolling",
+          "kind": "stateless",
+          "returns": "Dataset",
+          "hasColumns": true,
+          "options": [
+            {
+              "name": "columns",
+              "ts": "ColumnSelectorInput"
+            },
+            {
+              "name": "window",
+              "ts": "number"
+            },
+            {
+              "name": "stat",
+              "ts": "\"mean\" | \"sum\" | \"min\" | \"max\" | \"std\" | \"median\" | \"var\" | \"count\" | \"quantile\""
+            },
+            {
+              "name": "minPeriods",
+              "ts": "number | null"
+            },
+            {
+              "name": "closed",
+              "ts": "\"right\" | \"left\""
+            },
+            {
+              "name": "q",
+              "ts": "number"
+            },
+            {
+              "name": "groupBy",
+              "ts": "string | number | null"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "combine",
+      "namespace": "combine",
+      "subpath": true,
+      "ops": [
+        {
+          "id": "concat_rows",
+          "fn": "concatRows",
+          "kind": "stateless",
+          "returns": "Dataset",
+          "hasColumns": false,
+          "options": [
+            {
+              "name": "others",
+              "ts": "Dataset[]"
+            },
+            {
+              "name": "columns",
+              "ts": "\"union\" | \"intersection\""
+            },
+            {
+              "name": "sourceColumn",
+              "ts": "string | null"
+            }
+          ]
+        },
+        {
+          "id": "join",
+          "fn": "join",
+          "kind": "stateless",
+          "returns": "Dataset",
+          "hasColumns": false,
+          "options": [
+            {
+              "name": "other",
+              "ts": "Dataset"
+            },
+            {
+              "name": "how",
+              "ts": "\"inner\" | \"left\" | \"right\" | \"full\" | \"semi\" | \"anti\" | \"cross\""
+            },
+            {
+              "name": "leftKeys",
+              "ts": "string[]"
+            },
+            {
+              "name": "rightKeys",
+              "ts": "string[]"
+            },
+            {
+              "name": "validate",
+              "ts": "\"none\" | \"one_to_one\" | \"one_to_many\" | \"many_to_one\" | \"many_to_many\""
+            },
+            {
+              "name": "suffix",
+              "ts": "string"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reshape",
+      "namespace": "reshape",
+      "subpath": false,
+      "ops": [
+        {
+          "id": "group_by",
+          "fn": "groupBy",
+          "kind": "stateless",
+          "returns": "Dataset",
+          "hasColumns": true,
+          "options": [
+            {
+              "name": "columns",
+              "ts": "ColumnSelectorInput"
+            },
+            {
+              "name": "keys",
+              "ts": "Array<string | number>"
+            },
+            {
+              "name": "aggregations",
+              "ts": "string[]"
+            },
+            {
+              "name": "q",
+              "ts": "number"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "imbalance",
+      "namespace": "imbalance",
+      "subpath": false,
+      "ops": [
+        {
+          "id": "smote",
+          "fn": "smote",
+          "kind": "stateless",
+          "returns": "Dataset",
+          "hasColumns": true,
+          "options": [
+            {
+              "name": "columns",
+              "ts": "ColumnSelectorInput"
+            },
+            {
+              "name": "ratio",
+              "ts": "number"
+            },
+            {
+              "name": "k",
+              "ts": "number"
+            },
+            {
+              "name": "seed",
+              "ts": "string | number | bigint"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "formula",
+      "namespace": "formula",
+      "subpath": false,
+      "ops": [
+        {
+          "id": "expression",
+          "fn": "expression",
+          "kind": "stateless",
+          "returns": "Dataset",
+          "hasColumns": false,
+          "options": [
+            {
+              "name": "formula",
+              "ts": "string"
+            },
+            {
+              "name": "name",
+              "ts": "string"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "split",
+      "namespace": "split",
+      "subpath": true,
+      "ops": [
+        {
+          "id": "split_train_test",
+          "fn": "splitTrainTest",
+          "kind": "split",
+          "returns": "SplitDatasets",
+          "hasColumns": false,
+          "options": [
+            {
+              "name": "test",
+              "ts": "number"
+            },
+            {
+              "name": "stratify",
+              "ts": "\"none\" | \"target\" | \"column\""
+            },
+            {
+              "name": "stratifyColumn",
+              "ts": "string | number | null"
+            },
+            {
+              "name": "stratifyBins",
+              "ts": "number"
+            },
+            {
+              "name": "shuffle",
+              "ts": "boolean"
+            },
+            {
+              "name": "seed",
+              "ts": "string | number | bigint"
+            }
+          ]
+        },
+        {
+          "id": "split_train_val_test",
+          "fn": "splitTrainValTest",
+          "kind": "split",
+          "returns": "SplitDatasets",
+          "hasColumns": false,
+          "options": [
+            {
+              "name": "validation",
+              "ts": "number"
+            },
+            {
+              "name": "test",
+              "ts": "number"
+            },
+            {
+              "name": "stratify",
+              "ts": "\"none\" | \"target\" | \"column\""
+            },
+            {
+              "name": "stratifyColumn",
+              "ts": "string | number | null"
+            },
+            {
+              "name": "stratifyBins",
+              "ts": "number"
+            },
+            {
+              "name": "shuffle",
+              "ts": "boolean"
+            },
+            {
+              "name": "seed",
+              "ts": "string | number | bigint"
+            }
+          ]
+        },
+        {
+          "id": "split_temporal",
+          "fn": "splitTemporal",
+          "kind": "split",
+          "returns": "SplitDatasets",
+          "hasColumns": false,
+          "options": [
+            {
+              "name": "timeColumn",
+              "ts": "string | number | null"
+            },
+            {
+              "name": "validation",
+              "ts": "number"
+            },
+            {
+              "name": "test",
+              "ts": "number"
+            }
+          ]
+        },
+        {
+          "id": "split_group",
+          "fn": "splitGroup",
+          "kind": "split",
+          "returns": "SplitDatasets",
+          "hasColumns": false,
+          "options": [
+            {
+              "name": "groupColumn",
+              "ts": "string | number | null"
+            },
+            {
+              "name": "test",
+              "ts": "number"
+            },
+            {
+              "name": "shuffle",
+              "ts": "boolean"
+            },
+            {
+              "name": "seed",
+              "ts": "string | number | bigint"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "models": [
+    {
+      "id": "linear_regression",
+      "cls": "LinearRegression",
+      "family": "regression",
+      "baseline": false,
+      "params": [
+        {
+          "name": "fitIntercept",
+          "ts": "boolean"
+        },
+        {
+          "name": "inference",
+          "ts": "boolean"
+        },
+        {
+          "name": "confidenceLevel",
+          "ts": "number"
+        }
+      ]
+    },
+    {
+      "id": "ridge",
+      "cls": "Ridge",
+      "family": "regression",
+      "baseline": false,
+      "params": [
+        {
+          "name": "alphaSelection",
+          "ts": "\"fixed\" | \"loo\""
+        },
+        {
+          "name": "alpha",
+          "ts": "number"
+        },
+        {
+          "name": "alphas",
+          "ts": "number[]"
+        },
+        {
+          "name": "fitIntercept",
+          "ts": "boolean"
+        }
+      ]
+    },
+    {
+      "id": "lasso",
+      "cls": "Lasso",
+      "family": "regression",
+      "baseline": false,
+      "params": [
+        {
+          "name": "alphaSelection",
+          "ts": "\"fixed\" | \"cv\""
+        },
+        {
+          "name": "alpha",
+          "ts": "number"
+        },
+        {
+          "name": "nAlphas",
+          "ts": "number"
+        },
+        {
+          "name": "eps",
+          "ts": "number"
+        },
+        {
+          "name": "cvFolds",
+          "ts": "number"
+        },
+        {
+          "name": "fitIntercept",
+          "ts": "boolean"
+        },
+        {
+          "name": "tol",
+          "ts": "number"
+        },
+        {
+          "name": "maxIter",
+          "ts": "number"
+        },
+        {
+          "name": "selection",
+          "ts": "\"cyclic\" | \"random\""
+        },
+        {
+          "name": "positive",
+          "ts": "boolean"
+        },
+        {
+          "name": "seed",
+          "ts": "string | number | bigint"
+        }
+      ]
+    },
+    {
+      "id": "logistic_regression",
+      "cls": "LogisticRegression",
+      "family": "classification",
+      "baseline": false,
+      "params": [
+        {
+          "name": "penalty",
+          "ts": "\"l2\" | \"none\" | \"l1\" | \"elasticnet\""
+        },
+        {
+          "name": "C",
+          "ts": "number"
+        },
+        {
+          "name": "l1Ratio",
+          "ts": "number"
+        },
+        {
+          "name": "fitIntercept",
+          "ts": "boolean"
+        },
+        {
+          "name": "classWeight",
+          "ts": "\"none\" | \"balanced\""
+        },
+        {
+          "name": "multiClass",
+          "ts": "\"multinomial\" | \"ovr\""
+        },
+        {
+          "name": "threshold",
+          "ts": "number"
+        },
+        {
+          "name": "tol",
+          "ts": "number"
+        },
+        {
+          "name": "maxIter",
+          "ts": "number"
+        },
+        {
+          "name": "maxIterProx",
+          "ts": "number"
+        },
+        {
+          "name": "confidenceLevel",
+          "ts": "number"
+        }
+      ]
+    },
+    {
+      "id": "random_forest_regressor",
+      "cls": "RandomForestRegressor",
+      "family": "regression",
+      "baseline": false,
+      "params": [
+        {
+          "name": "nEstimators",
+          "ts": "number"
+        },
+        {
+          "name": "criterion",
+          "ts": "\"squared_error\" | \"absolute_error\" | \"poisson\""
+        },
+        {
+          "name": "maxDepth",
+          "ts": "number | null"
+        },
+        {
+          "name": "minSamplesSplit",
+          "ts": "number"
+        },
+        {
+          "name": "minSamplesLeaf",
+          "ts": "number"
+        },
+        {
+          "name": "minImpurityDecrease",
+          "ts": "number"
+        },
+        {
+          "name": "maxLeafNodes",
+          "ts": "number | null"
+        },
+        {
+          "name": "minWeightFractionLeaf",
+          "ts": "number"
+        },
+        {
+          "name": "maxFeatures",
+          "ts": "\"all\" | \"sqrt\" | \"log2\" | \"number\""
+        },
+        {
+          "name": "maxFeaturesValue",
+          "ts": "number"
+        },
+        {
+          "name": "splitter",
+          "ts": "\"best\" | \"random\""
+        },
+        {
+          "name": "ccpAlpha",
+          "ts": "number"
+        },
+        {
+          "name": "bootstrap",
+          "ts": "boolean"
+        },
+        {
+          "name": "oobScore",
+          "ts": "boolean"
+        },
+        {
+          "name": "maxSamples",
+          "ts": "number | null"
+        },
+        {
+          "name": "seed",
+          "ts": "string | number | bigint"
+        }
+      ]
+    },
+    {
+      "id": "random_forest_classifier",
+      "cls": "RandomForestClassifier",
+      "family": "classification",
+      "baseline": false,
+      "params": [
+        {
+          "name": "nEstimators",
+          "ts": "number"
+        },
+        {
+          "name": "criterion",
+          "ts": "\"gini\" | \"entropy\""
+        },
+        {
+          "name": "maxDepth",
+          "ts": "number | null"
+        },
+        {
+          "name": "minSamplesSplit",
+          "ts": "number"
+        },
+        {
+          "name": "minSamplesLeaf",
+          "ts": "number"
+        },
+        {
+          "name": "minImpurityDecrease",
+          "ts": "number"
+        },
+        {
+          "name": "maxLeafNodes",
+          "ts": "number | null"
+        },
+        {
+          "name": "minWeightFractionLeaf",
+          "ts": "number"
+        },
+        {
+          "name": "maxFeatures",
+          "ts": "\"all\" | \"sqrt\" | \"log2\" | \"number\""
+        },
+        {
+          "name": "maxFeaturesValue",
+          "ts": "number"
+        },
+        {
+          "name": "splitter",
+          "ts": "\"best\" | \"random\""
+        },
+        {
+          "name": "ccpAlpha",
+          "ts": "number"
+        },
+        {
+          "name": "bootstrap",
+          "ts": "boolean"
+        },
+        {
+          "name": "oobScore",
+          "ts": "boolean"
+        },
+        {
+          "name": "maxSamples",
+          "ts": "number | null"
+        },
+        {
+          "name": "classWeight",
+          "ts": "\"none\" | \"balanced\" | \"balanced_subsample\""
+        },
+        {
+          "name": "seed",
+          "ts": "string | number | bigint"
+        }
+      ]
+    },
+    {
+      "id": "gradient_boosting_regressor",
+      "cls": "GradientBoostingRegressor",
+      "family": "regression",
+      "baseline": false,
+      "params": [
+        {
+          "name": "loss",
+          "ts": "\"squared_error\" | \"absolute_error\" | \"huber\" | \"quantile\""
+        },
+        {
+          "name": "nEstimators",
+          "ts": "number"
+        },
+        {
+          "name": "learningRate",
+          "ts": "number"
+        },
+        {
+          "name": "maxDepth",
+          "ts": "number"
+        },
+        {
+          "name": "minSamplesSplit",
+          "ts": "number"
+        },
+        {
+          "name": "minSamplesLeaf",
+          "ts": "number"
+        },
+        {
+          "name": "subsample",
+          "ts": "number"
+        },
+        {
+          "name": "alpha",
+          "ts": "number"
+        },
+        {
+          "name": "maxFeatures",
+          "ts": "\"all\" | \"sqrt\" | \"log2\" | \"number\""
+        },
+        {
+          "name": "maxFeaturesValue",
+          "ts": "number"
+        },
+        {
+          "name": "minImpurityDecrease",
+          "ts": "number"
+        },
+        {
+          "name": "nIterNoChange",
+          "ts": "number | null"
+        },
+        {
+          "name": "validationFraction",
+          "ts": "number"
+        },
+        {
+          "name": "tol",
+          "ts": "number"
+        },
+        {
+          "name": "seed",
+          "ts": "string | number | bigint"
+        }
+      ]
+    },
+    {
+      "id": "gradient_boosting_classifier",
+      "cls": "GradientBoostingClassifier",
+      "family": "classification",
+      "baseline": false,
+      "params": [
+        {
+          "name": "nEstimators",
+          "ts": "number"
+        },
+        {
+          "name": "learningRate",
+          "ts": "number"
+        },
+        {
+          "name": "maxDepth",
+          "ts": "number"
+        },
+        {
+          "name": "minSamplesSplit",
+          "ts": "number"
+        },
+        {
+          "name": "minSamplesLeaf",
+          "ts": "number"
+        },
+        {
+          "name": "subsample",
+          "ts": "number"
+        },
+        {
+          "name": "loss",
+          "ts": "\"log_loss\" | \"exponential\""
+        },
+        {
+          "name": "maxFeatures",
+          "ts": "\"all\" | \"sqrt\" | \"log2\" | \"number\""
+        },
+        {
+          "name": "maxFeaturesValue",
+          "ts": "number"
+        },
+        {
+          "name": "minImpurityDecrease",
+          "ts": "number"
+        },
+        {
+          "name": "nIterNoChange",
+          "ts": "number | null"
+        },
+        {
+          "name": "validationFraction",
+          "ts": "number"
+        },
+        {
+          "name": "tol",
+          "ts": "number"
+        },
+        {
+          "name": "seed",
+          "ts": "string | number | bigint"
+        }
+      ]
+    },
+    {
+      "id": "mlp",
+      "cls": "MLP",
+      "family": "regression",
+      "baseline": false,
+      "params": [
+        {
+          "name": "hiddenLayers",
+          "ts": "number[]"
+        },
+        {
+          "name": "hiddenActivation",
+          "ts": "\"relu\" | \"leaky_relu\" | \"elu\" | \"gelu\" | \"selu\" | \"silu\" | \"mish\" | \"softplus\" | \"hardswish\" | \"hardtanh\" | \"softsign\" | \"tanh\" | \"sigmoid\" | \"linear\""
+        },
+        {
+          "name": "layerActivations",
+          "ts": "string[]"
+        },
+        {
+          "name": "layerDropout",
+          "ts": "number[]"
+        },
+        {
+          "name": "alphaDropout",
+          "ts": "boolean"
+        },
+        {
+          "name": "init",
+          "ts": "\"auto\" | \"he_normal\" | \"he_uniform\" | \"glorot_normal\" | \"glorot_uniform\" | \"lecun_normal\" | \"lecun_uniform\" | \"torch_default\""
+        },
+        {
+          "name": "leakySlope",
+          "ts": "number"
+        },
+        {
+          "name": "eluAlpha",
+          "ts": "number"
+        },
+        {
+          "name": "epochs",
+          "ts": "number"
+        },
+        {
+          "name": "batchSize",
+          "ts": "number"
+        },
+        {
+          "name": "learningRate",
+          "ts": "number"
+        },
+        {
+          "name": "optimizer",
+          "ts": "\"adam\" | \"adamw\" | \"nadam\" | \"radam\" | \"adamax\" | \"sgd\" | \"rmsprop\" | \"adagrad\" | \"adadelta\" | \"lbfgs\""
+        },
+        {
+          "name": "beta1",
+          "ts": "number"
+        },
+        {
+          "name": "beta2",
+          "ts": "number"
+        },
+        {
+          "name": "nadamMomentumDecay",
+          "ts": "number"
+        },
+        {
+          "name": "lbfgsHistorySize",
+          "ts": "number"
+        },
+        {
+          "name": "lbfgsLineSearch",
+          "ts": "\"backtracking\" | \"none\""
+        },
+        {
+          "name": "eps",
+          "ts": "number"
+        },
+        {
+          "name": "weightDecay",
+          "ts": "number"
+        },
+        {
+          "name": "momentum",
+          "ts": "number"
+        },
+        {
+          "name": "dampening",
+          "ts": "number"
+        },
+        {
+          "name": "nesterov",
+          "ts": "boolean"
+        },
+        {
+          "name": "amsgrad",
+          "ts": "boolean"
+        },
+        {
+          "name": "rmsCentered",
+          "ts": "boolean"
+        },
+        {
+          "name": "lrDecay",
+          "ts": "number"
+        },
+        {
+          "name": "shuffle",
+          "ts": "boolean"
+        },
+        {
+          "name": "loss",
+          "ts": "\"mse\" | \"mae\" | \"huber\" | \"poisson\" | \"pinball\" | \"log_cosh\""
+        },
+        {
+          "name": "quantile",
+          "ts": "number"
+        },
+        {
+          "name": "classificationLoss",
+          "ts": "\"cross_entropy\" | \"focal\""
+        },
+        {
+          "name": "focalGamma",
+          "ts": "number"
+        },
+        {
+          "name": "labelSmoothing",
+          "ts": "number"
+        },
+        {
+          "name": "classWeight",
+          "ts": "\"none\" | \"balanced\""
+        },
+        {
+          "name": "huberDelta",
+          "ts": "number"
+        },
+        {
+          "name": "dropout",
+          "ts": "number"
+        },
+        {
+          "name": "l1Penalty",
+          "ts": "number"
+        },
+        {
+          "name": "l2Penalty",
+          "ts": "number"
+        },
+        {
+          "name": "gradClip",
+          "ts": "boolean"
+        },
+        {
+          "name": "gradClipMaxNorm",
+          "ts": "number"
+        },
+        {
+          "name": "batchNorm",
+          "ts": "boolean"
+        },
+        {
+          "name": "bnMomentum",
+          "ts": "number"
+        },
+        {
+          "name": "bnEps",
+          "ts": "number"
+        },
+        {
+          "name": "lrSchedule",
+          "ts": "\"none\" | \"step\" | \"exponential\" | \"plateau\" | \"cosine\" | \"cosine_restarts\" | \"linear\" | \"one_cycle\""
+        },
+        {
+          "name": "scheduleStep",
+          "ts": "number"
+        },
+        {
+          "name": "scheduleGamma",
+          "ts": "number"
+        },
+        {
+          "name": "scheduleExpGamma",
+          "ts": "number"
+        },
+        {
+          "name": "schedulePlateauPatience",
+          "ts": "number"
+        },
+        {
+          "name": "scheduleCosineEtaMin",
+          "ts": "number"
+        },
+        {
+          "name": "scheduleTMult",
+          "ts": "number"
+        },
+        {
+          "name": "scheduleLinearEndFactor",
+          "ts": "number"
+        },
+        {
+          "name": "oneCyclePctStart",
+          "ts": "number"
+        },
+        {
+          "name": "oneCycleDivFactor",
+          "ts": "number"
+        },
+        {
+          "name": "oneCycleFinalDivFactor",
+          "ts": "number"
+        },
+        {
+          "name": "oneCycleCycleMomentum",
+          "ts": "boolean"
+        },
+        {
+          "name": "warmupEpochs",
+          "ts": "number"
+        },
+        {
+          "name": "warmupStartFactor",
+          "ts": "number"
+        },
+        {
+          "name": "earlyStopping",
+          "ts": "boolean"
+        },
+        {
+          "name": "patience",
+          "ts": "number"
+        },
+        {
+          "name": "minImprovement",
+          "ts": "number"
+        },
+        {
+          "name": "validationFraction",
+          "ts": "number"
+        },
+        {
+          "name": "threshold",
+          "ts": "number"
+        },
+        {
+          "name": "seed",
+          "ts": "string | number | bigint"
+        }
+      ]
+    },
+    {
+      "id": "kmeans",
+      "cls": "KMeans",
+      "family": "clustering",
+      "baseline": false,
+      "params": [
+        {
+          "name": "nClusters",
+          "ts": "number"
+        },
+        {
+          "name": "init",
+          "ts": "\"k-means++\" | \"random\""
+        },
+        {
+          "name": "nInit",
+          "ts": "number | null"
+        },
+        {
+          "name": "maxIter",
+          "ts": "number"
+        },
+        {
+          "name": "tol",
+          "ts": "number"
+        },
+        {
+          "name": "seed",
+          "ts": "string | number | bigint"
+        }
+      ]
+    },
+    {
+      "id": "isolation_forest",
+      "cls": "IsolationForest",
+      "family": "anomaly",
+      "baseline": false,
+      "params": [
+        {
+          "name": "nEstimators",
+          "ts": "number"
+        },
+        {
+          "name": "maxSamples",
+          "ts": "number | null"
+        },
+        {
+          "name": "contamination",
+          "ts": "number | null"
+        },
+        {
+          "name": "bootstrap",
+          "ts": "boolean"
+        },
+        {
+          "name": "maxFeatures",
+          "ts": "number"
+        },
+        {
+          "name": "seed",
+          "ts": "string | number | bigint"
+        }
+      ]
+    },
+    {
+      "id": "dummy_regressor",
+      "cls": "DummyRegressor",
+      "family": "regression",
+      "baseline": true,
+      "params": [
+        {
+          "name": "strategy",
+          "ts": "\"mean\" | \"median\""
+        }
+      ]
+    },
+    {
+      "id": "dummy_classifier",
+      "cls": "DummyClassifier",
+      "family": "classification",
+      "baseline": true,
+      "params": []
+    },
+    {
+      "id": "calibrated",
+      "cls": "CalibratedClassifier",
+      "family": "classification",
+      "baseline": false,
+      "params": [
+        {
+          "name": "baseAlgorithm",
+          "ts": "\"logistic_regression\" | \"random_forest_classifier\" | \"gradient_boosting_classifier\" | \"mlp\""
+        },
+        {
+          "name": "baseParams",
+          "ts": "Record<string, unknown> | string"
+        },
+        {
+          "name": "method",
+          "ts": "\"sigmoid\" | \"isotonic\""
+        },
+        {
+          "name": "cvFolds",
+          "ts": "number"
+        },
+        {
+          "name": "ensemble",
+          "ts": "boolean"
+        }
+      ]
+    }
+  ]
+}

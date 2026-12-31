@@ -1,0 +1,47 @@
+/**
+ * SpinoML color palette — the ONLY file that may contain hex/rgb color literals. The website reads the
+ * variables; the charts read this text (parsePaletteCss). Each literal appears once.
+ */
+:root {
+  /* Pages and charts */
+  --color-blue: #2563eb;
+  --color-black: #000000;
+  --color-white: #f4f4f5;
+  --color-red: #b42318;
+  --color-green: #067647;
+
+  /* Charts of several series */
+  --color-amber: #b45309;
+  --color-emerald: #047857;
+  --color-violet: #7c3aed;
+  --color-rose: #be123c;
+
+  /* The Landing page's "publicly tested" card */
+  --color-orange: #c2410c;
+
+  /* Diverging scale (correlations): ColorBrewer RdBu ends, colour-blind safe, symmetric */
+  --color-div-neg: #2166ac;
+  --color-div-mid: #f7f7f7;
+  --color-div-pos: #b2182b;
+}
+
+/* The paper and the ink of the charts, computed on :root: the light colours. */
+:root {
+  --chart-paper: var(--color-white);
+  --chart-ink: var(--color-black);
+}
+
+/*
+ * The website is dark: its colours are set on <body> (scripts/build.mjs), so :root keeps the light values
+ * that chartPalette() reads (charts are light, as in a paper).
+ */
+body[data-theme="dark"] {
+  --color-blue: #7aa7ff;
+  --color-black: #e6e6ea;
+  --color-white: #15171c;
+  --color-red: #ff8a7a;
+  --color-green: #5fd49a;
+  --color-amber: #f5b14c;
+  --color-orange: #fb923c;
+  color-scheme: dark;
+}

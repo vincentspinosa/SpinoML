@@ -1,0 +1,10 @@
+{
+  "load": "43824 hours, 2067 missing\n┌─────────┬────┬──────┬───────┬─────┬──────┬───────┬──────┬──────┬──────┬──────┬──────┬────┬────┐\n│ (index) │ No │ year │ month │ day │ hour │ pm2.5 │ DEWP │ TEMP │ PRES │ cbwd │ Iws  │ Is │ Ir │\n├─────────┼────┼──────┼───────┼─────┼──────┼───────┼──────┼──────┼──────┼──────┼──────┼────┼────┤\n│ 0       │ 25 │ 2010 │ 1     │ 2   │ 0    │ 129   │ -16  │ -4   │ 1020 │ 'SE' │ 1.79 │ 0  │ 0  │\n│ 1       │ 26 │ 2010 │ 1     │ 2   │ 1    │ 148   │ -15  │ -4   │ 1020 │ 'SE' │ 2.68 │ 0  │ 0  │\n│ 2       │ 27 │ 2010 │ 1     │ 2   │ 2    │ 159   │ -11  │ -5   │ 1021 │ 'SE' │ 3.57 │ 0  │ 0  │\n└─────────┴────┴──────┴───────┴─────┴──────┴───────┴──────┴──────┴──────┴──────┴──────┴────┴────┘",
+  "features": "pm2.5_lag12, pm2.5_lag12_roll24_mean, DEWP_lag12, TEMP_lag12, PRES_lag12, PRES_lag12_diff12, cbwd_NE_lag12, cbwd_NW_lag12, cbwd_SE_lag12, cbwd_cv_lag12, Iws_lag12",
+  "complete": "train      24396 hours, 2010-1-2 to 2013-2-6\nvalidation 8132 hours, 2013-2-7 to 2014-1-19\ntest       8132 hours, 2014-1-19 to 2014-12-31",
+  "naive": "Same as now: 57.5",
+  "models": "Linear:      50.7\nBoosting:    48.6",
+  "trap": "Random split: 42.0\nLater hours:  48.8",
+  "test": "Same as now: 51.6\nBoosting:    46.4",
+  "forecast": "37, 37, 32, 29, 24, 18, 13, 14, 14, 14, 14, 14"
+}

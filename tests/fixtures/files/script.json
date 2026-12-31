@@ -1,0 +1,57 @@
+{
+  "format": "spinoml-script",
+  "formatVersion": "1.0.0",
+  "id": "script_my1qpxny1",
+  "name": "Script 1",
+  "steps": [
+    {
+      "id": "step_my1qpzgm2",
+      "opId": "drop_columns",
+      "opVersion": 1,
+      "columns": {
+        "mode": "include",
+        "explicit": [
+          "c0001"
+        ],
+        "rules": []
+      },
+      "params": {},
+      "fitOn": "train",
+      "enabled": true,
+      "keepOutput": false
+    },
+    {
+      "id": "step_my1qq0o43",
+      "opId": "scale_minmax",
+      "opVersion": 1,
+      "columns": {
+        "mode": "include",
+        "explicit": [],
+        "rules": [
+          {
+            "by": "type",
+            "types": [
+              "numeric"
+            ]
+          }
+        ]
+      },
+      "params": {},
+      "fitOn": "train",
+      "enabled": true,
+      "keepOutput": false
+    }
+  ],
+  "output": {
+    "mode": "train_val",
+    "percentages": [
+      80,
+      20
+    ],
+    "stratifyBy": "diagnosis",
+    "seed": "0"
+  },
+  "columnNames": {
+    "c0001": "id"
+  }
+}

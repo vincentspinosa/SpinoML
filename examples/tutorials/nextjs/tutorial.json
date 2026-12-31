@@ -1,0 +1,14 @@
+{
+  "needs": {
+    "income": [
+      "income.json",
+      "income-outputs.json"
+    ]
+  },
+  "packages": [
+    "next@16",
+    "react@19",
+    "react-dom@19",
+    "echarts@6.1.0"
+  ]
+}

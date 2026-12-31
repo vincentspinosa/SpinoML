@@ -1,0 +1,12 @@
+{
+  "needs": {
+    "house-prices": [
+      "house-prices.json"
+    ]
+  },
+  "packages": [
+    "fastify@5",
+    "ajv@8",
+    "ajv-formats@3"
+  ]
+}

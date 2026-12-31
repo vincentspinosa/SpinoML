@@ -1,0 +1,11 @@
+{
+  "name": "spinoml-example-background-job",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node job.mjs"
+  },
+  "dependencies": {
+    "spinoml": "^1.0.0"
+  }
+}

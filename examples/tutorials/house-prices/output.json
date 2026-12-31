@@ -1,0 +1,9 @@
+{
+  "load": "20640 rows\n┌─────────┬──────────────────────┬───────────────┬───────────┬─────────┐\n│ (index) │ name                 │ type          │ role      │ missing │\n├─────────┼──────────────────────┼───────────────┼───────────┼─────────┤\n│ 0       │ 'longitude'          │ 'Float'       │ 'feature' │ 0       │\n│ 1       │ 'latitude'           │ 'Float'       │ 'feature' │ 0       │\n│ 2       │ 'housing_median_age' │ 'Float'       │ 'feature' │ 0       │\n│ 3       │ 'total_rooms'        │ 'Float'       │ 'feature' │ 0       │\n│ 4       │ 'total_bedrooms'     │ 'Float'       │ 'feature' │ 207     │\n│ 5       │ 'population'         │ 'Float'       │ 'feature' │ 0       │\n│ 6       │ 'households'         │ 'Float'       │ 'feature' │ 0       │\n│ 7       │ 'median_income'      │ 'Float'       │ 'feature' │ 0       │\n│ 8       │ 'median_house_value' │ 'Float'       │ 'target'  │ 0       │\n│ 9       │ 'ocean_proximity'    │ 'Categorical' │ 'feature' │ 0       │\n└─────────┴──────────────────────┴───────────────┴───────────┴─────────┘",
+  "split": "12384 4128 4128",
+  "prepare": "true",
+  "linear": "Always the mean:   $91,674\nLinear regression: $50,589",
+  "boosting": "100 trees, depth 3: $37,053\n300 trees, depth 5: $30,748",
+  "test": "Average error: 29883 dollars\nR²: 0.844",
+  "use": "Predicted price: 289977 dollars"
+}

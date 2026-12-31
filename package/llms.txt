@@ -1,0 +1,163 @@
+# SpinoML
+
+> SpinoML is an npm package for Node.js: data preprocessing, model training and inference, and visualization. It runs in your process, makes no network request, and its results are tested against scikit-learn, SciPy, statsmodels, NumPy, pandas and PyTorch.
+
+This file is the entry point of the Documentation, for AI coding tools. Read it whole. It says which files to read for your task: each one is complete on its subject, so read those that your task needs, whole, and no others.
+
+The paths below start from the folder of this file: `node_modules/spinoml/` in a project where the package is installed, or https://spinoml.com/ on the web (for example https://spinoml.com/llms/models/train.md).
+
+## Rules
+
+- It runs on the server (Node.js 22.12 or later), never in a web page.
+- Every name is in camelCase, and every computation returns a promise: use `await`.
+- Everything is imported from `spinoml`, except the preprocessing functions, from `spinoml/preprocessing`. Some examples import from `spinoml/data`, `spinoml/models` or `spinoml/charts`: it is the same.
+- Models read numbers, without missing values: prepare the data with a `DataScript`, given to `train` as `script`. Its steps then learn from the training rows only, and nothing leaks into the scores. Do not prepare the data yourself before `train`.
+- To join or stack datasets, use a script that does only that, and train on the dataset it makes: the model keeps the steps that come after a join, not the join.
+- Give new rows to `predict` as they are: never prepared, and never through the script again. The model keeps its preparation, with the values it learned, and applies it. Rows that look already prepared are refused. Give the names of the columns and the units of the training data exactly.
+- `train` already splits the data and measures the model: read `result.summary.test`. There is no separate `fit` or `score`.
+- A column of `yes` and `no` is read as true and false: a model trained on it predicts `true` and `false`.
+- A PNG chart needs the package `@resvg/resvg-js`, and a PDF needs it and `jpeg-js`: install them with npm. SVG and HTML need nothing.
+- A column with the role `id` is left out by itself. A postal code or a code written as a number is a category: give its type when you read the file.
+- An unknown option, a wrong value or an option without effect throws an `OptionError`, whose message says what to write: read it, and never guess a name.
+- Read `dataset.warnings`, `result.warnings` and the `warnings` of each prediction.
+
+## A complete example
+
+```ts
+import { Chart, DataScript, Dataset, Model, RandomForestClassifier } from "spinoml";
+
+const dataset = await Dataset.load("customers.csv");
+console.log(dataset.columns, dataset.warnings);
+
+const script = new DataScript("Prepare")
+  .add("impute_simple", { columns: ["income"], strategy: "median" })
+  .add("one_hot", { columns: ["city"], handleUnknown: "ignore" });
+
+const model = new RandomForestClassifier({ nEstimators: 200 });
+const result = await model.train("churned", dataset, { script, features: { include: ["age", "income", "city"] }, seed: 42 });
+console.log(result.summary.test, result.warnings);
+await result.model.save("model.json");
+
+const trainedModel = await Model.load("model.json");
+const output = await trainedModel.predict([{ age: 42, income: 38000, city: "Paris" }]);
+console.log(output.predictions, output.classLabels, output.proba);
+
+const chart = await Chart.create("confusion", { result });
+await chart.save("confusion.svg");
+```
+
+## Which files to read
+
+- Read a file or rows: llms/data/reading.md. When the file is messy (titles, mixed dates or units): llms/data/fix-data.md.
+- Prepare the data: llms/preprocessing.md to choose the operations, then the file of each category you use, and llms/data/scripts.md.
+- Train and measure a model: choose the model below and read its file, then llms/models/train.md and llms/models/result.md.
+- Search the best settings, or the number of groups of a clustering: the file of the model, then llms/models/search.md and llms/models/train.md.
+- Forecast from past values: llms/data/scripts.md, llms/preprocessing/dates.md and llms/models/train.md.
+- Use a trained model: llms/models/predict.md. In an application, also the page of llms/integrate/ that fits.
+- Draw a chart: llms/charts.md, then the file of the chart's category.
+
+## Models
+
+### Classification. To predict a class (yes / no, a category)
+
+- `LogisticRegression` (llms/models/LogisticRegression.md, ~2k tokens): The first model to try for classes: fast, with good probabilities and coefficients that can be explained.
+- `RandomForestClassifier` (llms/models/RandomForestClassifier.md, ~2k tokens): Curves and combinations of columns, without scaling and with little to adjust.
+- `GradientBoostingClassifier` (llms/models/GradientBoostingClassifier.md, ~1k tokens): Often the most accurate on tables, once its settings are searched.
+- `MLP` (llms/models/MLP.md, ~4k tokens): A neural network, for a number or a class: many rows, and columns on similar scales. It has the most settings.
+- `DummyClassifier` (llms/models/DummyClassifier.md, ~1k tokens): A baseline: any model worth keeping does better.
+- `CalibratedClassifier` (llms/models/CalibratedClassifier.md, ~1k tokens): When the probabilities themselves matter (a risk, a price), and not only the class.
+
+### Regression. To predict a quantity (a price, a duration)
+
+- `LinearRegression` (llms/models/LinearRegression.md, ~1k tokens): To explain a quantity: each column gets a coefficient, with its p-value and its confidence interval.
+- `Ridge` (llms/models/Ridge.md, ~1k tokens): As a linear regression, when the columns are many or repeat each other: the penalty keeps the coefficients stable.
+- `Lasso` (llms/models/Lasso.md, ~1k tokens): As a linear regression, when many columns are useless: some coefficients become exactly 0.
+- `RandomForestRegressor` (llms/models/RandomForestRegressor.md, ~2k tokens): Curves and combinations of columns, without scaling and with little to adjust.
+- `GradientBoostingRegressor` (llms/models/GradientBoostingRegressor.md, ~2k tokens): Often the most accurate on tables, once its settings are searched.
+- `MLP` (llms/models/MLP.md, ~4k tokens): A neural network, for a number or a class: many rows, and columns on similar scales. It has the most settings.
+- `DummyRegressor` (llms/models/DummyRegressor.md, ~1k tokens): A baseline: any model worth keeping does better.
+
+### Clustering. To make groups of similar rows, without a target
+
+- `KMeans` (llms/models/KMeans.md, ~1k tokens): To make a given number of groups of similar rows, without a target.
+
+### Anomaly detection. To find unusual rows, without a target
+
+- `IsolationForest` (llms/models/IsolationForest.md, ~1k tokens): To find the unusual rows, without a target.
+
+## Preparing data, by category
+
+- llms/preprocessing.md (~4k tokens): Every operation in one line, how to call them, and how to choose columns.
+- llms/preprocessing/featureSelection.md (~1k tokens): `drop_columns`, `keep_columns`, `correlation_filter`.
+- llms/preprocessing/rowSelection.md (~1k tokens): `filter_rows`, `sample_rows`, `drop_duplicates`, `sort_rows`.
+- llms/preprocessing/oneHot.md (~1k tokens): `one_hot`.
+- llms/preprocessing/otherEncodings.md (~2k tokens): `encode_ordinal`, `rare_group`, `recode`, `target_encode`.
+- llms/preprocessing/normalization.md (~1k tokens): `scale_minmax`.
+- llms/preprocessing/scaling.md (~1k tokens): `scale_standard`, `scale_robust`.
+- llms/preprocessing/transform.md (~3k tokens): `log`, `yeo_johnson`, `binning`, `cast`, `rename_column`, `add_row_index`, `polynomial_features`, `group_stats`.
+- llms/preprocessing/missing.md (~3k tokens): `impute_simple`, `impute_knn`, `impute_group`, `missing_indicator`, `fill_forward`, `interpolate_linear`, `drop_rows_missing`.
+- llms/preprocessing/outliers.md (~2k tokens): `outliers`, `outliers_remove_rows`.
+- llms/preprocessing/text.md (~2k tokens): `text_match`, `text_length`, `text_extract`, `text_case`, `text_replace`, `text_concat`, `text_count`.
+- llms/preprocessing/dates.md (~3k tokens): `date_parts`, `date_difference`, `cyclical_encode`, `lag`, `diff`, `rolling`.
+- llms/preprocessing/combine.md (~1k tokens): `concat_rows`, `join`.
+- llms/preprocessing/reshape.md (~1k tokens): `group_by`.
+- llms/preprocessing/imbalance.md (~1k tokens): `smote`.
+- llms/preprocessing/formula.md (~1k tokens): `expression`.
+- llms/preprocessing/split.md (~2k tokens): `split_train_test`, `split_train_val_test`, `split_temporal`, `split_group`.
+
+## Charts, by category
+
+- llms/charts.md (~5k tokens): `Chart.create`, `save`, `toSvg`, `toJSON`: how every chart is drawn, saved and shown in a page.
+- llms/charts/distributions.md (~1k tokens): `histogram` (Histogram), `box_grouped` (Box plots).
+- llms/charts/relations.md (~2k tokens): `scatter_trend` (Scatter plot), `hexbin` (Hexagonal bins), `correlation_heatmap` (Correlation matrix), `line` (Line).
+- llms/charts/counts.md (~1k tokens): `categorical_bars` (Category counts), `grouped_bars` (Grouped and stacked bars), `missing_bars` (Missing values).
+- llms/charts/classification.md (~3k tokens): `confusion` (Confusion matrix), `roc` (ROC curve), `pr` (Precision–recall curve), `reliability` (Calibration), `threshold` (Threshold).
+- llms/charts/regression.md (~1k tokens): `pred_vs_actual` (Predicted vs actual), `residuals_vs_fitted` (Residuals).
+- llms/charts/explanation.md (~2k tokens): `coefficients` (Coefficients), `importances` (Feature importances), `pdp_ice` (Partial dependence).
+- llms/charts/training.md (~1k tokens): `metric_bars` (Metrics), `loss_curve` (Training loss), `learning_curve` (Learning curve).
+- llms/charts/groups.md (~2k tokens): `cluster_scatter` (Clusters), `silhouette` (Silhouette), `elbow` (Elbow), `anomaly_scores` (Anomaly scores).
+
+## Data
+
+- llms/data/reading.md (~5k tokens): Read a CSV file, an upload, a text or rows in memory: `Dataset.load`, `fromBuffer`, `fromText`, `fromRows`, and every reading option (separator, types, dates, missing values, roles).
+- llms/data/dataset.md (~6k tokens): Everything a `Dataset` holds and does: columns, roles, target, profile, correlations, rows, writing a CSV.
+- llms/data/scripts.md (~7k tokens): `DataScript`: prepare the data for a model without leaks, split, combine several datasets, save and reuse a script.
+- llms/data/fix-data.md (~3k tokens): Repair a messy file: titles, uneven rows, mixed numbers, units, dates and booleans.
+- llms/data/functions.md (~4k tokens): `describeDataset`, `printDataset`, `printProfile`, `saveProfile`, `listOperations`, `describeOperation`.
+
+## Training and predictions
+
+- llms/models/train.md (~4k tokens): `model.train` and all its options, and every way to measure a model: needed for every training.
+- llms/models/search.md (~2k tokens): `model.search`: a grid or random draws, the ranges, the metric, the result.
+- llms/models/result.md (~6k tokens): What a training gives: metrics, predictions, warnings, reports and files.
+- llms/models/model.md (~6k tokens): What every model class shares, besides training: check a training before running it (`preflight`), save the settings, load a trained model (`Model.load`, `Model.fromJSON`), list the algorithms.
+- llms/models/run.md (~4k tokens): Follow the progress of a training or a search, pause, resume, cancel.
+- llms/models/predict.md (~7k tokens): `TrainedModel`: predict new rows, probabilities, unusual rows, the columns a row must hold, save and load a model.
+- llms/models/compare.md (~3k tokens): Predict the same rows with several models, and compare them: `predictMany`, `compareModels`, `PredictionRun`.
+- llms/models/metrics.md (~2k tokens): Every metric: its id, formula, range and better direction.
+- llms/models/describe.md (~1k tokens): Build a settings form or choose a model at run time: `describeModel`, `MODEL_CLASSES`.
+
+## In an application
+
+- llms/integrate/json-rows.md (~1k tokens): Give a model the rows of a request, and send its answer back.
+- llms/integrate/validation.md (~1k tokens): Check a request with the model's schema, or build a form from it.
+- llms/integrate/http-api.md (~1k tokens): A prediction server with Node.js, Express or Fastify.
+- llms/integrate/nextjs.md (~1k tokens): A route that predicts, and a page that shows a chart.
+- llms/integrate/electron.md (~1k tokens): Train and predict in a desktop application.
+- llms/integrate/background-jobs.md (~1k tokens): Long trainings: a queue, a progress bar, a stop button.
+- llms/integrate/storage.md (~1k tokens): Keep them in a database or in object storage.
+- llms/integrate/display.md (~1k tokens): Metrics, tables, reports and charts in your own interface.
+- llms/integrate/performance.md (~1k tokens): Worker threads, warm-up, the checks you can skip, and the 4 GB limit.
+- llms/integrate/bundlers.md (~1k tokens): esbuild, webpack, Rollup, Vite: what works, and what to set.
+- llms/integrate/deploy.md (~1k tokens): A server, Docker, and serverless platforms.
+- llms/integrate/overview.md (~1k tokens): What runs where, and the usual path.
+
+## The rest
+
+- llms/get-started.md (~2k tokens): A complete first project, step by step; installation, modules, optional packages.
+- llms/runtime.md (~1k tokens): `SpinoML.configure`, `ready`, `close`: the worker threads and the versions.
+- llms/errors.md (~2k tokens): Every error, its `code` and its `details`.
+- llms/types.md (~2k tokens): Every TypeScript type of the package, and the file that explains it.
+- llms/scikit-learn.md (~2k tokens): scikit-learn's names, and SpinoML's.
+- llms/info.md (~2k tokens): Privacy, capacity (time and memory by number of rows), reproducibility, file formats, licence.
+- llms/accuracy.md (~1k tokens): How the numbers are tested against the reference libraries.

@@ -1,0 +1,100 @@
+# Types
+
+Part of the Documentation of SpinoML; llms.txt says what the other files hold.
+
+`spinoml` is the package's main entry. It exports everything of [spinoml/data](llms/data/functions.md), [spinoml/models](llms/models/describe.md) and [spinoml/charts](llms/charts.md), plus the runtime (`SpinoML`) and the error classes. The preprocessing functions are only in [spinoml/preprocessing](llms/preprocessing.md).
+
+This Documentation shows each import from its own module (`spinoml/data`, `spinoml/models`…), but `import { Dataset, LogisticRegression } from "spinoml"` works the same.
+
+- `ConfigureOptions`: The settings of the worker threads. In llms/runtime.md.
+- `VersionInfo`: The versions that run. In llms/runtime.md.
+- `Role`: How a training uses a column. In llms/data/reading.md. Values: `"feature"`, `"target"`, `"id"`, `"group"`, `"time"`, `"weight"`, `"stratify"`, `"exclude"`.
+- `StoredColumnType`: The type of a column. In llms/data/reading.md. Values: `"Integer"`, `"Float"`, `"Boolean"`, `"Categorical"`, `"Text"`, `"Date"`, `"Datetime"`.
+- `DatasetColumn`: A column of a dataset. In llms/data/dataset.md.
+- `DatasetVersion`: A version of a dataset. In llms/data/dataset.md.
+- `DatasetLoadOptions`: How a file is read. In llms/data/reading.md.
+- `RowsOptions`: How rows in memory become a dataset. In llms/data/reading.md.
+- `ColumnTypeOption`: The type you choose for a column. In llms/data/reading.md.
+- `ImportEncoding`: The character encoding of a file. In llms/data/reading.md. Values: `"utf-8"`, `"utf-8-bom"`, `"utf-16le"`, `"utf-16be"`, `"iso-8859-1"`, `"windows-1252"`.
+- `DateFormatId`: How dates are written. In llms/data/reading.md. Values: `"YYYY-MM-DD"`, `"YYYY/MM/DD"`, `"DD/MM/YYYY"`, `"MM/DD/YYYY"`, `"DD-MM-YYYY"`, `"MM-DD-YYYY"`.
+- `ThousandsSeparator`: The thousands separator of the numbers. In llms/data/reading.md. Values: `","`, `"."`, `" "`, `"'"`, `null`.
+- `BooleanTokens`: The words read as true and false. In llms/data/reading.md.
+- `NumericAffix`: The text around the numbers of a column. In llms/data/reading.md.
+- `Row`: A row given as a plain object. In llms/data/reading.md.
+- `RowValue`: A value of a row that you give. In llms/data/reading.md.
+- `CellValue`: A value of a dataset that you read. In llms/data/dataset.md.
+- `RowSelection`: Which rows. In llms/data/dataset.md.
+- `ColumnSelectorInput`: Which columns a step works on. In llms/preprocessing.md.
+- `ColumnRule`: A rule that chooses columns by what they are. In llms/preprocessing.md.
+- `TypeGroup`: A type of column, or a group of types. In llms/preprocessing.md.
+- `CsvOptions`: How a CSV file is written. In llms/data/dataset.md.
+- `SchemaDiffResult`: The differences between two datasets. In llms/data/dataset.md.
+- `DatasetProfile`: The statistics of a dataset. In llms/data/dataset.md.
+- `ProfileSummaryRow`: The statistics of a column. In llms/data/dataset.md.
+- `CorrelationResult`: The correlations of the numeric columns. In llms/data/dataset.md.
+- `PrintDatasetOptions`: How a dataset is printed. In llms/data/functions.md.
+- `PrintProfileOptions`: How a profile is printed. In llms/data/functions.md.
+- `DatasetDescription`: A dataset at a glance. In llms/data/functions.md.
+- `ParameterInfo`: A setting of a model or of an operation, described. In llms/data/functions.md.
+- `OperationSummary`: An operation, in a few words. In llms/data/functions.md.
+- `OperationInfo`: An operation and its settings. In llms/data/functions.md.
+- `ScriptOutput`: What a script gives: the whole dataset, or its parts. In llms/data/scripts.md.
+- `OutputMode`: The parts that a script gives. In llms/data/scripts.md. Values: `"full"`, `"train_test"`, `"train_val"`, `"train_val_test"`.
+- `StepView`: A step of a script. In llms/data/scripts.md.
+- `RunOptions`: How a script runs. In llms/data/scripts.md.
+- `ValidationReport`: What is wrong in a script, for these data. In llms/data/scripts.md.
+- `SplitDatasets`: The parts of a dataset. In llms/data/scripts.md.
+- `StepOutput`: The dataset after a step. In llms/data/scripts.md.
+- `ScriptFile`: The object of a script's file. In llms/data/scripts.md.
+- `FixOptions`: What `fixData` does with each error. In llms/data/fix-data.md.
+- `FixableError`: An error that `fixData` repairs. In llms/data/fix-data.md. Values: `"title"`, `"rows"`, `"names"`, `"missing"`, `"numbers"`, `"units"`, `"dates"`, `"booleans"`.
+- `NumberMarks`: The marks of the numbers. In llms/data/fix-data.md.
+- `UnitChoice`: The units written beside the numbers. In llms/data/fix-data.md.
+- `BooleanWords`: The words of true and false. In llms/data/fix-data.md.
+- `FixReport`: What `fixData` found and did. In llms/data/fix-data.md.
+- `FixProblem`: An error found by `fixData`. In llms/data/fix-data.md.
+- `FixStep`: A step of a repair. In llms/data/fix-data.md.
+- `FixScriptFile`: The steps of a repair, to do them again. In llms/data/fix-data.md.
+- `TrainOptions`: How a model is trained and measured. In llms/models/train.md.
+- `TrainLifecycleOptions`: How a training is saved on the way, and continued. In llms/models/train.md.
+- `ProtocolOptions`: How a model is measured. In llms/models/train.md.
+- `ProtocolKind`: The way to measure a model. In llms/models/train.md. Values: `"holdout"`, `"train_val_test"`, `"kfold"`, `"repeated_kfold"`, `"stratified_kfold"`, `"group_kfold"`, `"temporal"`, `"time_series_cv"`, `"none"`.
+- `CheckpointOptions`: When and where the state of a training is written. In llms/models/train.md.
+- `TrainingProgress`: How far a training is. In llms/models/run.md.
+- `TrainingCheckpointInfo`: Where a training stands at a checkpoint. In llms/models/run.md.
+- `TrainingEvents`: The events of a training, and their values. In llms/models/run.md.
+- `RunState`: Where a training or a search stands. In llms/models/run.md. Values: `"queued"`, `"running"`, `"pausing"`, `"paused"`, `"completed"`, `"cancelled"`, `"failed"`.
+- `PreflightReport`: What would stop a training. In llms/models/train.md.
+- `SearchOptions`: How the best settings are searched. In llms/models/train.md.
+- `SearchRange`: The values to try for a setting. In llms/models/train.md.
+- `SearchResult`: What a search found. In llms/models/train.md.
+- `SearchTrialView`: A candidate of a search. In llms/models/train.md.
+- `AlgorithmInfo`: An algorithm, in a few words. In llms/models/train.md.
+- `ModelInfo`: A model and its settings. In llms/models/describe.md.
+- `MetricInfo`: A metric, with its formula. In llms/models/metrics.md.
+- `MetricTask`: A task that metrics measure. In llms/models/metrics.md. Values: `"regression"`, `"binary"`, `"multiclass"`, `"clustering"`, `"anomaly"`.
+- `MetricSummary`: A metric over the trainings of a model. In llms/models/result.md.
+- `EvalSetView`: A part measured: its predictions and its metrics. In llms/models/result.md.
+- `TrainingOutputSet`: The predictions of a part. In llms/models/result.md.
+- `TrainingResultJson`: The result of a training as plain JSON. In llms/models/result.md.
+- `TrainingFilesInput`: The files of a training. In llms/models/result.md.
+- `TrainingFiles`: A training read from its files. In llms/models/result.md.
+- `UploadedOutputSet`: The predictions of a part, read from a file. In llms/models/result.md.
+- `PredictOptions`: How a model predicts. In llms/models/predict.md.
+- `ModelOutput`: Predictions, and where they come from. In llms/models/predict.md.
+- `ModelOutputJson`: Predictions as plain JSON. In llms/models/predict.md.
+- `MetricView`: The value of a metric, with its interval. In llms/models/predict.md.
+- `ModelIdentity`: Which model it is. In llms/models/predict.md.
+- `ModelInputSchema`: What a row must hold for a model. In llms/models/predict.md.
+- `InputColumn`: A column that a model reads. In llms/models/predict.md.
+- `ModelComparison`: The comparison of several models. In llms/models/compare.md.
+- `PredictionPair`: The comparison of two models. In llms/models/compare.md.
+- `RankingView`: The models in order, for each metric. In llms/models/compare.md.
+- `PredictionRunFile`: The object of a prediction run's file. In llms/models/compare.md.
+- `ChartContextInput`: What a chart is drawn from. In llms/charts.md.
+- `ChartRequestInput`: The columns, the groups and the settings of a chart. In llms/charts.md.
+- `ExportSettings`: The size and the resolution of a chart's file. In llms/charts.md.
+- `ChartFormat`: The format of a chart's file. In llms/charts.md. Values: `"svg"`, `"png"`, `"pdf"`, `"csv"`, `"json"`, `"html"`.
+- `ChartJson`: A chart as plain JSON. In llms/charts.md.
+- `ChartDocument`: What a chart is, to draw it again. In llms/charts.md.
+- `ChartKindInfo`: A chart, and what it needs. In llms/charts.md.

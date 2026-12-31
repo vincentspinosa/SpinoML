@@ -1,0 +1,263 @@
+{
+ "note": "Negative controls (Proving scientific accuracy): one deliberate fault at a time, applied to the source, the engine rebuilt when the file is an engine file, then the suites listed run. A mutant is killed when a suite fails. Run: node scripts/accuracy-mutants.mjs [--list | --only id,… | --all]. A surviving mutant becomes a new test case.",
+ "mutants": [
+  {
+   "id": "histogram-edge-correction",
+   "kind": "missing correction",
+   "file": "engines/assembly/density.ts",
+   "find": "if (v < f64Load(outEdges, b) && b > 0) b--;",
+   "replace": "",
+   "suites": [
+    "tests/accuracy/visualization/charts/data.test.ts"
+   ]
+  },
+  {
+   "id": "argsort-ties",
+   "kind": "lost tie-break",
+   "file": "engines/assembly/kernels.ts",
+   "find": "return va > vb || (va == vb && a > b);",
+   "replace": "return va > vb;",
+   "suites": [
+    "tests/accuracy/visualization/charts/data.test.ts"
+   ]
+  },
+  {
+   "id": "r2-sign",
+   "kind": "sign error",
+   "file": "engines/assembly/metrics.ts",
+   "find": "f64Store(outValue, 0, 1.0 - ssRes / ssTot);",
+   "replace": "f64Store(outValue, 0, 1.0 + ssRes / ssTot);",
+   "suites": [
+    "tests/accuracy/predictions/metrics/regression.test.ts"
+   ]
+  },
+  {
+   "id": "precision-swap",
+   "kind": "swapped argument",
+   "file": "engines/assembly/metrics.ts",
+   "find": "const precision = tp / (tp + fp);",
+   "replace": "const precision = fp / (tp + fp);",
+   "suites": [
+    "tests/accuracy/predictions/metrics/binary.test.ts",
+    "tests/accuracy/predictions/metrics/multiclass.test.ts"
+   ]
+  },
+  {
+   "id": "norm-cdf-sign",
+   "kind": "sign error",
+   "file": "engines/assembly/stats.ts",
+   "find": "  return 0.5 * erfcApprox(-z / SQRT2);",
+   "replace": "  return 0.5 * erfcApprox(z / SQRT2);",
+   "suites": [
+    "tests/accuracy/predictions/annex/special-functions.test.ts",
+    "tests/accuracy/predictions/annex/intervals-bootstrap.test.ts"
+   ]
+  },
+  {
+   "id": "pearson-denominator",
+   "kind": "swapped argument",
+   "file": "engines/assembly/stats.ts",
+   "find": "  let r = sxy / Math.sqrt(sxx * syy);",
+   "replace": "  let r = sxy / Math.sqrt(sxx * sxx);",
+   "suites": [
+    "tests/accuracy/visualization/charts/data.test.ts"
+   ]
+  },
+  {
+   "id": "xoshiro-rotation",
+   "kind": "wrong constant",
+   "file": "engines/assembly/prng.ts",
+   "find": "const result = rotl(s1 * 5, 7) * 9;",
+   "replace": "const result = rotl(s1 * 5, 8) * 9;",
+   "suites": [
+    "tests/accuracy/models/annex/prng.test.ts"
+   ]
+  },
+  {
+   "id": "kmeans-inertia",
+   "kind": "off by one in a loop result",
+   "file": "engines/assembly/kmeans.ts",
+   "find": "    inertia += bestD;",
+   "replace": "    inertia += bestD * 1.000001;",
+   "suites": [
+    "tests/accuracy/models/kmeans/kmeans.test.ts",
+    "tests/accuracy/models/kmeans/kmeans-inertia.test.ts"
+   ]
+  },
+  {
+   "id": "tree-threshold",
+   "kind": "wrong comparison",
+   "file": "engines/assembly/cart.ts",
+   "find": "    if (f64Load(X, row * nFeat + feat) <= thr) node = nodeLeft(nodes, node);",
+   "replace": "    if (f64Load(X, row * nFeat + feat) < thr) node = nodeLeft(nodes, node);",
+   "suites": [
+    "tests/accuracy/models/random_forest_regressor/tree-thresholds.test.ts",
+    "tests/accuracy/models/random_forest_regressor/trees.test.ts",
+    "tests/accuracy/models/random_forest_classifier"
+   ]
+  },
+  {
+   "id": "sgd-dampening",
+   "kind": "sign error",
+   "file": "engines/assembly/mlp.ts",
+   "find": "const b = first ? g : momentum * f64Load(buf, i) + (1.0 - dampening) * g;",
+   "replace": "const b = first ? g : momentum * f64Load(buf, i) + (1.0 + dampening) * g;",
+   "suites": [
+    "tests/accuracy/models/annex/mlp-optimizer.test.ts"
+   ]
+  },
+  {
+   "id": "residual-sign",
+   "kind": "sign error",
+   "file": "src/charts/specs/model.ts",
+   "find": "const residuals = e.yTrue.map((y, i) => y - e.predictions[i]!);",
+   "replace": "const residuals = e.yTrue.map((y, i) => e.predictions[i]! - y);",
+   "suites": [
+    "tests/accuracy/visualization/charts/model.test.ts"
+   ]
+  },
+  {
+   "id": "chart-missing-check",
+   "kind": "missing missing-value check",
+   "file": "src/charts/compute.ts",
+   "find": "  for (let i = 0; i < col.values.length; i++) {\n    if (!col.valid[i]) continue;\n    const v = col.values[i];\n    let n: number;",
+   "replace": "  for (let i = 0; i < col.values.length; i++) {\n    const v = col.values[i];\n    let n: number;",
+   "suites": [
+    "tests/accuracy/visualization/charts/data.test.ts"
+   ]
+  },
+  {
+   "id": "line-row-number",
+   "kind": "off by one",
+   "file": "src/charts/specs/data.ts",
+   "find": "} else x = rows.map((i) => i + 1);",
+   "replace": "} else x = rows.map((i) => i);",
+   "suites": [
+    "tests/accuracy/visualization/charts/data.test.ts"
+   ]
+  },
+  {
+   "id": "missing-token",
+   "kind": "missing missing-value check",
+   "file": "src/preprocessing/import/defaults.ts",
+   "find": "  \"?\",\n",
+   "replace": "",
+   "suites": [
+    "tests/accuracy/preprocessing/annex/import.test.ts"
+   ]
+  },
+  {
+   "id": "export-integral-float",
+   "kind": "lost format",
+   "file": "src/dataset/csv-export.ts",
+   "find": "Number.isInteger(v) ? `${v}.0` : String(v)",
+   "replace": "String(v)",
+   "suites": [
+    "tests/accuracy/preprocessing/annex/import.test.ts"
+   ]
+  },
+  {
+   "id": "random-threshold-skew",
+   "kind": "wrong distribution (random splitter threshold skewed towards the minimum)",
+   "file": "engines/assembly/cart.ts",
+   "find": "let thr = vmin + prngNextF64() * (vmax - vmin);",
+   "replace": "let thr = vmin + prngNextF64() * prngNextF64() * (vmax - vmin);",
+   "suites": [
+    "tests/accuracy/models/annex/tree-splitter.test.ts"
+   ]
+  },
+  {
+   "id": "scaler-ddof",
+   "kind": "n − 1 instead of n in a variance",
+   "file": "engines/assembly/preprocess.ts",
+   "find": "(sumD * sumD) / kf) / kf;",
+   "replace": "(sumD * sumD) / kf) / (kf - 1);",
+   "suites": [
+    "tests/accuracy/preprocessing/scaling",
+    "tests/accuracy/preprocessing/transform/preprocess-kernels.test.ts"
+   ]
+  },
+  {
+   "id": "residual-degrees-of-freedom",
+   "kind": "n instead of n − q in a variance",
+   "file": "engines/assembly/linear_inference.ts",
+   "find": "const dfResid = f64(n - q);",
+   "replace": "const dfResid = f64(n);",
+   "suites": [
+    "tests/accuracy/models/linear_regression/linear-inference.test.ts"
+   ]
+  },
+  {
+   "id": "lasso-penalty-scale",
+   "kind": "missing factor",
+   "file": "engines/assembly/enet.ts",
+   "find": "const l1Reg = alpha * l1Ratio * f64(m);",
+   "replace": "const l1Reg = alpha * l1Ratio * f64(m - 1);",
+   "suites": [
+    "tests/accuracy/models/lasso/lasso.test.ts"
+   ]
+  },
+  {
+   "id": "iforest-euler",
+   "kind": "wrong constant",
+   "file": "engines/assembly/iforest.ts",
+   "find": "0.5772156649015328606",
+   "replace": "0.5772",
+   "suites": [
+    "tests/accuracy/models/isolation_forest"
+   ]
+  },
+  {
+   "id": "iqr-upper-bound",
+   "kind": "sign error",
+   "file": "engines/assembly/outliers.ts",
+   "find": "f64Store(outHi, 0, q3 + mult * iqr);",
+   "replace": "f64Store(outHi, 0, q3 - mult * iqr);",
+   "suites": [
+    "tests/accuracy/preprocessing/outliers",
+    "tests/accuracy/preprocessing/transform/preprocess-kernels.test.ts"
+   ]
+  },
+  {
+   "id": "calibration-bin-edge",
+   "kind": "wrong side of an edge",
+   "file": "engines/assembly/modelcharts.ts",
+   "find": "f64Load(outEdges, id + 1) < p) id++;",
+   "replace": "f64Load(outEdges, id + 1) <= p) id++;",
+   "suites": [
+    "tests/accuracy/visualization/charts/model.test.ts"
+   ]
+  },
+  {
+   "id": "f1-factor",
+   "kind": "wrong constant",
+   "file": "engines/assembly/modelcharts.ts",
+   "find": "(2 * p * r) / (p + r)",
+   "replace": "(p * r) / (p + r)",
+   "suites": [
+    "tests/accuracy/visualization/charts/model.test.ts"
+   ]
+  },
+  {
+   "id": "roc-auc-trapezoid",
+   "kind": "wrong formula",
+   "file": "engines/assembly/modelcharts.ts",
+   "find": "(f64Load(outTpr, i) + f64Load(outTpr, i - 1))) / 2;",
+   "replace": "(f64Load(outTpr, i) + f64Load(outTpr, i))) / 2;",
+   "suites": [
+    "tests/accuracy/visualization/charts/model.test.ts"
+   ]
+  },
+  {
+   "id": "target-encode-fold",
+   "kind": "wrong rows",
+   "file": "src/pipeline/ops/encode2.ts",
+   "find": "const e = targetEncodeFit(ctx.exports, outF.map((i) => code.get(s[i]!)!), outF.map((i) => y[i]!), cats.length, smooth);",
+   "replace": "const e = full;",
+   "suites": [
+    "tests/accuracy/preprocessing/other_encodings/target_encode.test.ts",
+    "tests/accuracy/preprocessing/annex/pipeline-ops2.test.ts"
+   ]
+  }
+ ]
+}

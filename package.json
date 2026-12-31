@@ -1,0 +1,54 @@
+{
+  "name": "spinoml-repository",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SpinoML: source code of the npm package, of its accuracy tests and of its website",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "asbuild": "asc engines/assembly/index.ts --target release --outFile build/spinoml-engine.wasm --textFile build/spinoml-engine.wat --sourceMap --optimizeLevel 3 --runtime stub --exportRuntime --noAssert",
+    "asbuild:debug": "asc engines/assembly/index.ts --target debug --outFile build/spinoml-engine.wasm --textFile build/spinoml-engine.wat --sourceMap --optimizeLevel 0 --runtime stub --exportRuntime",
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run && npm run package:test",
+    "test:watch": "vitest",
+    "accuracy": "node scripts/accuracy.mjs",
+    "accuracy:matrix": "node scripts/accuracy-matrix.mjs",
+    "accuracy:mutants": "node scripts/accuracy-mutants.mjs --all",
+    "accuracy:platforms": "node scripts/accuracy-platforms.mjs",
+    "accuracy:report": "node scripts/accuracy-report.mjs",
+    "accuracy:replicate": "node scripts/accuracy-replicate.mjs",
+    "accuracy:corpus-check": "python3 tests/accuracy/corpus/generate.py --check",
+    "capacity": "node scripts/capacity.mjs",
+    "package:gen": "node scripts/package-gen.mjs",
+    "package:build": "node package/build.mjs",
+    "package:test": "vitest run --root package",
+    "test:apps": "node scripts/test-apps.mjs",
+    "test:tutorials": "node scripts/test-tutorials.mjs",
+    "test:site": "vitest run tests/site && playwright test",
+    "docs:charts": "node scripts/docs-charts.mjs",
+    "check:unused": "node scripts/check-unused.mjs"
+  },
+  "dependencies": {
+    "@preact/signals": "2.12.0",
+    "echarts": "6.1.0",
+    "esbuild": "0.28.2",
+    "mathjs": "15.3.0",
+    "papaparse": "5.7.2",
+    "preact": "11.3.0"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "2.6.2",
+    "@types/node": "22.19.3",
+    "@types/papaparse": "5.5.2",
+    "assemblyscript": "0.28.21",
+    "jpeg-js": "0.4.4",
+    "jsdom": "25.0.1",
+    "playwright": "1.66.0",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "start": "Ready on port 3000",
+  "predict": "[\n  {\n    \"price\": 289977,\n    \"unusual\": false\n  },\n  {\n    \"price\": 68636,\n    \"unusual\": false\n  }\n]",
+  "refused": "{\n  \"error\": \"body/0 must have required property 'median_income'\"\n}",
+  "schema": "{\n  \"required\": [\"longitude\", \"latitude\", \"housing_median_age\", \"total_rooms\", \"population\", \"households\", \"median_income\", \"ocean_proximity\"],\n  \"properties\": {\n    \"total_bedrooms\": {\n      \"type\": [\"number\", \"null\"]\n    },\n    \"ocean_proximity\": {\n      \"type\": \"string\",\n      \"description\": \"The examples are the values seen in training.\",\n      \"examples\": [\"NEAR BAY\", \"<1H OCEAN\", \"INLAND\", \"NEAR OCEAN\", \"ISLAND\"]\n    }\n  }\n}"
+}

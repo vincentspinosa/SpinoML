@@ -1,0 +1,8 @@
+{
+  "dataset": {
+    "file": "beijing.zip",
+    "url": "https://archive.ics.uci.edu/static/public/381/beijing+pm2+5+data.zip",
+    "sha256": "40cdd29c24918e855133dce280ff59779bb0b5852898e05bafcf422a4cc0a175",
+    "bytes": 2010658
+  }
+}

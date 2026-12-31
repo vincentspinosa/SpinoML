@@ -1,0 +1,10 @@
+{
+  "load": "32561 people\n┌─────────┬─────────┬───────┐\n│ (index) │ label   │ count │\n├─────────┼─────────┼───────┤\n│ 0       │ '<=50K' │ 24720 │\n│ 1       │ '>50K'  │ 7841  │\n└─────────┴─────────┴───────┘",
+  "missing": "{\n  age: 0,\n  work_class: 1836,\n  weight: 0,\n  education: 0,\n  education_years: 0,\n  marital_status: 0,\n  occupation: 1843,\n  relationship: 0,\n  race: 0,\n  sex: 0,\n  capital_gain: 0,\n  capital_loss: 0,\n  hours_per_week: 0,\n  country: 583,\n  income: 0\n}",
+  "split": "19537 6512 6512",
+  "first": "Always the majority  accuracy 0.759 precision 0.000 recall 0.000\nGradient boosting    accuracy 0.871 precision 0.801 recall 0.621",
+  "smote": "With SMOTE           accuracy 0.774 precision 0.517 recall 0.929",
+  "threshold": "threshold 0.5 precision 0.801 recall 0.621\nthreshold 0.4 precision 0.738 recall 0.726\nthreshold 0.3 precision 0.654 recall 0.818\nthreshold 0.2 precision 0.574 recall 0.892",
+  "test": "precision 0.654 (between 0.633 and 0.676)\nrecall 0.788 (between 0.767 and 0.807)",
+  "use": ">50K 0.84\nage, work_class, education_years, marital_status, occupation, relationship, capital_gain, capital_loss, hours_per_week, country"
+}

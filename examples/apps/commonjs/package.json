@@ -1,0 +1,10 @@
+{
+  "name": "spinoml-example-commonjs",
+  "private": true,
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "spinoml": "^1.0.0"
+  }
+}

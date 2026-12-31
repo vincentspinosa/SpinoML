@@ -1,0 +1,8 @@
+{
+  "load": "3823 digits to learn, 1797 to test",
+  "look": "      ****::    \n      ++@@==    \n    ..##@@--    \n  --##@@@@..    \n      @@@@..    \n      @@@@--    \n      @@@@--    \n      ++@@++    \nThis is a 1",
+  "train": "epoch 15, loss 0.0661\nepoch 30, loss 0.0308\nepoch 45, loss 0.0201\nepoch 60, loss 0.0143\nepoch 67, loss 0.0092\nAccuracy: 0.9711",
+  "pause": "CancelledError after epoch 20",
+  "resume": "Epochs in all: 67\nExactly the same network: true",
+  "mistakes": "52 mistakes of 1797\n      ::##**    \n    ..@@####    \n    ==**==@@    \n      --##++    \n    ==**##      \n  ==@@@@::      \n  ..**@@@@++::  \n      ..++@@==  \nIt is a 2 and the network says\n8 0.83"
+}

@@ -1,0 +1,9 @@
+{
+  "dataset": {
+    "file": "adult.zip",
+    "url": "https://archive.ics.uci.edu/static/public/2/adult.zip",
+    "sha256": "7537312dd56c2b98035880805ce99e68183a30ee468aa5329d6df0fbb3cc21bb",
+    "bytes": 620237,
+    "unzip": ["adult.data"]
+  }
+}

@@ -1,0 +1,30 @@
+/** The pictures of the chart pages, drawn by `npm run docs:charts`: as addresses for an `<img>`. */
+import anomalyScores from "./anomaly_scores.svg";
+import boxGrouped from "./box_grouped.svg";
+import categoricalBars from "./categorical_bars.svg";
+import clusterScatter from "./cluster_scatter.svg";
+import coefficients from "./coefficients.svg";
+import confusion from "./confusion.svg";
+import correlationHeatmap from "./correlation_heatmap.svg";
+import elbow from "./elbow.svg";
+import groupedBars from "./grouped_bars.svg";
+import hexbin from "./hexbin.svg";
+import histogram from "./histogram.svg";
+import importances from "./importances.svg";
+import learningCurve from "./learning_curve.svg";
+import line from "./line.svg";
+import lossCurve from "./loss_curve.svg";
+import metricBars from "./metric_bars.svg";
+import missingBars from "./missing_bars.svg";
+import pdpIce from "./pdp_ice.svg";
+import pr from "./pr.svg";
+import predVsActual from "./pred_vs_actual.svg";
+import reliability from "./reliability.svg";
+import residualsVsFitted from "./residuals_vs_fitted.svg";
+import roc from "./roc.svg";
+import scatterTrend from "./scatter_trend.svg";
+import silhouette from "./silhouette.svg";
+import threshold from "./threshold.svg";
+
+const address = (svg: string) => `data:image/svg+xml,${encodeURIComponent(svg)}`;
+export const CHART_PICTURES: Record<string, string> = Object.fromEntries(Object.entries({ anomaly_scores: anomalyScores, box_grouped: boxGrouped, categorical_bars: categoricalBars, cluster_scatter: clusterScatter, coefficients, confusion, correlation_heatmap: correlationHeatmap, elbow, grouped_bars: groupedBars, hexbin, histogram, importances, learning_curve: learningCurve, line, loss_curve: lossCurve, metric_bars: metricBars, missing_bars: missingBars, pdp_ice: pdpIce, pr, pred_vs_actual: predVsActual, reliability, residuals_vs_fitted: residualsVsFitted, roc, scatter_trend: scatterTrend, silhouette, threshold }).map(([kind, svg]) => [kind, address(svg)]));

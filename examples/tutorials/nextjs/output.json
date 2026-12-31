@@ -1,0 +1,4 @@
+{
+  "answer": "{\n  \"answer\": \">50K\",\n  \"probability\": 0.8415,\n  \"unusual\": false\n}",
+  "refused": "{\n  \"error\": \"predict: row 0, \\\"age\\\" must be a number (got \\\"old\\\").\"\n}"
+}

@@ -1,0 +1,24 @@
+/** `spinoml/data`: Dataset, Data, DataScript, fixData, cells, profile and printing. */
+export { Dataset, type CsvOptions, type DatasetColumn, type DatasetVersion, type SchemaDiffResult, type RowsOptions } from "./dataset";
+export type { DatasetLoadOptions, ColumnTypeOption, BooleanTokens } from "./load-options";
+export type { Role } from "../../../src/dataset/roles";
+export type { StoredColumnType } from "../../../src/dataset/types";
+export type { ImportEncoding } from "../../../src/preprocessing/import/encoding";
+export type { DateFormatId } from "../../../src/preprocessing/import/dates";
+export type { NumericAffix, ThousandsSeparator } from "../../../src/preprocessing/import/number-format";
+export type { FixableError, FixStep } from "../../../src/preprocessing/fix/steps";
+export type { FixScriptFile } from "../../../src/registry/formats";
+export type { OutputMode } from "../../../src/workflow/script-output";
+export type { ScriptFile } from "../../../src/workflow/script-file";
+export type { TypeGroup } from "../../../src/pipeline/selector";
+export type { DatasetProfile, ProfileSummaryRow, CorrelationResult } from "./profile";
+export { exportProfile, saveProfile } from "./profile";
+export { formatDataset, printDataset, formatProfile, printProfile, type PrintDatasetOptions, type PrintProfileOptions } from "./print";
+export { describeDataset, type DatasetDescription } from "./cells";
+export { fixData, type BooleanWords, type FixOptions, type FixProblem, type FixReport, type NumberMarks, type UnitChoice } from "./fix";
+export type { Row, RowValue } from "./rows";
+export type { CellValue } from "./values";
+export type { RowSelection } from "../models/row-selection";
+export { Data, DataScript, type SplitDatasets, type StepOutput, type ScriptOutput, type StepView, type ValidationReport, type RunOptions } from "./script";
+export type { ColumnSelectorInput, ColumnRule } from "./selector";
+export { listOperations, describeOperation, type OperationSummary, type OperationInfo } from "./operations";

@@ -1,0 +1,4 @@
+{
+ "note": "Items without a passing comparison with a reference (Proving scientific accuracy). The gate (tests/accuracy/gate.test.ts) fails when an item outside this list has no comparison, and when an item of this list has one (remove it then).",
+ "items": []
+}
