@@ -31,7 +31,7 @@ describe("more rows than a function call can take", () => {
     const data = await Dataset.fromText(`age,score\n${lines.join("\n")}\n`, { name: "clean.csv" });
     const fixed = await fixData(data, null, { into: "new" });
     expect([fixed.ok, fixed.dataset!.nRows]).toEqual([true, ROWS]);
-  }, 120_000);
+  });
 
   it("a table that needs fixing is loaded, described, printed and repaired", async () => {
     const data = await Dataset.fromText(`age,score\n${lines.join("\n")}\n1,2,3,4\n`, { name: "broken.csv" });
@@ -39,7 +39,7 @@ describe("more rows than a function call can take", () => {
     expect(await describeDataset(data)).toMatchObject({ rows: ROWS + 1, cols: 4 });
     expect(formatDataset(data, { rows: ROWS + 1 }).split("\n").length).toBeGreaterThan(ROWS);
     expect((await fixData(data, null, { into: "new" })).ok).toBe(true);
-  }, 120_000);
+  });
 
   it("a chart with as many points gives its values as CSV", () => {
     const csv = optionCsv({ series: [{ type: "scatter", data: lines.map((_, i) => [i, i % 7]) }] });
@@ -70,7 +70,7 @@ describe("the memory of the engine follows what is computed", () => {
   it("a forest takes the room of its nodes, not of all those it could have", async () => {
     expect(await takes(forest({}))).toBeLessThan(45); // 130 MB before.
     for (const few of [{ maxDepth: 5 }, { minSamplesLeaf: 100 }, { maxLeafNodes: 40 }]) expect(await takes(forest(few)), JSON.stringify(few)).toBeLessThan(6);
-  }, 120_000);
+  });
 
   it("the trees are the same, whatever the room that they had", () => {
     const all = forest({})(ex);
@@ -82,7 +82,7 @@ describe("the memory of the engine follows what is computed", () => {
       const bits = (values: ArrayLike<number>) => Buffer.from(Float64Array.from(values).buffer);
       expect(bits(all[list]!.slice(0, width * first.nodeCount)).equals(bits(first[list]!)), list).toBe(true);
     }
-  }, 120_000);
+  });
 
   it("the clusters compared with a known answer: any number of rows", async () => {
     const found = Array.from({ length: 60_000 }, (_, i) => i % 3);
@@ -90,7 +90,7 @@ describe("the memory of the engine follows what is computed", () => {
     const data = await Dataset.fromText(`a,b,kind\n${found.map((c) => `${c * 10 + random()},${random()},${"xyz"[c]}`).join("\n")}\n`);
     const r = await new KMeans({ nClusters: 3 }).train("kind", data);
     expect(r.summary.train!.ari!.mean).toBe(1);
-  }, 120_000);
+  });
 
   it("the metrics and the steps of a training give their memory back", () => {
     const said = runProgram<Record<string, number>>("", `
@@ -110,7 +110,7 @@ describe("the memory of the engine follows what is computed", () => {
       console.log(JSON.stringify(said));`);
     expect(said.LogisticRegression).toBeLessThan(15);
     expect(said.LinearRegression).toBeLessThan(30); // 100 MB before.
-  }, 120_000);
+  });
 
   it("a size that 32 bits can't hold is refused", () => {
     for (const bytes of [2 ** 31, 2 ** 32 + 64, 1e12]) expect(() => alloc(ex, bytes), String(bytes)).toThrow(/growth refused/);

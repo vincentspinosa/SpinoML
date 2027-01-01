@@ -12,7 +12,7 @@ export function runProgram<T>(file: string, code: string, flags: string[] = []):
     const used = () => { for (let i = 0; i < 4; i++) gc(); return process.memoryUsage().heapUsed; };
     ${code}
     process.exit(0);`;
-  return JSON.parse(execFileSync(process.execPath, ["--expose-gc", ...flags, "--input-type=module", "-e", program], { encoding: "utf8", timeout: 120_000 })) as T;
+  return JSON.parse(execFileSync(process.execPath, ["--expose-gc", ...flags, "--input-type=module", "-e", program], { encoding: "utf8", timeout: 240_000 })) as T;
 }
 
 /** In such a program: `all` holds the worker threads that were made, `living` those that run, `sent` counts the messages by type. */
@@ -23,7 +23,7 @@ export const FOLLOW_THREADS = `
     let most = 0;
     const Base = wt.Worker;
     wt.Worker = class extends Base {
-      constructor(...a) { super(...a); if (!a[1]?.workerData) return; all.push(this); living.add(this); most = Math.max(most, living.size); this.once("exit", () => living.delete(this)); }
+      constructor(...a) { super(...a); if (!a[1]?.workerData?.cancel) return; all.push(this); living.add(this); most = Math.max(most, living.size); this.once("exit", () => living.delete(this)); }
       postMessage(m, ...more) { if (m && m.type) sent[m.type] = (sent[m.type] ?? 0) + 1; return super.postMessage(m, ...more); }
     };
     syncBuiltinESMExports();`;

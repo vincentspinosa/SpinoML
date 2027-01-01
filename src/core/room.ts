@@ -9,20 +9,50 @@ const v8 = node?.("node:v8");
 const threads = node?.("node:worker_threads");
 
 /**
- * The part of the limit of Node.js that is kept for the objects that were just made: the data can't have it. 48 MB
- * with Node.js 22 and 23, 192 MB with Node.js 24, and less on a computer that has little memory. Only a running worker
- * thread says it: until one runs, the most that these versions keep.
+ * The part of the limit of Node.js that is kept for the objects that were just made: the data can't have it. At most
+ * 48 MB with Node.js 22 and 23, and 192 MB since Node.js 24; some versions keep less, and a computer that has little
+ * memory too. Only a worker thread says the real size: one is asked when the number counts.
  */
 let newObjects = (Number.parseInt(globalThis.process?.versions?.node ?? "0", 10) >= 24 ? 192 : 48) * MB;
-export function learnNewObjects({ maxYoungGenerationSizeMb }: { maxYoungGenerationSizeMb?: number | undefined }): void {
+let known = false;
+export function learnNewObjects({ maxYoungGenerationSizeMb: said }: { maxYoungGenerationSizeMb?: number | undefined }): void {
+  if (!said || said <= 0) return;
   // Three equal parts, whose size Node.js rounds up to 1, 2, 4, 8… MB. It says the size before that, which is lower when
-  // the computer has less than 4 GB (186 for 192), on every system; -1 while the thread starts.
-  if (maxYoungGenerationSizeMb && maxYoungGenerationSizeMb > 0) newObjects = 3 * 2 ** Math.ceil(Math.log2(maxYoungGenerationSizeMb / 3)) * MB;
+  // the computer has less than 4 GB (186 for 192), on every system.
+  newObjects = 3 * 2 ** Math.ceil(Math.log2(said / 3)) * MB;
+  known = true;
 }
 if (threads && !threads.isMainThread) learnNewObjects(threads.resourceLimits);
 
+/** Asks an empty thread, which has the same part as the program. Once, and the program waits for it: 10 to 30 ms. */
+function askNewObjects(): void {
+  if (known || !threads) return;
+  known = true; // Without an answer, the most that Node.js keeps stays.
+  const said = new Int32Array(new SharedArrayBuffer(4));
+  try {
+    const thread = new threads.Worker(
+      `const t = require("node:worker_threads");
+      Atomics.store(t.workerData, 0, t.resourceLimits.maxYoungGenerationSizeMb * 1000);
+      Atomics.notify(t.workerData, 0);`,
+      { eval: true, execArgv: [], workerData: said },
+    );
+    thread.on("error", () => {});
+    thread.unref();
+    Atomics.wait(said, 0, 0, 1000);
+  } catch {
+    // Node.js can be started without the right to make threads.
+  }
+  learnNewObjects({ maxYoungGenerationSizeMb: said[0]! / 1000 });
+}
+
+const dataLimit = (): number => Math.max(0, v8!.getHeapStatistics().heap_size_limit - newObjects);
+
 /** What the lists of this thread may take, as Node.js was started. */
-export const threadLimit = (): number => (v8 ? Math.max(0, v8.getHeapStatistics().heap_size_limit - newObjects) : Number.POSITIVE_INFINITY);
+export function threadLimit(): number {
+  if (!v8) return Number.POSITIVE_INFINITY;
+  askNewObjects();
+  return dataLimit();
+}
 
 /** Never filled completely: Node.js needs some room to work. */
 const MARGIN = 16 * MB;
@@ -36,7 +66,8 @@ let cleaned = { at: Number.NEGATIVE_INFINITY, took: 0, again: false };
  */
 export function memoryLeft(wanted: number): number {
   if (!v8) return Number.POSITIVE_INFINITY;
-  const left = () => Math.max(0, threadLimit() - MARGIN - v8.getHeapStatistics().used_heap_size);
+  const left = () => Math.max(0, dataLimit() - MARGIN - v8.getHeapStatistics().used_heap_size);
+  if (left() < wanted) askNewObjects();
   const start = performance.now();
   const rested = start - cleaned.at > 4 * cleaned.took;
   if (left() < wanted && (rested || !cleaned.again)) {

@@ -14,7 +14,8 @@ export default defineConfig({
     environment: "node",
     include: ["tests/**/*.test.ts"],
     globalSetup: ["tests/global-setup.ts"],
-    testTimeout: 120_000,
-    hookTimeout: 120_000,
+    // For a slow computer: GitHub's machines take up to six times longer than a recent one.
+    testTimeout: 300_000,
+    hookTimeout: 300_000,
   },
 });

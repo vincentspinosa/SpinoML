@@ -53,10 +53,15 @@ export async function readApart(bytes: Uint8Array, { settings, raggedPolicy, ove
   const memory = readerMemory();
   // Three times less than the estimate would not be enough: refused at once, and not after minutes of work.
   if (needs / 3 > memory) throw notEnoughMemory(name, needs, memory);
-  const reader = new Pool({ workers: 1, maxJobsPerWorker: null, memory });
+  let reader: Pool | undefined;
   try {
-    // Where no thread can start, the file is read here, as a small one.
-    if (!(await reader.ready().then(() => true, () => false))) return await readTable(bytes, options, id);
+    // Where no thread can start, or is allowed to, the file is read here, as a small one.
+    try {
+      reader = new Pool({ workers: 1, maxJobsPerWorker: null, memory });
+      await reader.ready();
+    } catch {
+      return await readTable(bytes, options, id);
+    }
     const read = unpackRead(await reader.submit<PackedRead>("table.read", { bytes, options, id }, { name }).promise);
     if (!read.ok && read.errors.some((e) => /longer than 0x1fffffe8 characters/.test(e))) throw textTooLong(name, bytes.length);
     return read;
@@ -64,6 +69,6 @@ export async function readApart(bytes: Uint8Array, { settings, raggedPolicy, ove
     // The thread itself lacked memory: the size of the file tells how much it needs.
     throw !(err instanceof MemoryLimitError) ? err : err.cause ? notEnoughMemory(name, needs, memory, { cause: err.cause }) : err;
   } finally {
-    await reader.close();
+    await reader?.close();
   }
 }

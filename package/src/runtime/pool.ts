@@ -18,7 +18,7 @@ import { CancelledError, EngineError, SpinoMLError } from "../internal/errors";
 import { engineModule, readRuntimeFile, runtimeFiles } from "./engine";
 import { datasetNames, sharedKey, whenFreed } from "./shared";
 import { computationTooLarge, engineTooSmall, isEngineFull, isMemoryError, notEnoughMemory } from "./memory";
-import { learnNewObjects, memoryLeft } from "../../../src/core/room";
+import { memoryLeft } from "../../../src/core/room";
 import type { FromWorker, ToWorker, WorkerInit, WorkerStart } from "./protocol";
 
 /**
@@ -41,17 +41,6 @@ async function workerStart(): Promise<WorkerStart> {
  * only the thread.
  */
 const NEW_OBJECTS_MB = 48;
-
-/** Asks Node.js once for the size of this part in the program itself: a thread without a setting has the same. */
-let asked = false;
-function askNewObjects(): void {
-  if (asked) return;
-  asked = true;
-  const thread = new Worker("", { eval: true, execArgv: [] });
-  thread.once("online", () => learnNewObjects(thread.resourceLimits ?? {}));
-  thread.on("error", () => {});
-  thread.unref();
-}
 
 export interface PoolOptions {
   workers: number;
@@ -154,7 +143,11 @@ export class Pool {
   readonly stats: PoolStats;
 
   constructor(readonly options: PoolOptions) {
-    askNewObjects();
+    this.start = workerStart();
+    this.start.catch(() => {});
+    this.stats = { workers: options.workers, started: 0, recycled: 0, replacedAfterCrash: 0, datasetsSent: 0, modelsSent: 0, completed: 0 };
+    for (let i = 0; i < options.workers; i++) this.slots.push(this.spawn());
+    // Last: a thread that is not allowed to start leaves nothing behind.
     this.stopWatching = whenFreed((key) => {
       for (const s of this.slots) if (s.models.delete(key)) s.worker.postMessage({ type: "dropShared", keys: [key] } satisfies ToWorker);
       const fp = this.inUse.get(key);
@@ -164,10 +157,6 @@ export class Pool {
       if ([...this.inUse.values()].includes(fp)) return;
       for (const s of this.slots) if (s.sent.delete(fp)) s.worker.postMessage({ type: "dropDatasets", keep: [...s.sent] } satisfies ToWorker);
     });
-    this.start = workerStart();
-    this.start.catch(() => {});
-    this.stats = { workers: options.workers, started: 0, recycled: 0, replacedAfterCrash: 0, datasetsSent: 0, modelsSent: 0, completed: 0 };
-    for (let i = 0; i < options.workers; i++) this.slots.push(this.spawn());
   }
 
   /** Resolves when every worker's engine is running (rejects with EngineError if one cannot start). */

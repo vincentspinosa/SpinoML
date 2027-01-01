@@ -49,10 +49,12 @@ describe("a file that needs more memory than there is", () => {
     expect([e.name, e.code, e.known, e.tried]).toEqual(["MemoryLimitError", "MEMORY_LIMIT", true, true]);
     expect(e.message).toMatch(/^The dataset 'customers\.csv' requires about \d+ MB of memory, exceeding the \d+ MB available\. Start Node\.js with more memory: node --max-old-space-size=\d+ app\.js$/);
     expect(e.details.dataset).toBe("customers.csv");
+    // What the program was given, whatever this version of Node.js adds for itself.
+    expect(e.details.availableBytes).toBe(64 * 1024 ** 2);
     expect(e.details.requiredBytes).toBeGreaterThan(e.details.availableBytes);
-    expect(Number.isInteger(e.details.requiredBytes) && Number.isInteger(e.details.availableBytes)).toBe(true);
+    expect(Number.isInteger(e.details.requiredBytes)).toBe(true);
     expect(e.after).toBeGreaterThan(0);
-  }, 120_000);
+  });
 
   it("a file that is far too large is refused before it is read", async () => {
     const bytes = new TextEncoder().encode("a,b\n1,2\n");
@@ -61,20 +63,28 @@ describe("a file that needs more memory than there is", () => {
     expect([e.cause, e.details.requiredBytes, e.details.availableBytes]).toEqual([undefined, Math.round(4 * readerMemory()), Math.round(readerMemory())]);
   });
 
-  it("a program whose memory is nearly full: an error or the data, and never a stop", () => {
-    const outcome = (left: number) => runProgram<string>(large, `${FILL_MEMORY}
+  it.each([
+    [20, /^MemoryLimitError: The dataset 'customers\.csv' requires about/],
+    [40, /^(MemoryLimitError: The dataset|read 150000$)/],
+    [55, /^(MemoryLimitError: The dataset|read 150000$)/],
+    [70, /^(MemoryLimitError: The dataset|read 150000$)/],
+    [140, /^read 150000$/],
+  ])("a program whose memory is full, except %i MB: an error or the data, and never a stop", (left, outcome) => {
+    expect(runProgram<string>(large, `${FILL_MEMORY}
       await S.SpinoML.ready();
       await fillMemory(${left});
       const said = await S.Dataset.load(file).then((d) => "read " + d.nRows, (e) => e.name + ": " + e.message);
-      console.log(JSON.stringify(kept.length ? said : "nothing kept"));`, ["--max-old-space-size=300"]);
-    expect(outcome(20)).toMatch(/^MemoryLimitError: The dataset 'customers\.csv' requires about/);
-    for (const left of [40, 55, 70]) expect(outcome(left)).toMatch(/^(MemoryLimitError: The dataset|read 150000$)/);
-    expect(outcome(140)).toBe("read 150000");
-  }, 120_000);
+      console.log(JSON.stringify(kept.length ? said : "nothing kept"));`, ["--max-old-space-size=300"])).toMatch(outcome);
+  });
 
   it("the same file with enough memory is read", () => {
     expect(runProgram<number>(large, "console.log((await S.Dataset.load(file)).nRows);", ["--max-old-space-size=600"])).toBe(150_000);
-  }, 120_000);
+  });
+
+  it("a program that is not allowed to start threads reads it all the same", () => {
+    const noThread = process.allowedNodeEnvironmentFlags.has("--permission") ? "--permission" : "--experimental-permission";
+    expect(runProgram<number>(large, "console.log((await S.Dataset.load(file)).nRows);", [noThread, "--allow-fs-read=*", "--no-warnings"])).toBe(150_000);
+  });
 
   it("a file whose text is longer than a text of Node.js: refused without being opened", async () => {
     const huge = path.join(work, "huge.csv");
@@ -141,9 +151,9 @@ describe("the memory of the thread that reads", () => {
     learnNewObjects({});
     expect(readerMemory()).toBe(before);
     expect(limit).toBeGreaterThan(0);
-    // What Node.js 22 and 24 say, and what they really keep, on computers of 1, 1.5, 3, 3.9 and 8 GB.
+    // What Node.js 22, 24 and 26 say, and what they really keep, on computers of 1 to 8 GB.
     const all = v8.getHeapStatistics().heap_size_limit;
-    for (const [said, kept] of [[12, 12], [48, 48], [18, 24], [72, 96], [36, 48], [144, 192], [46.5, 48], [186, 192], [192, 192]] as const) {
+    for (const [said, kept] of [[12, 12], [24, 24], [48, 48], [18, 24], [72, 96], [36, 48], [144, 192], [46.5, 48], [93, 96], [96, 96], [186, 192], [192, 192]] as const) {
       learnNewObjects({ maxYoungGenerationSizeMb: said });
       expect(threadLimit(), String(said)).toBe(all - kept * 1024 ** 2);
     }
@@ -224,7 +234,7 @@ describe("while a large file is read", () => {
       console.log(JSON.stringify([most, total]));`);
     // Blocked during nearly the whole reading with 1.0.1.
     expect(blocked).toBeLessThan(total / 3);
-  }, 120_000);
+  });
 
   it("a long training does not make it wait, and the threads that read are closed: one at a time, after a success and after an error", () => {
     const r = runProgram<{ first: string; most: number; living: number; refused: string }>(large, `${FOLLOW_THREADS}
@@ -241,7 +251,7 @@ describe("while a large file is read", () => {
       await new Promise((r) => setTimeout(r, 200));
       console.log(JSON.stringify({ first, most, living: living.size, refused }));`);
     expect(r).toEqual({ first: "reading", most: 2, living: 0, refused: "ColumnTypeError" }); // `most`: the training and one reading.
-  }, 120_000);
+  });
 
   it("the program ends by itself after a reading", () => {
     const script = `const { Dataset } = await import(${JSON.stringify(new URL("../dist/index.js", import.meta.url).href)}); console.log((await Dataset.load(${JSON.stringify(large)})).nRows);`;

@@ -66,13 +66,13 @@ describe("a program whose memory is nearly full", () => {
     expect(full.needsFixing).toMatch(sentence("The dataset", "broken.csv"));
     expect(full.fromRows).toMatch(sentence("The dataset", "dataset.csv"));
     expect(new Set(Object.values(free))).toEqual(new Set(["done"]));
-  }, 120_000);
+  });
 
   it.each([30, 55])("with %i MB free: done, or the error, and the program goes on", (left) => {
     const [full, free] = works(left);
     for (const [name, said] of Object.entries(full)) expect(said === "done" || / requires about \d/.test(said), `${name}: ${said}`).toBe(true);
     expect(new Set(Object.values(free))).toEqual(new Set(["done"]));
-  }, 120_000);
+  });
 });
 
 describe("asked again and again without the room", () => {
@@ -89,7 +89,7 @@ describe("asked again and again without the room", () => {
       console.log(JSON.stringify([refused, d.toCsvText().length > 1e6 ? "done" : "nothing"]));`, ["--max-old-space-size=300"]);
     expect(refused).toBeGreaterThan(10);
     expect(after).toBe("done");
-  }, 120_000);
+  });
 });
 
 describe("a computation that lacks memory in its thread", () => {
@@ -108,7 +108,7 @@ describe("a computation that lacks memory in its thread", () => {
     expect(said.script[2]).toMatch(/^The computation on the dataset 'sales\.csv' requires more than the 60 MB of memory available\. (Start Node\.js|Use a computer)/);
     expect(said.forest).toEqual(["MemoryLimitError", "MEMORY_LIMIT", "The computation on the dataset 'sales.csv' requires more memory than the engine of SpinoML can have (4.0 GB at most). Use fewer rows or columns, or a smaller model: a forest takes less memory with fewer trees, or with maxDepth, minSamplesLeaf or maxLeafNodes.", "sales.csv"]);
     expect(said.after).toBeGreaterThan(0);
-  }, 120_000);
+  });
 
   it("the message of the engine is the one that is recognised", () => {
     const full = { allocBytes: () => 0 } as unknown as EngineExports;

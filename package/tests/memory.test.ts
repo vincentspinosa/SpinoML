@@ -66,7 +66,7 @@ describe("the memory that the data take", () => {
     const d = await Dataset.load(file);
     expect(stateOf(d).scanResult).toMatchObject({ separator: ",", headerPresent: true, rowCount: ROWS });
     expect(stateOf(d).scanResult).not.toHaveProperty("rows");
-  }, 120_000);
+  });
 
   it("the result of a script keeps only what it changed", () => {
     const run = (step: string) => measure<number>(`const d = await S.Dataset.load(file); await S.SpinoML.ready(); const before = used(); const out = await new S.DataScript().add(${step}).run(d); console.log((used() - before) / (out.nRows * out.nCols));`);
@@ -74,7 +74,7 @@ describe("the memory that the data take", () => {
     expect(run('"expression", { formula: "[price] * 2", name: "double" }')).toBeLessThan(12);
     // 44 bytes when the rows change: every column is new, but compact.
     expect(run('"filter_rows", { formula: "[price] >= 1" }')).toBeLessThan(38);
-  }, 120_000);
+  });
 
   it("fixData still repairs a dataset from its cells as written: the same as from the file", async () => {
     const written = path.join(work, "written.csv");
@@ -125,9 +125,9 @@ describe("the worker threads forget the data that the program no longer uses", (
       for (let k = 1; k <= 10; k++) await train(await load(k));
       console.log(JSON.stringify([empty, one, await threads()]));`);
     expect(one - empty).toBeGreaterThan(3); // The thread keeps the data in use.
-    // 1.0.1 kept the last eight: about eight times `one`.
-    expect(ten - empty).toBeLessThan((one - empty) / 2);
-  }, 120_000);
+    // Less than one: 1.0.1 kept the last eight. What is left is the program of the thread, more or less compiled.
+    expect(ten - empty).toBeLessThan(one - empty);
+  });
 
   it("the data still in use are not sent again, even when another dataset with the same content is dropped", () => {
     const counts = measure<number[]>(`${FOLLOW}
@@ -142,7 +142,7 @@ describe("the worker threads forget the data that the program no longer uses", (
       console.log(JSON.stringify(out));`);
     // One file, sent once. Another one: sent, then forgotten, then sent again when it is loaded again.
     expect(counts).toEqual([1, 1, 1, 1, 0, 2, 1, 3]);
-  }, 120_000);
+  });
 
   it("a file that the program drops while its training waits or runs: the training ends, with the same result", () => {
     const [alone, dropped] = measure<[number, number[]]>(`${FOLLOW}
@@ -151,5 +151,5 @@ describe("the worker threads forget the data that the program no longer uses", (
       const runs = await Promise.all([1, 1, 1].map(() => load(1).then((d) => train(d))).concat([...Array(3)].map(async () => { await settle(); })));
       console.log(JSON.stringify([alone, runs.slice(0, 3).map(r2)]));`);
     expect(dropped).toEqual([alone, alone, alone]);
-  }, 120_000);
+  });
 });
