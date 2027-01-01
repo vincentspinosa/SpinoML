@@ -4,6 +4,7 @@
  */
 import { createDataset } from "../../dataset/canonical";
 import type { CanonicalDataset, ColumnData, StoredColumnType } from "../../dataset/types";
+import { isLong } from "../../dataset/types";
 import type { OperationSpec, OpContext } from "../spec";
 import type { DatasetSchema } from "../schema";
 import { SINGLE_COLUMN_ROLES, type Role } from "../../dataset/roles";
@@ -37,12 +38,12 @@ function family(t: StoredColumnType): string {
   return NUM.has(t) ? "number" : TXT.has(t) ? "text" : t;
 }
 
-/** Cell key for matching: numbers compare by value whatever the integer/float storage. */
+/** Cell key for matching: numbers compare by value whatever the integer/float storage, and a whole number keeps all its digits. */
 function keyOf(c: ColumnData, i: number): string | null {
   if (!c.valid[i]) return null;
   const v = c.values[i];
-  if (typeof v === "bigint") return `n${Number(v)}`;
-  if (typeof v === "number") return `n${v}`;
+  if (typeof v === "bigint") return `n${v}`;
+  if (typeof v === "number") return `n${Number.isInteger(v) ? BigInt(v) : v}`;
   if (typeof v === "boolean") return `n${v ? 1 : 0}`;
   if (typeof v === "object" && v !== null) return `t${(v as { epochMs: number }).epochMs}`;
   return `s${String(v)}`;
@@ -68,7 +69,10 @@ function unify(a: StoredColumnType, b: StoredColumnType, name: string): StoredCo
 
 function convertCell(c: ColumnData, i: number, to: StoredColumnType): unknown {
   const v = c.values[i];
-  if (to === "Float" && typeof v === "bigint") return Number(v);
+  if (to === "Float" && typeof v === "bigint") {
+    if (isLong(v)) throw new Error(`Column "${c.meta.name}" holds whole numbers of more than 15 digits in one dataset, and decimal numbers in the other: together, they would be rounded. Cast both columns to Text.`);
+    return Number(v);
+  }
   if (to === "Float" && typeof v === "boolean") return v ? 1 : 0;
   return v;
 }

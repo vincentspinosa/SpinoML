@@ -5,7 +5,7 @@
  */
 import { createDataset } from "../../../src/dataset/canonical";
 import { datetimeText } from "../../../src/dataset/datetime-text";
-import type { CanonicalDataset, ColumnData, DatetimeValue, StoredColumnType } from "../../../src/dataset/types";
+import { isLong, type CanonicalDataset, type ColumnData, type DatetimeValue, type StoredColumnType } from "../../../src/dataset/types";
 import { parseDatetimeToken, parseDateWithFormat } from "../../../src/preprocessing/import/dates";
 import { FALSE_WORDS, TRUE_WORDS } from "../../../src/preprocessing/import/settings";
 import { ColumnTypeError, OptionError, SchemaMismatchError } from "../internal/errors";
@@ -110,13 +110,18 @@ const EXPECTED: Record<StoredColumnType, string> = {
 /** Times written without a zone in the training data: the hour of a Date is then the one it has here. */
 const hereTime = (d: Date) => ({ epochMs: Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes(), d.getSeconds(), d.getMilliseconds()), offsetMinutes: null, naive: true });
 
+/** A whole number given as a bigint, or as a text of 16 digits or more, as `rows()` gives the ones too long for a number. */
+const wholeOf = (v: unknown): bigint | null => (typeof v === "bigint" ? v : typeof v === "string" && /^-?\d{16,}$/.test(v) ? BigInt(v) : null);
+
 function cellOf(v: unknown, { type, offsets }: Pick<ModelColumn, "type" | "offsets">): ColumnData["values"][number] | null {
   switch (type) {
-    case "Integer":
+    case "Integer": {
+      const whole = wholeOf(v) ?? (typeof v === "boolean" || Number.isInteger(v) ? BigInt(v as number) : null);
+      return whole !== null && BigInt.asIntN(64, whole) === whole ? whole : null;
+    }
     case "Float":
       if (typeof v === "boolean") return v ? 1 : 0;
-      if (typeof v === "string" && /^-?\d{16,}$/.test(v)) return Number(v); // a whole number too long for a number, as `rows()` gives it
-      return typeof v === "number" && Number.isFinite(v) ? v : typeof v === "bigint" ? Number(v) : null;
+      return typeof v === "number" ? (Number.isFinite(v) ? v : null) : wholeOf(v) !== null ? Number(wholeOf(v)) : null;
     case "Boolean":
       if (typeof v === "string") return TRUE_WORDS.has(v.trim().toLowerCase()) ? true : FALSE_WORDS.has(v.trim().toLowerCase()) ? false : null;
       return typeof v === "boolean" ? v : v === 0 || v === 1 ? v === 1 : null;
@@ -132,7 +137,7 @@ function cellOf(v: unknown, { type, offsets }: Pick<ModelColumn, "type" | "offse
   }
 }
 
-const EMPTY: Record<StoredColumnType, ColumnData["values"][number]> = { Integer: 0, Float: 0, Boolean: false, Categorical: "", Text: "", Date: "", Datetime: { epochMs: 0, offsetMinutes: null, naive: true } };
+const EMPTY: Record<StoredColumnType, ColumnData["values"][number]> = { Integer: 0n, Float: 0, Boolean: false, Categorical: "", Text: "", Date: "", Datetime: { epochMs: 0, offsetMinutes: null, naive: true } };
 
 /** Rows with the columns a model reads, in the types it was trained on. Other keys are ignored. What is worth saying goes to `notes`. */
 export function rowsForModel(rows: unknown, columns: readonly ModelColumn[], where: string, notes: string[] = []): Promise<CanonicalDataset> {
@@ -150,8 +155,9 @@ export function rowsForModel(rows: unknown, columns: readonly ModelColumn[], whe
       const [near] = c.name.length > 3 ? closest(c.name, others, 1) : [];
       notes.push(`No row has "${c.name}": it was read as a missing value${near ? `. Did you mean "${near}"?` : ", that the preparation of the model fills."}`);
     }
-    // Numbers are read as decimal numbers, whichever of the two numeric types the training column had.
-    const type = c.type === "Integer" ? "Float" : c.type;
+    // Numbers are read as decimal numbers, whichever of the two numeric types the training column had; not the whole numbers that they would round.
+    const long = list.some((r) => isLong(wholeOf(at(r, c.name)) ?? 0n));
+    const type = c.type === "Integer" && !long ? "Float" : c.type;
     const valid: boolean[] = [];
     const values = list.map((r, i) => {
       const v = at(r, c.name);

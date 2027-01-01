@@ -3,9 +3,7 @@
  * Non-numeric / missing cells are refused at the estimator boundary (no silent impute).
  */
 
-import type { CanonicalDataset, ColumnData } from "../dataset/types";
-
-const EXACT_INT_MAX = 9007199254740992;
+import { isLong, longNumbers, type CanonicalDataset, type ColumnData } from "../dataset/types";
 
 /** The columns that are not numbers, and what to do. `when`: "" before a training, "after the script" when the script left them. */
 export function numbersNeeded(names: string[], when: "" | "after the script" = ""): string {
@@ -38,11 +36,7 @@ function cellToNumber(col: ColumnData, row: number): number {
   if (t === "Float") return col.values[row] as number;
   if (t === "Integer") {
     const v = col.values[row] as bigint;
-    if (v < -BigInt(EXACT_INT_MAX) || v > BigInt(EXACT_INT_MAX)) {
-      throw new MatrixBuildError(
-        `Integer ${col.meta.name} exceeds exact binary64 range`,
-      );
-    }
+    if (isLong(v)) throw new MatrixBuildError(longNumbers(col.meta.name));
     return Number(v);
   }
   if (t === "Boolean") return (col.values[row] as boolean) ? 1 : 0;

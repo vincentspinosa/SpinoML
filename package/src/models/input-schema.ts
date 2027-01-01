@@ -51,7 +51,7 @@ export function modelColumns(file: SpinomlModelFile): ModelColumn[] {
   return [
     // The model itself reads numbers: a column that was a text before the preparation is one no longer.
     ...file.featureNames.map((name) => ({ name, type: ["Integer", "Float", "Boolean"].includes(types.get(name) ?? "") ? types.get(name)! : ("Float" as const), needed: true })),
-    ...(target ? [{ name: target, type: (labelType === "string" ? "Categorical" : labelType === "boolean" ? "Boolean" : "Float") as StoredColumnType, needed: false }] : []),
+    ...(target ? [{ name: target, type: (labelType === "string" ? "Categorical" : labelType === "boolean" ? "Boolean" : file.details?.labels?.every((l) => /^-?\d+$/.test(l)) ? "Integer" : "Float") as StoredColumnType, needed: false }] : []),
   ];
 }
 

@@ -344,7 +344,7 @@ export async function loadLike(file: string | ((options?: DatasetLoadOptions) =>
 const cell = (c: CanonicalDataset["columns"][number], i: number): string | null => {
   if (!c.valid[i]) return null;
   const v = c.values[i]!;
-  return typeof v === "object" ? String(v.epochMs) : typeof v === "string" ? `"${v}` : String(Number(v));
+  return typeof v === "object" ? String(v.epochMs) : typeof v === "string" ? `"${v}` : String(typeof v === "boolean" ? Number(v) : v);
 };
 
 /** The dataset as imported that `d` was made from. */

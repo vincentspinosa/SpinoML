@@ -3,7 +3,7 @@
  * Parse uses math.js allowlist only — no JS numerical fallback.
  */
 
-import type { CanonicalDataset, ColumnData, DatetimeValue } from "../../dataset/types";
+import { holdsLong, type CanonicalDataset, type ColumnData, type DatetimeValue } from "../../dataset/types";
 import { parseDatetimeToken, parseDateWithFormat } from "../import/dates";
 import { FALSE_WORDS, TRUE_WORDS } from "../import/settings";
 import { SymbolNode, type MathNode } from "mathjs";
@@ -135,6 +135,7 @@ export function prepareExpression(
   const columns: ExpressionColumnInput[] = [];
   const columnMetas: ColumnData[] = [];
   const refCols: ColumnData[] = [];
+  const exact: boolean[] = [];
   for (const name of parsed0.columnRefs) {
     const col = dataset.columns.find((c) => c.meta.name === name);
     if (!col) {
@@ -145,7 +146,8 @@ export function prepareExpression(
     }
     refCols.push(col);
     columnMetas.push(col);
-    columns.push(isNumeric(col) ? extractNumeric(col) : { values: col.values.map(() => 0), valid: [...col.valid] });
+    exact.push(isNumeric(col) && !holdsLong(col));
+    columns.push(exact.at(-1) ? extractNumeric(col) : { values: col.values.map(() => 0), valid: [...col.valid] });
   }
   const refs = [...parsed0.columnRefs];
   const colIndex = (node: MathNode): number | null => {
@@ -177,17 +179,19 @@ export function prepareExpression(
     }
     if (n.type === "FunctionNode" && n.fn?.name === "ismissing" && n.args?.length === 1) {
       const i = colIndex(n.args[0]!);
-      if (i !== null && !isNumeric(refCols[i]!)) {
+      if (i !== null && !exact[i]) {
         const col = refCols[i]!;
         return derive(`ismissing([${col.meta.name}])`, { values: col.valid.map((v) => (v ? 0 : 1)), valid: col.valid.map(() => true) });
       }
     }
     return node;
   });
-  // Any other use of a non-numeric column is an error.
+  // Any other use of a non-numeric column, or of numbers that would be rounded, is an error.
   ast.traverse((node: MathNode) => {
     const i = colIndex(node);
-    if (i !== null && i < refCols.length && !isNumeric(refCols[i]!)) {
+    if (i !== null && i < refCols.length && !exact[i]) {
+      const name = refCols[i]!.meta.name;
+      if (isNumeric(refCols[i]!)) throw new Error(`Column [${name}] holds whole numbers of more than 15 digits, which a formula would round. To find one of them, write it between quotes: [${name}] == "1234567890123456789". To calculate with rounded numbers, cast the column to Float first.`);
       throw new Error(
         `Column [${refCols[i]!.meta.name}] has type ${refCols[i]!.meta.storedType}; use it only in [col] == "text", [col] != "text" or ismissing([col]) — other expression inputs must be numeric (Float/Integer/Boolean).`,
       );

@@ -3,7 +3,7 @@
  * Mean / sample std / type-7 quantiles via Wasm; skewness is adjusted Fisher-Pearson.
  */
 
-import type { CanonicalDataset, ColumnData } from "../dataset/types";
+import { holdsLong, isLong, type CanonicalDataset, type ColumnData } from "../dataset/types";
 import type { EngineExports } from "../engine/types";
 import { quantileType7 } from "../engine/api";
 import { alloc, readI32, writeF64 } from "../engine/memory";
@@ -59,6 +59,14 @@ function modeOf(sorted: number[]): { mode: number | null; modeCount: number; uni
   return { mode, modeCount: best, uniqueCount: unique };
 }
 
+/** The same for whole numbers that a decimal number would round: compared digit by digit. */
+function modeOfLong(col: ColumnData): { mode: number | string; modeCount: number; uniqueCount: number } {
+  const counts = new Map<bigint, number>();
+  (col.values as bigint[]).forEach((v, i) => col.valid[i] && counts.set(v, (counts.get(v) ?? 0) + 1));
+  const [mode, modeCount] = [...counts].reduce((a, b) => (b[1] > a[1] || (b[1] === a[1] && b[0] < a[0]) ? b : a));
+  return { mode: isLong(mode) ? String(mode) : Number(mode), modeCount, uniqueCount: counts.size };
+}
+
 export function profileNumericColumn(
   exports: EngineExports,
   col: ColumnData,
@@ -97,7 +105,7 @@ export function profileNumericColumn(
   const q3 = quantileType7(exports, sorted, 0.75);
   const max = quantileType7(exports, sorted, 1);
   const moments = describeMoments(exports, finite);
-  const m = modeOf(sorted);
+  const m = holdsLong(col) ? modeOfLong(col) : modeOf(sorted);
   return {
     columnName: col.meta.name,
     count,

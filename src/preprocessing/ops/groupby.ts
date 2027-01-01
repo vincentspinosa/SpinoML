@@ -151,13 +151,15 @@ export async function groupByAggregate(
       continue;
     }
 
-    if (agg.op === "first" || agg.op === "last" || agg.op === "mode") {
-      // Keep the source type (pandas first / last / mode skip missing values).
+    const ofWhole = (agg.op === "min" || agg.op === "max") && src.meta.storedType === "Integer";
+    if (agg.op === "first" || agg.op === "last" || agg.op === "mode" || ofWhole) {
+      // One of the values, in the type of the column (as pandas, which skips the missing ones too): a whole number keeps all its digits.
       const col = emptyColumnLike({ ...src.meta, id: `ga_${outCols.length}`, name, identifierLike: false }, n);
       for (let gi = 0; gi < n; gi++) {
         const rows = groups.get(orderedKeys[gi]!)!.filter((r) => src.valid[r]);
         if (!rows.length) continue;
         let pick = agg.op === "first" ? rows[0]! : rows[rows.length - 1]!;
+        if (ofWhole) pick = rows.reduce((a, b) => ((agg.op === "min" ? src.values[b]! < src.values[a]! : src.values[b]! > src.values[a]!) ? b : a));
         if (agg.op === "mode") {
           const cnt = new Map<string, { n: number; row: number }>();
           for (const r of rows) {
@@ -169,13 +171,13 @@ export async function groupByAggregate(
           // Ties → the smallest value, as pandas (Series.mode() is sorted): numbers by value, text by
           // code point, booleans false < true, datetimes by instant (comparing the text of numbers is wrong:
           // "-1" < "-2").
-          const ord = (r: number): number | string => {
+          const ord = (r: number): number | bigint | string => {
             const v = src.values[r] as unknown;
-            return typeof v === "bigint" || typeof v === "number" ? Number(v) : typeof v === "boolean" ? (v ? 1 : 0) : v && typeof v === "object" && "epochMs" in v ? (v as { epochMs: number }).epochMs : String(v);
+            return typeof v === "bigint" || typeof v === "number" ? v : typeof v === "boolean" ? (v ? 1 : 0) : v && typeof v === "object" && "epochMs" in v ? (v as { epochMs: number }).epochMs : String(v);
           };
           const less = (a: number, b: number): boolean => {
             const x = ord(a), y = ord(b);
-            return typeof x === "number" && typeof y === "number" ? x < y : String(x) < String(y);
+            return typeof x === "string" || typeof y === "string" ? String(x) < String(y) : x < y;
           };
           let best: { key: string; n: number; row: number } | null = null;
           for (const [key, e] of cnt) {

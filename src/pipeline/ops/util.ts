@@ -1,7 +1,7 @@
 /** Helpers shared by operation implementations (no numerics here — those stay in Wasm). */
 import { alloc } from "../../engine/memory";
 import { createDataset } from "../../dataset/canonical";
-import type { CanonicalDataset, ColumnData, ColumnMeta, StoredColumnType } from "../../dataset/types";
+import { isLong, longNumbers, type CanonicalDataset, type ColumnData, type ColumnMeta, type StoredColumnType } from "../../dataset/types";
 import type { ColumnSchema, DatasetSchema } from "../schema";
 
 export class OpError extends Error {
@@ -10,8 +10,6 @@ export class OpError extends Error {
     this.name = "OpError";
   }
 }
-
-const EXACT_INT = 2 ** 53;
 
 /** Numeric view of a column (Integer/Float/Boolean); missing → value 0, valid false. */
 export function numericOf(col: ColumnData): { values: number[]; valid: boolean[] } {
@@ -27,9 +25,7 @@ export function numericOf(col: ColumnData): { values: number[]; valid: boolean[]
     }
     const v = col.values[i];
     if (typeof v === "bigint") {
-      if (v > BigInt(EXACT_INT) || v < -BigInt(EXACT_INT)) {
-        throw new OpError(`Integer column "${col.meta.name}" exceeds the exact float range.`);
-      }
+      if (isLong(v)) throw new OpError(longNumbers(col.meta.name));
       values[i] = Number(v);
     } else if (typeof v === "boolean") values[i] = v ? 1 : 0;
     else values[i] = v as number;

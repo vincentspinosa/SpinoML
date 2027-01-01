@@ -52,11 +52,11 @@ export function timeOf(ds: CanonicalDataset, roles: RoleMap, given?: string | nu
 
 /** The rows go back in time (inside each group, with `group`): a step that reads the row before would read another one. */
 export function outOfOrder(time: ColumnData, group: ColumnData | null): boolean {
-  const last = new Map<string, number | string>();
+  const last = new Map<string, number | bigint | string>();
   return time.valid.some((ok, i) => {
     if (!ok) return false;
     const v = time.values[i]!;
-    const at = typeof v === "object" ? v.epochMs : typeof v === "string" ? v : Number(v);
+    const at = typeof v === "object" ? v.epochMs : typeof v === "boolean" ? Number(v) : v;
     const g = group ? cellKey(group, i) : "";
     const before = last.get(g);
     last.set(g, at);

@@ -429,10 +429,10 @@ export function splitTemporal(
   };
 }
 
-function timeValue(col: ColumnData, row: number): number {
+/** A cell of a time column, to be compared with `<` and `>` (a whole number as it is: a decimal number would round a long one). */
+export function timeValue(col: ColumnData, row: number): number | bigint {
   const v = col.values[row];
-  if (typeof v === "number") return v;
-  if (typeof v === "bigint") return Number(v);
+  if (typeof v === "number" || typeof v === "bigint") return v;
   if (typeof v === "string") return Date.parse(v);
   return (v as { epochMs: number }).epochMs;
 }

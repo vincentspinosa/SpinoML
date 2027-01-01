@@ -1,5 +1,5 @@
 /** Structure operations: columns, types, rows, expressions. */
-import type { ColumnData, StoredColumnType } from "../../dataset/types";
+import { isLong, type ColumnData, type StoredColumnType } from "../../dataset/types";
 import { cellText } from "../../dataset/datetime-text";
 import { compareCodePoints } from "../../preprocessing/ops/helpers";
 import { evaluateExpression, FORMULA_FUNCTIONS, formulaProblem, prepareExpression } from "../../preprocessing/expression";
@@ -102,8 +102,9 @@ function castColumn(c: ColumnData, to: StoredColumnType): { col: ColumnData; fai
     });
     return { col: { meta, values, valid }, failures };
   }
+  if (to === "Integer" && c.meta.storedType === "Integer") return { col: { meta, values: c.values, valid }, failures };
   const isNum = c.meta.storedType === "Float" || c.meta.storedType === "Integer" || c.meta.storedType === "Boolean";
-  const nums = isNum ? numericOf(c).values : strs.map((s) => (s.trim() === "" ? NaN : Number(s.trim())));
+  const nums = isNum ? (c.values as unknown[]).map((v) => Number(v)) : strs.map((s) => (s.trim() === "" ? NaN : Number(s.trim())));
   if (to === "Float") {
     const values = nums.map((v, i) => {
       if (!valid[i]) return 0;
@@ -117,15 +118,16 @@ function castColumn(c: ColumnData, to: StoredColumnType): { col: ColumnData; fai
     return { col: { meta, values, valid }, failures };
   }
   // Integer: exact integers only (1.5 is a failure, not a silent truncation).
-  const values: bigint[] = new Array(n);
+  const values: bigint[] = new Array(n).fill(0n);
   for (let i = 0; i < n; i++) {
-    const v = nums[i]!;
-    if (!valid[i]) values[i] = 0n;
-    else if (!Number.isInteger(v)) {
+    if (!valid[i]) continue;
+    // Digit by digit when it is written with digits only: as a decimal number, a long one would be rounded.
+    const v = /^[+-]?\d+$/.test(strs[i]!.trim()) ? BigInt(strs[i]!.trim()) : Number.isInteger(nums[i]) ? BigInt(nums[i]!) : null;
+    if (v !== null && BigInt.asIntN(64, v) === v) values[i] = v;
+    else {
       valid[i] = false;
       failures++;
-      values[i] = 0n;
-    } else values[i] = BigInt(v);
+    }
   }
   return { col: { meta, values, valid }, failures };
 }
@@ -157,6 +159,10 @@ const cast: OperationSpec = {
       replace.set(c.meta.id, r.col);
     }
     const warn = Object.entries(report).filter(([, n]) => n > 0).map(([k, n]) => `"${k}": ${n} value(s) set missing by the conversion.`);
+    for (const c of p.to === "Float" ? cols : []) {
+      const rounded = c.values.filter((v, i) => c.valid[i] && typeof v === "bigint" && isLong(v)).length;
+      if (rounded) warn.push(`"${c.meta.name}": ${rounded} whole number(s) of more than 15 digits were rounded.`);
+    }
     return { dataset: await rebuild(ds, { replace }), warnings: warn, diagnostics: { failures: report } };
   },
   schemaEffect: (schema, cols, p) => ({
@@ -179,7 +185,7 @@ const sortRowsOp: OperationSpec = {
   async apply(ds, cols, p) {
     const desc = new Set(p.descending as string[]);
     const keyCols = cols.map((c) => ({ c, asc: !desc.has("*") && !desc.has(c.meta.name), num: c.meta.storedType === "Float" || c.meta.storedType === "Integer" || c.meta.storedType === "Boolean" }));
-    const nums = keyCols.map((k) => (k.num ? numericOf(k.c).values : null));
+    const nums = keyCols.map((k) => (k.num ? (k.c.values as number[]) : null)); // bigints and booleans too: `<` compares them all, without rounding
     const strs = keyCols.map((k) => (k.num ? null : stringsOf(k.c)));
     const order = ds.rowIds.map((_, i) => i);
     order.sort((a, b) => {

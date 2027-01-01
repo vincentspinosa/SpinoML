@@ -22,8 +22,8 @@ export interface NumericProfile {
   kurtosis: number | null;
   /** Distinct finite values. */
   uniqueCount: number;
-  /** Most frequent finite value (smallest on ties, as pandas .mode()[0]). */
-  mode: number | null;
+  /** Most frequent finite value (smallest on ties, as pandas .mode()[0]). A text when it is a whole number too long for a number. */
+  mode: number | string | null;
   modeCount: number;
   /** Coefficient of variation: sample std / mean (null when mean = 0). */
   cv: number | null;

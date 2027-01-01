@@ -6,7 +6,7 @@
  * column is present.
  */
 import { subsetRows } from "../workflow/script-run";
-import type { CanonicalDataset, ColumnData } from "../dataset/types";
+import { isLong, type CanonicalDataset, type ColumnData } from "../dataset/types";
 import { cellText } from "../dataset/datetime-text";
 import type { EngineExports } from "../engine/types";
 import { applyFitted, type FittedPipeline } from "../pipeline/fitted";
@@ -48,7 +48,8 @@ export interface NewDataPrediction {
 }
 
 const cellKey = (c: ColumnData, i: number): string => cellText(c.values[i]!);
-const castLabel = (l: string, t: string | null): number | string | boolean => (t === "number" ? Number(l) : t === "boolean" ? l === "true" : l);
+/** A class in the type of the target. A whole number too long for a number stays a text, as in `rows()`. */
+const castLabel = (l: string, t: string | null): number | string | boolean => (t === "number" ? (/^-?\d+$/.test(l) && isLong(BigInt(l)) ? l : Number(l)) : t === "boolean" ? l === "true" : l);
 
 export interface PredictOptions {
   threshold?: number;

@@ -379,7 +379,7 @@ async function runExperimentScoped(ex: EngineExports, input: ExperimentInput, co
       if (isClassificationTask(task)) {
         const numeric = targetKind === "numeric" || targetCol.meta.storedType === "Boolean";
         labelType = targetKind === "numeric" ? "number" : targetCol.meta.storedType === "Boolean" ? "boolean" : "string";
-        labels = [...keys].sort((a, b) => (numeric && labelType === "number" ? Number(a) - Number(b) : a < b ? -1 : a > b ? 1 : 0));
+        labels = [...keys].sort((a, b) => (numeric && labelType === "number" && Number(a) - Number(b)) || (a < b ? -1 : a > b ? 1 : 0));
         if (labels.length < 2) throw new Error(`Target "${targetCol.meta.name}" has a single class.`);
         if (labels.length > 50) warnings.push(`The target has ${labels.length} classes: check that it is really categorical.`);
       }

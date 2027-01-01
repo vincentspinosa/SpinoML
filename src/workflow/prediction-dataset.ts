@@ -28,16 +28,13 @@ export function uniqueNames(ds: CanonicalDataset, columns: ColumnData[]): Column
 
 const all = (n: number) => Array.from({ length: n }, () => true);
 const float = (id: string, name: string, values: number[]): ColumnData => ({ meta: { id, name, storedType: "Float", identifierLike: false }, valid: values.map((v) => !Number.isNaN(v)), values: values.map((v) => (Number.isNaN(v) ? 0 : v)) });
-const integer = (id: string, name: string, values: number[]): ColumnData => ({ meta: { id, name, storedType: "Integer", identifierLike: false }, valid: all(values.length), values: values.map((v) => BigInt(v)) });
+const integer = (id: string, name: string, values: Array<number | bigint>): ColumnData => ({ meta: { id, name, storedType: "Integer", identifierLike: false }, valid: all(values.length), values: values.map((v) => BigInt(v)) });
 const bool = (id: string, name: string, values: boolean[]): ColumnData => ({ meta: { id, name, storedType: "Boolean", identifierLike: false }, valid: all(values.length), values });
 const text = (id: string, name: string, values: string[], categories = [...new Set(values)]): ColumnData => ({ meta: { id, name, storedType: "Categorical", identifierLike: false, categories }, valid: all(values.length), values });
 /** The predicted classes, with the type of the target's column (true / false, numbers, or texts), so that the two can be compared. */
 export function classColumn(id: string, name: string, labels: string[], classes: string[] | undefined, labelType: string | null | undefined): ColumnData {
   if (labelType === "boolean") return bool(id, name, labels.map((l) => l === "true"));
-  if (labelType === "number") {
-    const values = labels.map(Number);
-    return (classes ?? labels).every((l) => Number.isInteger(Number(l))) ? integer(id, name, values) : float(id, name, values);
-  }
+  if (labelType === "number") return (classes ?? labels).every((l) => /^-?\d+$/.test(l)) ? integer(id, name, labels.map(BigInt)) : float(id, name, labels.map(Number));
   return text(id, name, labels, classes);
 }
 

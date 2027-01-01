@@ -7,6 +7,7 @@
 import type { CanonicalDataset, ColumnData } from "../../dataset/types";
 import type { EngineExports } from "../../engine/types";
 import { keyPart } from "../ops/helpers";
+import { timeValue } from "./partition";
 import { fisherYatesIndices } from "./prng-shuffle";
 import {
   FACTORY_CV_FOLDS,
@@ -336,12 +337,4 @@ export function timeSeriesSplit(
     shuffle: false,
     folds,
   };
-}
-
-function timeValue(col: ColumnData, row: number): number {
-  const v = col.values[row];
-  if (typeof v === "number") return v;
-  if (typeof v === "bigint") return Number(v);
-  if (typeof v === "string") return Date.parse(v);
-  return (v as { epochMs: number }).epochMs;
 }

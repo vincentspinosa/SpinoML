@@ -77,6 +77,15 @@ export interface CanonicalDataset {
   columns: ColumnData[];
 }
 
+/** A whole number that a decimal number would round: beyond ±9,007,199,254,740,991 (16 digits). */
+export const isLong = (v: bigint): boolean => !Number.isSafeInteger(Number(v));
+
+export const holdsLong = (c: ColumnData): boolean => c.meta.storedType === "Integer" && c.values.some((v, i) => c.valid[i] && typeof v === "bigint" && isLong(v));
+
+/** What to do with a column of such numbers, for an operation that calculates with decimal numbers. */
+export const longNumbers = (column: string): string =>
+  `Column "${column}" holds whole numbers of more than 15 digits, which a calculation would round. For identifiers, cast the column to Text; to accept the rounding, cast it to Float.`;
+
 export function formatRowId(indexFromZero: number): string {
   const n = indexFromZero + 1;
   return `r${String(n).padStart(9, "0")}`;
