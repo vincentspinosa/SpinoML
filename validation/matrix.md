@@ -1,6 +1,6 @@
 # Traceability matrix
 
-Generated 2027-01-01T03:24:37.348Z (SpinoML 1.0.1) by `npm run accuracy`. Do not edit: see "Proving scientific accuracy" in README.md.
+Generated 2027-01-01T15:38:12.356Z (SpinoML 1.0.2) by `npm run accuracy`. Do not edit: see "Proving scientific accuracy" in README.md.
 
 Status counts: verified 279.
 
@@ -135,7 +135,7 @@ Status counts: verified 279.
 | isolation_forest | Isolation Forest (`isolation_forest`) | sklearn.ensemble.IsolationForest | verified | 13 | 1 | n/a | 8.5e-1 |
 | kmeans | K-Means (`kmeans`) | sklearn.cluster.KMeans(algorithm='lloyd') | verified | 27 | 4 | n/a | 6.0e-6 |
 | lasso | Lasso (`lasso`) | sklearn.linear_model.Lasso | verified | 25 | 8 | n/a | 3.2e-7 |
-| linear_regression | Linear regression (OLS) (`linear_regression`) | sklearn.linear_model.LinearRegression | verified | 18 | 5 | n/a | 2.4e-4 |
+| linear_regression | Linear regression (OLS) (`linear_regression`) | sklearn.linear_model.LinearRegression | verified | 18 | 5 | n/a | 2.1e-4 |
 | logistic_regression | Logistic regression (`logistic_regression`) | sklearn.linear_model.LogisticRegression; statsmodels Logit (inference) | verified | 48 | 12 | n/a | 4.3e-1 |
 | mlp-activation | Activation elu (value and derivative) (`mlp-activation.elu`) | torch.nn.functional + torch.autograd | verified | 12 | 1 | 1 | 1.1e-4 |
 | mlp-activation | Activation gelu (value and derivative) (`mlp-activation.gelu`) | torch.nn.functional + torch.autograd | verified | 12 | 1 | 1 | 1.4e-3 |
@@ -209,8 +209,8 @@ Status counts: verified 279.
 | protocol | Evaluation protocol train_val_test (`protocol.train_val_test`) | sklearn.model_selection.train_test_split (twice) | verified | 11 | 1 | n/a | — |
 | random_forest_classifier | Random forest (classification) (`random_forest_classifier`) | sklearn.ensemble.RandomForestClassifier | verified | 39 | 6 | n/a | 2.2e-7 |
 | random_forest_regressor | Random forest (regression) (`random_forest_regressor`) | sklearn.ensemble.RandomForestRegressor | verified | 32 | 7 | n/a | 1.2e-6 |
-| ridge | Ridge regression (`ridge`) | sklearn.linear_model.Ridge(solver='svd') | verified | 25 | 6 | n/a | 2.5e-4 |
-| search | Grid search (`search.grid`) | sklearn.model_selection.GridSearchCV | verified | 11 | 1 | n/a | 7.2e-7 |
+| ridge | Ridge regression (`ridge`) | sklearn.linear_model.Ridge(solver='svd') | verified | 25 | 6 | n/a | 2.1e-4 |
+| search | Grid search (`search.grid`) | sklearn.model_selection.GridSearchCV | verified | 11 | 1 | n/a | 6.8e-7 |
 | search | Random search (`search.random`) | sklearn.model_selection.RandomizedSearchCV | verified | 11 | 1 | n/a | 2.2e-7 |
 | tree-criterion | Tree criterion absolute_error (`tree-criterion.absolute_error`) | sklearn.tree (impurity) | verified | 12 | 1 | 1 | 1.3e-3 |
 | tree-criterion | Tree criterion entropy (`tree-criterion.entropy`) | sklearn.tree (impurity) | verified | 13 | 2 | 1 | 3.8e-4 |
@@ -287,17 +287,17 @@ Status counts: verified 279.
 | grouped_bars | Grouped / stacked bars (`grouped_bars`) | — | verified | 11 | 1 | n/a | — |
 | hexbin | Hexagonal binning (`hexbin`) | — | verified | 13 | 3 | n/a | 1.8e-3 |
 | histogram | Histogram (`histogram`) | — | verified | 19 | 6 | n/a | 0.0e+0 |
-| importances | Feature importances (`importances`) | — | verified | 13 | 3 | n/a | 3.1e-6 |
-| learning_curve | Learning curve (`learning_curve`) | — | verified | 12 | 2 | n/a | 7.1e-6 |
+| importances | Feature importances (`importances`) | — | verified | 13 | 3 | n/a | 1.7e-6 |
+| learning_curve | Learning curve (`learning_curve`) | — | verified | 12 | 2 | n/a | 3.6e-6 |
 | line | Line / run-sequence plot (`line`) | — | verified | 12 | 2 | n/a | 0.0e+0 |
 | loss_curve | Training loss curve (`loss_curve`) | — | verified | 11 | 1 | n/a | 1.3e-6 |
-| metric_bars | Metrics (train vs test) (`metric_bars`) | — | verified | 11 | 1 | n/a | 3.2e-6 |
+| metric_bars | Metrics (train vs test) (`metric_bars`) | — | verified | 11 | 1 | n/a | 1.8e-6 |
 | missing_bars | Missing values by column (`missing_bars`) | — | verified | 13 | 3 | n/a | — |
 | pdp_ice | Partial dependence and ICE (`pdp_ice`) | — | verified | 14 | 4 | n/a | 2.5e-6 |
 | pred_vs_actual | Predicted vs actual (`pred_vs_actual`) | — | verified | 13 | 3 | n/a | 0.0e+0 |
 | pr | Precision–recall curve (`pr`) | — | verified | 14 | 3 | n/a | 1.8e-3 |
 | reliability | Reliability diagram (calibration) (`reliability`) | — | verified | 16 | 4 | n/a | 5.8e-4 |
-| residuals_vs_fitted | Residuals vs fitted (`residuals_vs_fitted`) | — | verified | 13 | 3 | n/a | 6.1e-4 |
+| residuals_vs_fitted | Residuals vs fitted (`residuals_vs_fitted`) | — | verified | 13 | 3 | n/a | 4.7e-4 |
 | roc | ROC curve (`roc`) | — | verified | 14 | 3 | n/a | 1.1e-4 |
 | scatter_trend | Scatter with colour, size and trend (`scatter_trend`) | — | verified | 12 | 2 | n/a | 2.2e-4 |
 | silhouette | Silhouette plot (`silhouette`) | — | verified | 11 | 1 | n/a | 2.1e-3 |

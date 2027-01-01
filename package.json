@@ -1,6 +1,6 @@
 {
   "name": "spinoml-repository",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "description": "SpinoML: source code of the npm package, of its accuracy tests and of its website",
   "license": "MIT",

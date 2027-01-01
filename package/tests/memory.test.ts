@@ -91,10 +91,22 @@ describe("the worker threads forget the data that the program no longer uses", (
     setInterval(() => {}, 1000);
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     const settle = async () => { for (let i = 0; i < 5; i++) { gc(); await wait(30); } };
+    // The objects of a thread, from its heap snapshot. Node.js 22.12 gives it by events only, and has no worker.getHeapStatistics.
+    const sizeOf = async (w) => {
+      const stream = (await w.getHeapSnapshot()).setEncoding("utf8");
+      let text = "";
+      stream.on("data", (part) => { text += part; });
+      await new Promise((r) => stream.on("end", r));
+      const { snapshot, nodes } = JSON.parse(text);
+      const fields = snapshot.meta.node_fields;
+      let bytes = 0;
+      for (let i = fields.indexOf("self_size"); i < nodes.length; i += fields.length) bytes += nodes[i];
+      return bytes;
+    };
     const threads = async () => {
       await settle();
       let bytes = 0;
-      for (const w of all) { for await (const _ of await w.getHeapSnapshot()); bytes += (await w.getHeapStatistics()).used_heap_size; }
+      for (const w of all) bytes += await sizeOf(w);
       return bytes / 1048576;
     };
     const text = (await import("node:fs")).readFileSync(file, "utf8").split("\\n").slice(0, 30001).join("\\n") + "\\n";

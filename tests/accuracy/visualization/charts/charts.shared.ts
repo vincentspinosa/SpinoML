@@ -23,7 +23,7 @@ export async function dataset(src: Src): Promise<CanonicalDataset> {
   const r = await importCsvBytes(new TextEncoder().encode(text), {}, { datasetId: src.corpus, raggedPolicy: "reject", idColumnPolicy: "do_not_delete" });
   if (!r.ok) throw new Error(r.errors.join("; "));
   const ds = r.commit.dataset;
-  if (src.miss) ds.columns.forEach((c, j) => { if (c.meta.storedType === "Float") c.valid.forEach((_, i) => { if ((i + 3 * j) % src.miss! === 0) c.valid[i] = false; }); });
+  if (src.miss) ds.columns.forEach((c, j) => { if (c.meta.storedType === "Float") c.valid = c.valid.map((ok, i) => ok && (i + 3 * j) % src.miss! !== 0); });
   cache.set(key, ds);
   return ds;
 }

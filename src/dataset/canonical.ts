@@ -5,8 +5,10 @@ import {
   formatRowId,
 } from "./types";
 
-/** How many values of a list are written at once. */
+/** How many values are written at once. */
 const PIECE = 8192;
+
+const written = (values: readonly unknown[]): unknown[] => values.map((v) => (typeof v === "bigint" ? v.toString() : v));
 
 /**
  * The text that a fingerprint is made from, by pieces: the JSON of the dataset (columns as stored, row ids
@@ -16,10 +18,15 @@ function* fingerprintText(ds: Omit<CanonicalDataset, "fingerprint">): Generator<
   function* list(values: readonly unknown[]): Generator<string> {
     yield "[";
     for (let i = 0; i < values.length; i += PIECE) {
-      const piece = values.slice(i, i + PIECE).map((v) => (typeof v === "bigint" ? v.toString() : v));
-      yield (i ? "," : "") + JSON.stringify(piece).slice(1, -1);
+      yield (i ? "," : "") + JSON.stringify(written(values.slice(i, i + PIECE))).slice(1, -1);
     }
     yield "]";
+  }
+  if (ds.rowIds.length * (ds.columns.length + 1) <= PIECE) {
+    // A few rows, as in most predictions: the same text in one piece, which is faster.
+    const columns = ds.columns.map((c) => ({ meta: c.meta, valid: c.valid, values: written(c.values) }));
+    yield JSON.stringify({ id: ds.id, version: ds.version, parentFingerprint: ds.parentFingerprint, rowIds: ds.rowIds, rowProvenance: ds.rowProvenance ?? null, columns });
+    return;
   }
   yield `{"id":${JSON.stringify(ds.id)},"version":${JSON.stringify(ds.version)},"parentFingerprint":${JSON.stringify(ds.parentFingerprint)},"rowIds":`;
   yield* list(ds.rowIds);

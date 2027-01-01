@@ -1,6 +1,7 @@
 # Every push and pull request: only what the tests of the maintainer's computer cannot show. The package, compiled
 # from a clean copy of the repository, on Linux with the oldest Node.js supported, and on Windows: files, paths and
-# worker threads. The calculations are the same on every system (WebAssembly), and are not tested again here.
+# worker threads. The calculations are the same on every system (WebAssembly), and are not tested again here: one quick
+# check proves that the engine gives the published results, bit for bit.
 name: Tests
 
 on:
@@ -35,3 +36,4 @@ jobs:
       - run: npm run asbuild
       # The comparisons with scikit-learn need Python: they are run on the maintainer's computer.
       - run: npm run package:test -- --exclude tests/whole-chain.test.ts --exclude tests/inference.test.ts
+      - run: npm run accuracy:platforms

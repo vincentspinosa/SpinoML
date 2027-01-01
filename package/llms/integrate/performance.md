@@ -45,15 +45,15 @@ As an order of magnitude, on a small Linux virtual machine, one row takes less t
 
 ### Memory
 
-SpinoML keeps the data in memory. With the default settings, count on 25 million values (rows × columns), and on 10 million for **fixData**. These tables were measured on a computer with 8 GB of memory:
+SpinoML keeps the data in memory. With the default settings, count on 25 million values (rows × columns), and on 10 million for **fixData**. These tables were measured on a Mac with 8 GB of memory:
 
-| What was done | Table |
-|---|---|
-| Read a CSV file | 5 million rows, 10 columns |
-| Prepare the data with a script, then train a linear or a logistic regression | 2.5 million rows, 10 columns |
-| Train a linear regression on many columns | 250,000 rows, 100 columns |
-| Repair the data with **fixData** | 1 million rows, 10 columns |
-| Train a random forest of 100 trees without **maxDepth**, and save it | 400,000 rows, 10 columns |
+| What was done | Table | Time: reading + the rest |
+|---|---|---|
+| Read a CSV file | 5 million rows, 10 columns | 2 min 30 s |
+| Prepare the data with a script, then train a linear or a logistic regression | 2.5 million rows, 10 columns | 50 s + 1 min |
+| Train a linear regression on many columns | 250,000 rows, 100 columns | 1 min 20 s + 22 s |
+| Repair the data with **fixData** | 1 million rows, 10 columns | 20 s + 1 min 45 s |
+| Train a random forest of 100 trees without **maxDepth**, and save it | 400,000 rows, 10 columns | 8 s + 2 min 25 s |
 
 `npm run limits`, in the [repository](https://github.com/vincentspinosa/SpinoML), tries the same tables on your computer.
 

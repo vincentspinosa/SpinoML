@@ -1,6 +1,6 @@
 /**
  * SpinoML scientific engine entry (AssemblyScript → Wasm).
- * Engine identity: spinoml-wasm-cpu 1.0.1 / AssemblyScript 0.28.21
+ * Engine identity: spinoml-wasm-cpu 1.0.2 / AssemblyScript 0.28.21
  *
  * All numerical computation lives here. TypeScript must not provide a
  * numerical fallback.
@@ -214,7 +214,7 @@ export function engineMinor(): i32 {
   return 0;
 }
 export function enginePatch(): i32 {
-  return 1;
+  return 2;
 }
 export function simdEnabled(): i32 {
   return 0;

@@ -43,7 +43,7 @@ function data(rows: number, more: Partial<CanonicalDataset> = {}): Omit<Canonica
 describe("the fingerprint by pieces", () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it.each([0, 1, 2, 8191, 8192, 8193, 16384, 20000])("%i rows, with every type of column: the one of the whole text", async (rows) => {
+  it.each([0, 1, 2, 1024, 1025, 8191, 8192, 8193, 16384, 20000])("%i rows, with every type of column: the one of the whole text", async (rows) => {
     const ds = data(rows);
     expect(await fingerprintDataset(ds)).toBe(atOnce(ds));
   });

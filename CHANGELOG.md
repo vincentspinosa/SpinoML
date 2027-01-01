@@ -2,6 +2,57 @@
 
 What changed in each version of the npm package `spinoml`.
 
+## 1.0.2 (1 January 2027)
+
+**Larger tables, and a clear error when the memory is not enough.** With the default settings, count on 25 million values, for example 2.5 million rows and 10 columns: [what fits, and how to go further](https://spinoml.com/#/docs/integrate/performance).
+
+```bash
+npm install spinoml@latest
+```
+
+Nothing was renamed or removed, and the models, scripts and charts saved with 1.0.0 and 1.0.1 still open.
+
+### Corrected: large tables
+
+- **More than about 120,000 rows.** `fixData` failed, and so did the loading of a file that needs fixing ("Maximum call stack size exceeded").
+- **`KMeans` with a target** failed for many sizes above 23,000 rows. With exactly 32,768 rows, or a multiple of it, the score `ari` was wrong.
+- **Large random forests** could be trained, but not saved ("Invalid string length"). Their files now take half the space, and a model that is still too large gives a clear error.
+- **A CSV file of more than 512 MB** gave an error about its encoding. The error now says that the file is too large.
+
+### New: a clear error when the memory is not enough
+
+Until now, Node.js stopped the whole program. Reading, repairing, preparing, training, predicting and exporting now throw a [`MemoryLimitError`](https://spinoml.com/#/docs/spinoml/errors/MemoryLimitError), which your program can catch. It says how much memory is needed, and how to give it:
+
+```
+The dataset 'sales.csv' requires about 9.6 GB of memory, exceeding the 4.0 GB available. Start Node.js with more memory: node --max-old-space-size=12000 app.js
+```
+
+Node.js can still stop a program whose own data fill the memory.
+
+### Less memory
+
+- **Your data** take about 3 times less memory once they are read.
+- **Reading:** a file of more than 5 MB is read in its own thread, which can use up to half of the memory of the computer. Your program keeps answering meanwhile.
+- **The worker threads** forget the datasets that your program no longer uses.
+- **Trainings** need much less, for example:
+
+| Training | 1.0.1 | 1.0.2 |
+|---|---|---|
+| Linear regression, 256,000 rows and 8 columns | 329 MB | 84 MB |
+| Random forest, 64,000 rows and 8 columns | 939 MB | 150 MB |
+| Random forest with `maxDepth: 10`, 50,000 rows and 10 columns | 511 MB | 20 MB |
+
+### Faster
+
+- **Linear regression and `Ridge` with many columns:** 22 seconds instead of 458, for 250,000 rows and 100 columns on a Mac.
+- **The checks of the data before each training:** a `Lasso` on 256,000 rows and 8 columns takes 0.9 second instead of 2.4.
+- **Predictions of one row at a time** take about 15% less time.
+
+### To know when you update
+
+- The numbers of a linear regression or of `Ridge` can differ from those of 1.0.1 after about the 12th digit. The other models give the same numbers.
+- A model file of more than 1 MB is now written without line breaks. Its content is the same.
+
 ## 1.0.1 (1 January 2027)
 
 **Please update:** this version corrects errors of 1.0.0 that could give wrong results without a message.

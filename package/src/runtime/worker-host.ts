@@ -56,7 +56,8 @@ function hasRoom(id: number, bytes: number): Promise<boolean> {
 async function handle(msg: ToWorker): Promise<void> {
   if (msg.type === "room") return;
   if (msg.type === "dataset") {
-    datasets.set(msg.dataset.fingerprint, unpacker()(msg.dataset));
+    const ds = "plain" in msg.dataset ? msg.dataset.plain : unpacker()(msg.dataset);
+    datasets.set(ds.fingerprint, ds);
     return;
   }
   if (msg.type === "shared") {

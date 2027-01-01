@@ -3,6 +3,7 @@
  * fingerprint, `JOBS[kind](ex, payload, ctx)`, progress messages — with a shared cancel flag (an Int32Array on
  * a SharedArrayBuffer, so that a cancel is seen even while the job's code runs without yielding).
  */
+import type { CanonicalDataset } from "../../../src/dataset/types";
 import type { PackedDataset } from "../../../src/workers/dataset-pack";
 import type { JobProgress } from "../../../src/workers/jobs";
 
@@ -18,7 +19,7 @@ export interface WorkerStart {
 }
 
 export type ToWorker =
-  | { type: "dataset"; dataset: PackedDataset }
+  | { type: "dataset"; dataset: PackedDataset | { plain: CanonicalDataset } }
   | { type: "dropDatasets"; keep: string[] }
   | { type: "shared"; key: string; value: unknown }
   | { type: "dropShared"; keys: string[] }

@@ -75,6 +75,8 @@ export interface SubmitOptions {
 /** What a worker keeps: the last datasets and models it used. */
 const KEPT_DATASETS = 8;
 const KEPT_MODELS = 8;
+/** A dataset of so few cells, as in most predictions, is sent as it is: the compact form would take longer to make. */
+const FEW_CELLS = 8192;
 /** A worker whose engine holds more memory than this after a job is replaced (Wasm memory never shrinks). */
 const MAX_IDLE_ENGINE_BYTES = 256 * 1024 * 1024;
 
@@ -354,7 +356,7 @@ export class Pool {
         slot.sent.add(fp);
         continue;
       }
-      slot.worker.postMessage({ type: "dataset", dataset: packer()(ds) } satisfies ToWorker);
+      slot.worker.postMessage({ type: "dataset", dataset: ds.rowIds.length * ds.columns.length <= FEW_CELLS ? { plain: ds } : packer()(ds) } satisfies ToWorker);
       slot.sent.add(fp);
       this.stats.datasetsSent++;
     }

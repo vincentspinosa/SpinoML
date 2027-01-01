@@ -653,6 +653,7 @@ body[data-theme="dark"] .site-footer { --color-black: var(--chart-ink); --color-
   .docs-menu { display: none; position: static; max-height: none; }
   .docs-page.drawer-open .docs-menu { display: block; }
 }
+.docs-table { margin-bottom: 1rem; }
 .docs-table th, .docs-table td { text-align: left; vertical-align: top; }
 
 /* Information banner: sticky at the bottom; the page moves up while it shows. */

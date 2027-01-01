@@ -1,7 +1,7 @@
 /** Host-side view of the SpinoML Wasm engine exports. */
 
-export const ENGINE_ID = "spinoml-wasm-cpu 1.0.1 / AssemblyScript 0.28.21";
-export const VERSION = "1.0.1";
+export const ENGINE_ID = "spinoml-wasm-cpu 1.0.2 / AssemblyScript 0.28.21";
+export const VERSION = "1.0.2";
 
 export const STREAM = {
   split: 0,
