@@ -65,6 +65,16 @@ describe("Dataset.load", () => {
     expect(many.map((d) => d.name)).toEqual(["04-crlf.csv", "05-quoted.csv"]);
   });
 
+  it("reads the accents of a file of more than 1 MB, wherever its first megabyte ends", async () => {
+    const dir = tmpDir("accents");
+    const line = "Hélène,1\n"; // 11 bytes: with 11 names of column, each one letter longer, the megabyte ends at every place of the line
+    for (let letters = 1; letters <= 11; letters++) {
+      const name = "n".repeat(letters);
+      const d = await Dataset.load(writeFile(dir, "accents.csv", `${name},x\n${line.repeat(96_000)}`));
+      expect([d.nRows, d.rows([0, 95_999]).map((r) => r[name])], name).toEqual([96_000, ["Hélène", "Hélène"]]);
+    }
+  });
+
   it("refuses what cannot be read", async () => {
     await expect(Dataset.load(path.join(edgeDir, "no-such.csv"))).rejects.toBeInstanceOf(FileError);
     await expect(Dataset.load(path.join(edgeDir, "03e-latin1.csv"), { encoding: "utf-8" })).rejects.toBeInstanceOf(EncodingError);

@@ -176,7 +176,10 @@ export function detectEncoding(bytes: Uint8Array): {
   if (bom) {
     return { value: bom, confidence: 1, evidence: `The file starts with a ${bom} byte-order mark.` };
   }
-  const sample = bytes.subarray(0, 1 << 20);
+  // At most the first megabyte, cut between two characters: in UTF-8, the bytes 10xxxxxx continue the one before them.
+  let end = Math.min(bytes.length, 1 << 20);
+  while (end < bytes.length && (bytes[end]! & 0xc0) === 0x80) end++;
+  const sample = bytes.subarray(0, end);
   // UTF-16 without a byte-order mark: ASCII text has a zero byte in every other position.
   const probe = sample.subarray(0, Math.min(sample.length, 4096) & ~1);
   if (probe.length >= 8) {
@@ -205,18 +208,9 @@ export function detectEncoding(bytes: Uint8Array): {
         : "The bytes form valid UTF-8 (multi-byte characters decode without error).",
     };
   } catch {
-    let offset = 0;
-    // Locate the first invalid sequence for the evidence text.
-    for (let lo = 0, hi = sample.length; lo < hi; ) {
-      const mid = (lo + hi) >> 1;
-      try {
-        new TextDecoder("utf-8", { fatal: true }).decode(sample.subarray(0, mid));
-        lo = mid + 1;
-        offset = mid;
-      } catch {
-        hi = mid;
-      }
-    }
+    // Where the first invalid sequence starts, for the evidence text: each one is decoded as U+FFFD.
+    const text = new TextDecoder("utf-8").decode(sample);
+    const offset = new TextEncoder().encode(text.slice(0, text.indexOf("\uFFFD"))).length;
     return {
       value: "windows-1252",
       confidence: 0.6,

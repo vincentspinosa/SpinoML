@@ -129,4 +129,30 @@ describe("encoding auto", () => {
     expect(d.confidence).toBeLessThan(1);
     expect(d.evidence).toMatch(/offset 3/);
   });
+
+  it("a file of more than 1 MB: the first megabyte, the part that is looked at, can end inside a character", async () => {
+    const { detectEncoding } = await import("../../src/preprocessing/import/encoding");
+    const MB = 1 << 20;
+    /** "aaaa…", with these bytes at this place. */
+    const file = (bytes: Uint8Array, at: number) => {
+      const f = new Uint8Array(MB + 100).fill(0x61);
+      f.set(bytes, at);
+      return f;
+    };
+    for (const character of ["é", "日", "😀"]) {
+      const bytes = new TextEncoder().encode(character);
+      for (let before = 0; before <= bytes.length; before++) expect(detectEncoding(file(bytes, MB - before)).value, `${character}, ${before} byte(s) before the cut`).toBe("utf-8");
+    }
+    // The "é" of Windows-1252 is one byte: nothing continues it, so it isn't UTF-8.
+    expect(detectEncoding(file(new Uint8Array([0xe9]), MB - 1)).value).toBe("windows-1252");
+  });
+
+  it("the place of the first wrong byte, whatever the characters before it", async () => {
+    const { detectEncoding } = await import("../../src/preprocessing/import/encoding");
+    for (let n = 1; n <= 9; n++) {
+      const d = detectEncoding(new Uint8Array([...new TextEncoder().encode("é".repeat(n)), 0xff, 0x61]));
+      expect(d.value).toBe("windows-1252");
+      expect(d.evidence, `after ${n} accented letter(s)`).toContain(`offset ${2 * n})`);
+    }
+  });
 });
