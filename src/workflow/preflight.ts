@@ -3,6 +3,7 @@
  * fit (blockers), the problems of the dataset, and the memory note.
  */
 import type { CanonicalDataset, ColumnData } from "../dataset/types";
+import { cellText } from "../dataset/datetime-text";
 import type { EngineExports } from "../engine/types";
 import type { AlgorithmSpec } from "../models/registry";
 import { datasetSize, WARN_BYTES, WARN_CELLS } from "../dataset/memory";
@@ -69,7 +70,7 @@ export function targetProblems(ds: CanonicalDataset, target: string | null): Dat
   if (missing) out.push({ id: "target-missing", text: t("data.targetMissing", { name: col.meta.name, n: missing }) });
   const seen = new Set<string>();
   col.values.forEach((v, i) => {
-    if (col.valid[i] && seen.size < 2) seen.add(String(v));
+    if (col.valid[i] && seen.size < 2) seen.add(cellText(v));
   });
   if (seen.size === 1) out.push({ id: "target-single", text: t("data.targetSingle", { name: col.meta.name }) });
   return out;

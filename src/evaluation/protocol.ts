@@ -5,6 +5,7 @@
  * part. Baselines are scored on the same splits.
  */
 import type { CanonicalDataset, ColumnData } from "../dataset/types";
+import { cellText } from "../dataset/datetime-text";
 import type { EngineExports } from "../engine/types";
 import type { ParamValues } from "../core/params";
 import { serializeParams } from "../core/params";
@@ -207,10 +208,7 @@ function columnOfRole(ds: CanonicalDataset, roles: RoleMap, role: string): Colum
   return cols[0] ?? null;
 }
 
-const cellKey = (c: ColumnData, i: number): string => {
-  const v = c.values[i];
-  return typeof v === "object" && v !== null ? String((v as { epochMs: number }).epochMs) : String(v);
-};
+const cellKey = (c: ColumnData, i: number): string => cellText(c.values[i]!);
 
 function planSplits(ex: EngineExports, ds: CanonicalDataset, roles: RoleMap, p: EvaluationProtocol, seed: bigint, stratifyRef: string | null): PlannedSplit[] {
   const all = ds.rowIds.map((_, i) => i);
@@ -526,7 +524,7 @@ async function runExperimentScoped(ex: EngineExports, input: ExperimentInput, co
   }
 
   const truthCol = input.truthId ? input.dataset.columns.find((c) => c.meta.id === input.truthId) : undefined;
-  const truthOf = truthCol ? new Map(input.dataset.rowIds.map((id, i) => [id, truthCol.valid[i] ? String(truthCol.values[i]) : null])) : null;
+  const truthOf = truthCol ? new Map(input.dataset.rowIds.map((id, i) => [id, truthCol.valid[i] ? cellKey(truthCol, i) : null])) : null;
   const metricsOf = (part: { X: number[]; nFeatures: number; rowIds: string[]; y?: number[] | undefined }, o: PredictOutput): MetricValues => {
     if (task === "clustering" || task === "anomaly") {
       return { ...withoutTargetMetrics(ex, task, part.X, part.nFeatures, o.predictions), ...(truthOf ? knownAnswerMetrics(ex, task, part.rowIds.map((id) => truthOf.get(id) ?? null), o) : {}) };

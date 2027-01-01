@@ -3,7 +3,7 @@
 import type { CanonicalDataset, ColumnData, StoredColumnType } from "../../dataset/types";
 import { formatRowId } from "../../dataset/types";
 
-/** Key cell for joins/group-by: missing never equals a present value; missing≠missing for joins. */
+/** What tells the cells of a column apart (a time: its instant). Missing never equals a present value. */
 export function keyPart(
   col: ColumnData,
   row: number,
@@ -11,13 +11,10 @@ export function keyPart(
   if (!col.valid[row]) return { missing: true };
   const v = col.values[row];
   if (typeof v === "bigint") return { missing: false, text: `i:${v.toString()}` };
-  if (typeof v === "number") return { missing: false, text: `f:${Object.is(v, -0) ? "-0" : String(v)}` };
+  if (typeof v === "number") return { missing: false, text: `f:${v}` };
   if (typeof v === "boolean") return { missing: false, text: `b:${v ? 1 : 0}` };
   if (typeof v === "string") return { missing: false, text: `s:${v}` };
-  return {
-    missing: false,
-    text: `d:${(v as { epochMs: number }).epochMs}:${(v as { offsetMinutes: number | null }).offsetMinutes}:${(v as { naive: boolean }).naive ? 1 : 0}`,
-  };
+  return { missing: false, text: `d:${(v as { epochMs: number }).epochMs}` };
 }
 
 export function compositeKey(

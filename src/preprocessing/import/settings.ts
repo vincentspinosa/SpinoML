@@ -7,6 +7,8 @@ import type { DateFormatId } from "./dates";
 import { FACTORY_DATE_FORMAT } from "./dates";
 import type { ImportEncoding } from "./encoding";
 import {
+  BOOLEAN_FALSE,
+  BOOLEAN_TRUE,
   FACTORY_ESCAPE,
   FACTORY_MISSING_TOKENS,
   FACTORY_QUOTE,
@@ -89,6 +91,10 @@ export const KNOWN_BOOLEAN_PAIRS: ReadonlyArray<readonly [string, string]> = [
   ["vero", "falso"],
   ["verdadero", "falso"],
 ];
+
+/** The words of a CSV file for true and false ("yes", "oui"…), in lower case: the same in a row and in a formula. */
+export const TRUE_WORDS: ReadonlySet<string> = new Set([...BOOLEAN_TRUE, ...KNOWN_BOOLEAN_PAIRS.map(([yes]) => yes)]);
+export const FALSE_WORDS: ReadonlySet<string> = new Set([...BOOLEAN_FALSE, ...KNOWN_BOOLEAN_PAIRS.map(([, no]) => no)]);
 
 /** What "auto" resolved to, with the evidence (`dataset.importReport`). */
 export interface ImportDetections {

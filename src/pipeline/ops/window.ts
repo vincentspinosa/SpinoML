@@ -9,24 +9,9 @@ import type { ParamSpec, ParamValues } from "../../core/params";
 import type { OperationSpec } from "../spec";
 import { NUMERIC_TYPES } from "../schema";
 import type { DatasetSchema } from "../schema";
-import { columnOf, derivedId, newColumn, numericOf, rebuild, schemaInsertAfter, uniqueName } from "./util";
+import { columnOf, derivedId, groupSlices, newColumn, numericOf, rebuild, schemaInsertAfter, uniqueName } from "./util";
 
 type Series = { values: number[]; valid: boolean[] };
-
-function groupSlices(ds: CanonicalDataset, groupBy: unknown): number[][] {
-  const all = ds.rowIds.map((_, i) => i);
-  if (!groupBy) return [all];
-  const g = columnOf(ds, groupBy);
-  if (!g) throw new Error(`Group column "${String(groupBy)}" not found.`);
-  const m = new Map<string, number[]>();
-  for (const i of all) {
-    const k = g.valid[i] ? `v${String(g.values[i])}` : "\u0000";
-    const l = m.get(k) ?? [];
-    l.push(i);
-    m.set(k, l);
-  }
-  return [...m.values()];
-}
 
 /** Run `f` on each group slice and scatter the results back to row order. */
 function perGroup(s: Series, slices: number[][], f: (x: Series) => Series): Series {

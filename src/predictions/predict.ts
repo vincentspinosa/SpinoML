@@ -7,6 +7,7 @@
  */
 import { subsetRows } from "../workflow/script-run";
 import type { CanonicalDataset, ColumnData } from "../dataset/types";
+import { cellText } from "../dataset/datetime-text";
 import type { EngineExports } from "../engine/types";
 import { applyFitted, type FittedPipeline } from "../pipeline/fitted";
 import { type SpinomlModelFile } from "../models/bundle";
@@ -46,10 +47,7 @@ export interface NewDataPrediction {
   embeddedPreprocessing: boolean;
 }
 
-const cellKey = (c: ColumnData, i: number): string => {
-  const v = c.values[i];
-  return typeof v === "object" && v !== null ? String((v as { epochMs: number }).epochMs) : String(v);
-};
+const cellKey = (c: ColumnData, i: number): string => cellText(c.values[i]!);
 const castLabel = (l: string, t: string | null): number | string | boolean => (t === "number" ? Number(l) : t === "boolean" ? l === "true" : l);
 
 export interface PredictOptions {

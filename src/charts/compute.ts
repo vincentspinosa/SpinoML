@@ -4,6 +4,7 @@
  */
 
 import type { CanonicalDataset, ColumnData } from "../dataset/types";
+import { cellText } from "../dataset/datetime-text";
 import type { EngineExports } from "../engine/types";
 import { quantileType7 } from "../engine/api";
 import { alloc, readI32, writeF64 } from "../engine/memory";
@@ -186,18 +187,7 @@ export function computeCategoricalBars(
     if (!col.valid[i]) continue;
     const v = col.values[i];
     if (v === undefined) continue;
-    const key =
-      typeof v === "string"
-        ? v
-        : typeof v === "bigint"
-          ? v.toString()
-          : typeof v === "boolean"
-            ? v
-              ? "true"
-              : "false"
-            : typeof v === "number"
-              ? String(v)
-              : String((v as { epochMs: number }).epochMs);
+    const key = cellText(v);
     counts.set(key, (counts.get(key) ?? 0) + 1);
   }
   const sorted = [...counts.entries()].sort((a, b) => {

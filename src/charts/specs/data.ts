@@ -5,6 +5,7 @@
  */
 import type { EChartsOption } from "echarts";
 import type { CanonicalDataset, ColumnData } from "../../dataset/types";
+import { cellText } from "../../dataset/datetime-text";
 import type { EngineExports } from "../../engine/types";
 import { boxStats, lowess, olsLine, argsortWasm } from "../../engine/chart-stats-api";
 import { contingency } from "../../engine/metrics-ext-api";
@@ -33,11 +34,7 @@ function position(c: ColumnData, i: number): number | null {
   const ms = typeof v === "object" && v !== null ? (v as { epochMs: number }).epochMs : Date.parse(`${String(v)}T00:00:00Z`);
   return Number.isFinite(ms) ? ms : null;
 }
-function key(c: ColumnData, i: number): string | null {
-  if (!c.valid[i]) return null;
-  const v = c.values[i];
-  return typeof v === "object" && v !== null ? String((v as { epochMs: number }).epochMs) : String(v);
-}
+const key = (c: ColumnData, i: number): string | null => (c.valid[i] ? cellText(c.values[i]!) : null);
 /** Sorted distinct labels (numeric order when all numeric). */
 function labelsOf(keys: Array<string | null>): string[] {
   const u = [...new Set(keys.filter((k): k is string => k !== null))];

@@ -3,6 +3,7 @@
  * on very different scales, a class with few rows (`Model.preflight`). Statistics come from Wasm.
  */
 import type { CanonicalDataset, ColumnData } from "../dataset/types";
+import { cellText } from "../dataset/datetime-text";
 import type { EngineExports } from "../engine/types";
 import { apiSampleStd } from "../preprocessing/ops/agg-wasm";
 
@@ -67,7 +68,7 @@ export function dataIssues(ds: CanonicalDataset, ex: EngineExports | null, ctx: 
   if (tcol && tcol.meta.storedType !== "Float") {
     const counts = new Map<string, number>();
     for (let r = 0; r < tcol.valid.length; r++) if (tcol.valid[r]) {
-      const k = String(tcol.values[r]);
+      const k = cellText(tcol.values[r]!);
       counts.set(k, (counts.get(k) ?? 0) + 1);
     }
     if (counts.size >= 2 && counts.size <= 50) {

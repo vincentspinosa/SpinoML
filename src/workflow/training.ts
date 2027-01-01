@@ -4,6 +4,7 @@
  * checkpoint keys and names.
  */
 import type { CanonicalDataset, ColumnData } from "../dataset/types";
+import { cellText } from "../dataset/datetime-text";
 import type { AlgorithmSpec } from "../models/registry";
 import type { ParamValues } from "../core/params";
 import type { Role, RoleMap } from "../dataset/roles";
@@ -20,7 +21,7 @@ import { safeNamePart } from "./names";
 
 function distinctCount(c: ColumnData, cap: number): number {
   const seen = new Set<string>();
-  for (let i = 0; i < c.values.length && seen.size <= cap; i++) if (c.valid[i]) seen.add(String(c.values[i]));
+  for (let i = 0; i < c.values.length && seen.size <= cap; i++) if (c.valid[i]) seen.add(cellText(c.values[i]!));
   return seen.size;
 }
 

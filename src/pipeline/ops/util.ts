@@ -41,7 +41,7 @@ export function gather<T>(arr: readonly T[], rows: readonly number[]): T[] {
   return rows.map((i) => arr[i]!);
 }
 
-/** String view (Categorical/Text/Boolean/numbers as text); missing → "". */
+/** What tells the cells apart, as text: a time by its instant (`cellText` gives the text to show); missing → "". */
 export function stringsOf(col: ColumnData): string[] {
   return col.values.map((v, i) => {
     if (!col.valid[i]) return "";
@@ -49,6 +49,23 @@ export function stringsOf(col: ColumnData): string[] {
     if (typeof v === "object" && v !== null) return String((v as { epochMs: number }).epochMs);
     return String(v);
   });
+}
+
+/** Row indices of each group of a column, in order (no column: one group). The rows without a value make a group. */
+export function groupSlices(ds: CanonicalDataset, groupBy: unknown): number[][] {
+  const all = ds.rowIds.map((_, i) => i);
+  if (!groupBy) return [all];
+  const g = columnOf(ds, groupBy);
+  if (!g) throw new Error(`Group column "${String(groupBy)}" not found.`);
+  const keys = stringsOf(g);
+  const m = new Map<string, number[]>();
+  for (const i of all) {
+    const k = g.valid[i] ? `v${keys[i]}` : "\u0000";
+    const l = m.get(k) ?? [];
+    l.push(i);
+    m.set(k, l);
+  }
+  return [...m.values()];
 }
 
 export function floatColumn(meta: ColumnMeta, values: number[], valid: boolean[]): ColumnData {

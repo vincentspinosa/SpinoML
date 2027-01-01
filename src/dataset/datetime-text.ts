@@ -1,5 +1,5 @@
-/** Datetime as text, for the package and the CSV export. */
-import type { DatetimeValue } from "./types";
+/** The text of a cell: in the CSV export, the charts, the texts made from columns, the names of classes… */
+import type { ColumnData, DatetimeValue } from "./types";
 
 function pad(n: number, w = 2): string {
   return String(n).padStart(w, "0");
@@ -15,5 +15,10 @@ export function datetimeText(v: DatetimeValue): string {
   const sign = v.offsetMinutes < 0 ? "-" : "+";
   const a = Math.abs(v.offsetMinutes);
   return `${base}${sign}${pad(Math.floor(a / 60))}:${pad(a % 60)}`;
+}
+
+/** A cell that has a value, as text. */
+export function cellText(v: ColumnData["values"][number]): string {
+  return typeof v === "object" ? datetimeText(v) : String(v);
 }
 

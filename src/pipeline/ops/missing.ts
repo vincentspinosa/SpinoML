@@ -9,6 +9,7 @@ import {
   derivedId,
   floatColumn,
   gather,
+  groupSlices,
   newColumn,
   numericOf,
   rebuild,
@@ -201,22 +202,6 @@ const missingIndicator: OperationSpec = {
   },
 };
 
-/** Group slices (row indices in order) by the values of an optional group column. */
-function groupSlices(ds: { rowIds: string[]; columns: ColumnData[] }, groupBy: string | null | undefined): number[][] {
-  const all = ds.rowIds.map((_, i) => i);
-  if (!groupBy) return [all];
-  const g = columnOf(ds, groupBy);
-  if (!g) throw new Error(`Group column "${groupBy}" not found.`);
-  const m = new Map<string, number[]>();
-  for (const i of all) {
-    const k = g.valid[i] ? `v${String(g.values[i])}` : "\u0000";
-    const l = m.get(k) ?? [];
-    l.push(i);
-    m.set(k, l);
-  }
-  return [...m.values()];
-}
-
 function fillDirectional(c: ColumnData, slices: number[][], limit: number | null): ColumnData {
   const values = [...c.values] as unknown[];
   const valid = [...c.valid];
@@ -256,7 +241,7 @@ function fillForward(): OperationSpec {
     columns: { min: 1 },
     kind: "stateless",
     async apply(ds, cols, p) {
-      const slices = groupSlices(ds, p.groupBy as string | null);
+      const slices = groupSlices(ds, p.groupBy);
       const replace = new Map(cols.map((c) => [c.meta.id, fillDirectional(c, slices, (p.limit as number | null) ?? null)]));
       return { dataset: await rebuild(ds, { replace }) };
     },

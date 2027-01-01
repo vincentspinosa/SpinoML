@@ -8,6 +8,7 @@ import type { EChartsOption } from "echarts";
 import type { CanonicalDataset, ColumnData } from "../../dataset/types";
 import type { EngineExports } from "../../engine/types";
 import { createDataset } from "../../dataset/canonical";
+import { cellText } from "../../dataset/datetime-text";
 import { applyFitted } from "../../pipeline/fitted";
 import { buildX } from "../../training/matrix";
 import { getAlgorithm, type PredictOutput } from "../../models/registry";
@@ -191,9 +192,9 @@ const pdp: ChartSpec<PdpData> = {
     let grid: Array<number | string>;
     let raw: unknown[];
     if (!numeric) {
-      grid = [...new Set(present.map((i) => String(col.values[i])))].sort();
+      grid = [...new Set(present.map((i) => cellText(col.values[i]!)))].sort();
       if (grid.length > 50) throw new Error("Too many categories (at most 50).");
-      raw = grid.map((g) => present.map((i) => col.values[i]).find((v) => String(v) === g));
+      raw = grid.map((g) => present.map((i) => col.values[i]).find((v) => cellText(v!) === g));
     } else {
       const vals = present.map((i) => asNum(col.values[i]));
       const uniq = sortWasm(ex, vals).filter((v, i, a) => i === 0 || v !== a[i - 1]);

@@ -4,6 +4,7 @@
  * All statistics come from Wasm kernels (stats-api / prep2-api).
  */
 import type { CanonicalDataset, ColumnData } from "../dataset/types";
+import { cellText } from "../dataset/datetime-text";
 import type { EngineExports } from "../engine/types";
 import { classBalance } from "../engine/prep2-api";
 import {
@@ -11,7 +12,7 @@ import {
 } from "../engine/stats-api";
 
 function labelAt(col: ColumnData, i: number): string | null {
-  return col.valid[i] ? String(col.values[i]) : null;
+  return col.valid[i] ? cellText(col.values[i]!) : null;
 }
 
 // ── Co-missingness ───────────────────────────────────────────────────────

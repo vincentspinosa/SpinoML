@@ -124,6 +124,16 @@ describe("direct operations", () => {
     expect(e.columns.some((c) => c.name === "double")).toBe(true);
   });
 
+  it("a formula compares a column with a text as a value of its type, and refuses a text that can't be one", async () => {
+    const d = await Dataset.fromText("paid,day,price,n,city\nyes,2024-03-01,1.50,42,Paris\nno,2024-03-02,2.25,7,Lyon\n");
+    const is = async (formula: string) => (await pre.expression(d, { formula, name: "is" })).rows().map((r) => Number(r.is));
+    for (const formula of ['[paid] == "yes"', '[paid] == "true"', '[paid] != "no"', '[day] == "2024-03-01"', '[price] == "1.50"', '"1.5" == [price]', '[n] == "42"', '[n] == "42.0"', '[city] == "Paris"', '[city] != "Lyon"'])
+      expect(await is(formula), formula).toEqual([1, 0]);
+    expect(await is('[city] == "Rome"')).toEqual([0, 0]); // a text column can have any text
+    for (const [formula, like] of [['[paid] == "maybe"', /"true" or "false"/], ['[day] == "01/03/2024"', /"2024-12-31"/], ['[price] == "cheap"', /1\.5, without quotes/]] as const)
+      await expect(is(formula), formula).rejects.toThrow(like);
+  });
+
   it("checks its options", async () => {
     await expect(pre.scaleStandard(data, { columns: ["nope"] })).rejects.toThrow(/no column “nope”/);
     await expect(pre.scaleStandard(data, { fitOn: "train" as never })).rejects.toThrow(/learns from all its rows/);

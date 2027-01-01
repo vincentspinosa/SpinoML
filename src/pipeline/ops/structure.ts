@@ -1,5 +1,6 @@
 /** Structure operations: columns, types, rows, expressions. */
 import type { ColumnData, StoredColumnType } from "../../dataset/types";
+import { cellText } from "../../dataset/datetime-text";
 import { compareCodePoints } from "../../preprocessing/ops/helpers";
 import { evaluateExpression, FORMULA_FUNCTIONS, formulaProblem, prepareExpression } from "../../preprocessing/expression";
 import { fisherYatesIndices } from "../../preprocessing/splits/prng-shuffle";
@@ -83,7 +84,7 @@ function castColumn(c: ColumnData, to: StoredColumnType): { col: ColumnData; fai
     return { ...m, storedType: to };
   })();
   if (to === "Text" || to === "Categorical") {
-    const values = strs.map((s, i) => (valid[i] ? s : ""));
+    const values = c.values.map((v, i) => (valid[i] ? cellText(v) : ""));
     const cats = to === "Categorical" ? [...new Set(values.filter((_, i) => valid[i]))] : undefined;
     return { col: { meta: { ...meta, ...(cats ? { categories: cats } : {}) }, values, valid }, failures };
   }

@@ -7,8 +7,7 @@ import { createDataset } from "../../../src/dataset/canonical";
 import { datetimeText } from "../../../src/dataset/datetime-text";
 import type { CanonicalDataset, ColumnData, DatetimeValue, StoredColumnType } from "../../../src/dataset/types";
 import { parseDatetimeToken, parseDateWithFormat } from "../../../src/preprocessing/import/dates";
-import { BOOLEAN_FALSE, BOOLEAN_TRUE } from "../../../src/preprocessing/import/defaults";
-import { KNOWN_BOOLEAN_PAIRS } from "../../../src/preprocessing/import/settings";
+import { FALSE_WORDS, TRUE_WORDS } from "../../../src/preprocessing/import/settings";
 import { ColumnTypeError, OptionError, SchemaMismatchError } from "../internal/errors";
 import { closest } from "../internal/options";
 
@@ -97,10 +96,6 @@ export interface ModelColumn {
   /** Dates and times: the UTC offsets of the training data (null: written without one). */
   offsets?: Array<number | null>;
 }
-
-/** The words that a CSV file can have for true and false ("yes", "oui"…): the same in a row. */
-const TRUE_WORDS: ReadonlySet<string> = new Set([...BOOLEAN_TRUE, ...KNOWN_BOOLEAN_PAIRS.map(([yes]) => yes)]);
-const FALSE_WORDS: ReadonlySet<string> = new Set([...BOOLEAN_FALSE, ...KNOWN_BOOLEAN_PAIRS.map(([, no]) => no)]);
 
 const EXPECTED: Record<StoredColumnType, string> = {
   Integer: "a number",

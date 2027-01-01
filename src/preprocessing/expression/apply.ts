@@ -3,7 +3,9 @@
  * Parse uses math.js allowlist only — no JS numerical fallback.
  */
 
-import type { CanonicalDataset, ColumnData } from "../../dataset/types";
+import type { CanonicalDataset, ColumnData, DatetimeValue } from "../../dataset/types";
+import { parseDatetimeToken, parseDateWithFormat } from "../import/dates";
+import { FALSE_WORDS, TRUE_WORDS } from "../import/settings";
 import { SymbolNode, type MathNode } from "mathjs";
 import { compileAst } from "./compile";
 import { parseExpression, type ParsedExpression } from "./parse";
@@ -37,11 +39,41 @@ function extractNumeric(col: ColumnData): ExpressionColumnInput {
   return { values, valid };
 }
 
-/** Cell as text for comparisons ("" never matches a missing cell). */
-function cellText(col: ColumnData, i: number): string {
-  const v = col.values[i];
-  if (typeof v === "object" && v !== null) return String((v as { epochMs: number }).epochMs);
-  return String(v);
+/**
+ * `[column] == "text"`: which values of the column are that text. A text that can't be a value of its type is an
+ * error: the comparison would never be true, and nothing would say it.
+ */
+function matching(col: ColumnData, text: string): (v: ColumnData["values"][number]) => boolean {
+  const refuse = (holds: string, like: string) => new Error(`Column [${col.meta.name}] holds ${holds}, and "${text}" isn't one: write it like ${like}.`);
+  const word = text.trim();
+  switch (col.meta.storedType) {
+    case "Date": {
+      const day = parseDateWithFormat(word, "YYYY-MM-DD");
+      if (day === null) throw refuse("dates", '"2024-12-31"');
+      return (v) => v === day;
+    }
+    case "Datetime": {
+      const time = parseDatetimeToken(word, "YYYY-MM-DD");
+      if (time === null) throw refuse("dates with a time", '"2024-12-31T18:30:00"');
+      // The same instant; when one of the two has no offset from UTC, the same clock.
+      const clock = (t: DatetimeValue) => t.epochMs + (t.offsetMinutes ?? 0) * 60_000;
+      return (v) => ((v as DatetimeValue).naive || time.naive ? clock(v as DatetimeValue) === clock(time) : (v as DatetimeValue).epochMs === time.epochMs);
+    }
+    case "Boolean": {
+      const yes = TRUE_WORDS.has(word.toLowerCase());
+      if (!yes && !FALSE_WORDS.has(word.toLowerCase())) throw refuse("true and false", '"true" or "false"');
+      return (v) => v === yes;
+    }
+    case "Integer":
+    case "Float": {
+      const number = word === "" ? NaN : Number(word);
+      if (Number.isNaN(number)) throw refuse("numbers", "1.5, without quotes");
+      const whole = /^[+-]?\d+$/.test(word) ? BigInt(word) : Number.isInteger(number) ? BigInt(number) : null; // exact, however long it is
+      return (v) => (typeof v === "bigint" ? v === whole : v === number);
+    }
+    default:
+      return (v) => v === text;
+  }
 }
 
 /**
@@ -136,8 +168,9 @@ export function prepareExpression(
       if (pair) {
         const col = refCols[pair.i]!;
         const eq = n.op === "==";
+        const same = matching(col, pair.text);
         return derive(`[${col.meta.name}] ${n.op} "${pair.text}"`, {
-          values: col.values.map((_, i) => (col.valid[i] && (cellText(col, i) === pair.text) === eq ? 1 : 0)),
+          values: col.values.map((v, i) => (col.valid[i] && same(v) === eq ? 1 : 0)),
           valid: [...col.valid],
         });
       }

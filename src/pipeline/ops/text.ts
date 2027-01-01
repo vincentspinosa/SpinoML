@@ -1,5 +1,6 @@
 /** Text operations. */
 import type { ColumnData } from "../../dataset/types";
+import { cellText } from "../../dataset/datetime-text";
 import type { OperationSpec } from "../spec";
 import type { ColumnSchema, DatasetSchema } from "../schema";
 import { derivedId, newColumn, rebuild, schemaInsertAfter, stringsOf, uniqueName } from "./util";
@@ -177,11 +178,10 @@ const textConcat: OperationSpec = {
   columns: { min: 2 },
   kind: "stateless",
   async apply(ds, cols, p) {
-    const s = cols.map(stringsOf);
     const values: string[] = [];
     const valid: boolean[] = [];
     for (let i = 0; i < ds.rowIds.length; i++) {
-      const parts = cols.map((c, k) => (c.valid[i] ? s[k]![i]! : null));
+      const parts = cols.map((c) => (c.valid[i] ? cellText(c.values[i]!) : null));
       if (parts.some((x) => x === null) && !p.skipMissing) {
         values.push("");
         valid.push(false);

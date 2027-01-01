@@ -22,6 +22,7 @@ import {
   cloneCell,
   compositeKey,
   emptyColumnLike,
+  keyPart,
   newRowIds,
   requireColumns,
   toFloatList,
@@ -160,7 +161,7 @@ export async function groupByAggregate(
         if (agg.op === "mode") {
           const cnt = new Map<string, { n: number; row: number }>();
           for (const r of rows) {
-            const key = String(src.values[r]);
+            const key = (keyPart(src, r) as { text: string }).text;
             const e = cnt.get(key) ?? { n: 0, row: r };
             e.n++;
             cnt.set(key, e);
@@ -193,7 +194,7 @@ export async function groupByAggregate(
       outCols.push({
         meta: { id: `ga_${outCols.length}`, name, storedType: "Integer", identifierLike: false },
         valid: Array.from({ length: n }, () => true),
-        values: orderedKeys.map((k) => BigInt(new Set(groups.get(k)!.filter((r) => src.valid[r]).map((r) => String(src.values[r]))).size)),
+        values: orderedKeys.map((k) => BigInt(new Set(groups.get(k)!.filter((r) => src.valid[r]).map((r) => (keyPart(src, r) as { text: string }).text)).size)),
       });
       continue;
     }

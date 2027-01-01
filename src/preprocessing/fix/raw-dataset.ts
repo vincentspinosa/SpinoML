@@ -6,6 +6,7 @@
  */
 import { createDataset } from "../../dataset/canonical";
 import type { CanonicalDataset, ColumnData } from "../../dataset/types";
+import { cellText } from "../../dataset/datetime-text";
 import type { RawTable } from "./steps";
 
 export async function textDataset(raw: RawTable, id: string): Promise<CanonicalDataset> {
@@ -23,19 +24,10 @@ export async function textDataset(raw: RawTable, id: string): Promise<CanonicalD
   return createDataset({ id, columns, rowCount: raw.rows.length });
 }
 
-function cellText(col: ColumnData, i: number): string {
-  if (!col.valid[i]) return "";
-  const v = (col.values as unknown[])[i];
-  if (typeof v === "bigint" || typeof v === "number") return String(v);
-  if (typeof v === "boolean") return v ? "true" : "false";
-  if (v && typeof v === "object" && "epochMs" in v) return new Date((v as { epochMs: number }).epochMs).toISOString();
-  return String(v ?? "");
-}
-
 export function rawOf(ds: CanonicalDataset): RawTable {
   return {
     columns: ds.columns.map((c) => c.meta.name),
-    rows: ds.rowIds.map((_, i) => ds.columns.map((c) => cellText(c, i))),
+    rows: ds.rowIds.map((_, i) => ds.columns.map((c) => (c.valid[i] ? cellText(c.values[i]!) : ""))),
   };
 }
 
