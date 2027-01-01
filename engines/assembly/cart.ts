@@ -5,7 +5,7 @@
  *
  * Criteria: squared_error, absolute_error (MAE), poisson, gini, entropy.
  * Splitters: best (midpoints); random (U[min,max] threshold, SpinoML PRNG).
- * ccp_alpha: sklearn cost-complexity pruning after grow (≤16384 nodes).
+ * ccp_alpha: sklearn cost-complexity pruning after grow.
  * OOB: bootstrap forests only; R² (reg) / accuracy (clf).
  *
  * Impurity (sklearn._criterion):
@@ -1215,145 +1215,112 @@ function traverse(
   }
 }
 
-// Scratch of the pruning, in static memory: trees of at most 16384 nodes.
-const CCP_MAX_NODES: i32 = 16384;
-const ccpParent = new StaticArray<i32>(16384);
-const ccpNLeaves = new StaticArray<i32>(16384);
-const ccpCandidate = new StaticArray<i32>(16384);
-const ccpLeafMask = new StaticArray<i32>(16384);
-const ccpVisited = new StaticArray<i32>(16384);
-const ccpRNode = new StaticArray<f64>(16384);
-const ccpRBranch = new StaticArray<f64>(16384);
-const ccpStack = new StaticArray<i32>(32768);
+/** Scratch of the pruning, given by the host: CCP_BYTES per node of the largest tree (2 × rows drawn). */
+export const CCP_BYTES: i32 = 44;
+let gCcp: usize = 0;
+let gCcpNodes: i32 = 0;
+export function forestSetPruneScratch(scratch: usize, nodes: i32): void {
+  gCcp = scratch;
+  gCcpNodes = nodes;
+}
+
+/** Smaller alpha first; equal: the smaller node number, as scikit-learn's scan of the nodes. */
+@inline function ccpBefore(A: usize, a: i32, b: i32): bool {
+  const x = f64Load(A, a), y = f64Load(A, b);
+  return x < y || (x == y && a < b);
+}
+function ccpFix(A: usize, HP: usize, POS: usize, size: i32, at: i32): void {
+  const k = i32Load(HP, at);
+  let i = at;
+  while (i > 0) {
+    const p = (i - 1) >> 1, q = i32Load(HP, p);
+    if (!ccpBefore(A, k, q)) break;
+    i32Store(HP, i, q); i32Store(POS, q, i); i = p;
+  }
+  while (true) {
+    let ch = 2 * i + 1;
+    if (ch >= size) break;
+    if (ch + 1 < size && ccpBefore(A, i32Load(HP, ch + 1), i32Load(HP, ch))) ch++;
+    const q = i32Load(HP, ch);
+    if (!ccpBefore(A, q, k)) break;
+    i32Store(HP, i, q); i32Store(POS, q, i); i = ch;
+  }
+  i32Store(HP, i, k); i32Store(POS, k, i);
+}
 
 /**
- * sklearn cost-complexity prune in place (_AlphaPruner).
- * Prunes every subtree with effective_alpha ≤ ccpAlpha.
- * Only nodes reachable from `root` are considered (safe for packed forests).
+ * sklearn cost-complexity prune in place (_AlphaPruner) of the tree that holds the nodes [begin, end): every subtree with
+ * effective_alpha ≤ ccpAlpha is cut. The next cut is read from a heap: O(n log n) for a tree of n nodes.
  */
-function applyCcpInPlace(
-  nodes: usize,
-  impurities: usize,
-  nodeCount: i32,
-  root: i32,
-  ccpAlpha: f64,
-): void {
-  if (!(ccpAlpha >= 0) || nodeCount < 1 || nodeCount > CCP_MAX_NODES) return;
-  if (root < 0 || root >= nodeCount) return;
+function applyCcpInPlace(nodes: usize, impurities: usize, begin: i32, end: i32, root: i32, ccpAlpha: f64): void {
+  const n = end - begin;
   const totalW = f64(nodeN(nodes, root));
   if (!(totalW > 0)) return;
-
-  for (let i = 0; i < nodeCount; i++) {
-    unchecked(ccpParent[i] = -1);
-    unchecked(ccpNLeaves[i] = 0);
-    unchecked(ccpCandidate[i] = 0);
-    unchecked(ccpLeafMask[i] = 0);
-    unchecked(ccpVisited[i] = 0);
-    unchecked(ccpRBranch[i] = 0);
-    unchecked(ccpRNode[i] = 0);
-  }
-
-  let sp: i32 = 0;
-  unchecked(ccpStack[sp++] = root);
-  unchecked(ccpStack[sp++] = -1);
-  while (sp > 0) {
-    const par = unchecked(ccpStack[--sp]);
-    const idx = unchecked(ccpStack[--sp]);
-    if (idx < 0 || idx >= nodeCount) continue;
-    unchecked(ccpVisited[idx] = 1);
-    unchecked(ccpParent[idx] = par);
-    unchecked(
-      ccpRNode[idx] =
-        (f64(nodeN(nodes, idx)) * f64Load(impurities, idx)) / totalW,
-    );
-    if (nodeFeat(nodes, idx) < 0) {
-      unchecked(ccpLeafMask[idx] = 1);
-    } else {
-      unchecked(ccpStack[sp++] = nodeLeft(nodes, idx));
-      unchecked(ccpStack[sp++] = idx);
-      unchecked(ccpStack[sp++] = nodeRight(nodes, idx));
-      unchecked(ccpStack[sp++] = idx);
+  const R = gCcp, B = R + usize(n) * 8, A = B + usize(n) * 8, PAR = A + usize(n) * 8, NL = PAR + usize(n) * 4, HP = NL + usize(n) * 4, POS = HP + usize(n) * 4, ST = POS + usize(n) * 4;
+  i32Store(PAR, root - begin, -1);
+  for (let k = 0; k < n; k++) {
+    const idx = begin + k;
+    f64Store(R, k, (f64(nodeN(nodes, idx)) * f64Load(impurities, idx)) / totalW);
+    f64Store(B, k, 0);
+    i32Store(NL, k, 0);
+    i32Store(POS, k, -1);
+    if (nodeFeat(nodes, idx) >= 0) {
+      i32Store(PAR, nodeLeft(nodes, idx) - begin, k);
+      i32Store(PAR, nodeRight(nodes, idx) - begin, k);
     }
   }
-
-  for (let leaf = 0; leaf < nodeCount; leaf++) {
-    if (unchecked(ccpVisited[leaf]) == 0) continue;
-    if (unchecked(ccpLeafMask[leaf]) == 0) continue;
-    unchecked(ccpRBranch[leaf] = unchecked(ccpRNode[leaf]));
-    let cur = leaf;
-    const addR = unchecked(ccpRNode[leaf]);
-    while (cur != root) {
-      const p = unchecked(ccpParent[cur]);
-      if (p < 0) break;
-      unchecked(ccpRBranch[p] = unchecked(ccpRBranch[p]) + addR);
-      unchecked(ccpNLeaves[p] = unchecked(ccpNLeaves[p]) + 1);
-      cur = p;
+  for (let k = 0; k < n; k++) {
+    if (nodeFeat(nodes, begin + k) >= 0) continue;
+    const r = f64Load(R, k);
+    f64Store(B, k, r);
+    for (let p = i32Load(PAR, k); p >= 0; p = i32Load(PAR, p)) {
+      f64Store(B, p, f64Load(B, p) + r);
+      i32Store(NL, p, i32Load(NL, p) + 1);
     }
   }
-
-  for (let i = 0; i < nodeCount; i++) {
-    if (unchecked(ccpVisited[i]) == 0) continue;
-    unchecked(ccpCandidate[i] = unchecked(ccpLeafMask[i]) == 0 ? 1 : 0);
+  let size = 0;
+  for (let k = 0; k < n; k++) {
+    if (nodeFeat(nodes, begin + k) < 0) continue;
+    f64Store(A, k, (f64Load(R, k) - f64Load(B, k)) / f64(i32Load(NL, k) - 1));
+    i32Store(HP, size, k);
+    i32Store(POS, k, size);
+    size++;
+    ccpFix(A, HP, POS, size, size - 1);
   }
-
-  while (unchecked(ccpCandidate[root]) != 0) {
-    let effectiveAlpha = Infinity;
-    let pruneIdx = -1;
-    for (let i = 0; i < nodeCount; i++) {
-      if (unchecked(ccpCandidate[i]) == 0) continue;
-      const nl = unchecked(ccpNLeaves[i]);
-      if (nl <= 1) continue;
-      const alpha =
-        (unchecked(ccpRNode[i]) - unchecked(ccpRBranch[i])) / f64(nl - 1);
-      if (alpha < effectiveAlpha) {
-        effectiveAlpha = alpha;
-        pruneIdx = i;
-      }
-    }
-    if (pruneIdx < 0) break;
-    if (ccpAlpha < effectiveAlpha) break;
-
-    const leftC = nodeLeft(nodes, pruneIdx);
-    const rightC = nodeRight(nodes, pruneIdx);
-    const nPrunedLeaves = unchecked(ccpNLeaves[pruneIdx]) - 1;
-    const rDiff =
-      unchecked(ccpRNode[pruneIdx]) - unchecked(ccpRBranch[pruneIdx]);
-
-    unchecked(ccpLeafMask[pruneIdx] = 1);
-    unchecked(ccpCandidate[pruneIdx] = 0);
-    writeCartNode(
-      nodes,
-      pruneIdx,
-      -1,
-      -1,
-      -1,
-      nodeN(nodes, pruneIdx),
-      0,
-      nodeVal(nodes, pruneIdx),
-    );
-    unchecked(ccpNLeaves[pruneIdx] = 0);
-    unchecked(ccpRBranch[pruneIdx] = unchecked(ccpRNode[pruneIdx]));
-
-    // Descendants of pruneIdx are no longer candidates
-    sp = 0;
-    unchecked(ccpStack[sp++] = leftC);
-    unchecked(ccpStack[sp++] = rightC);
+  while (size > 0) {
+    const cut = i32Load(HP, 0);
+    if (ccpAlpha < f64Load(A, cut)) break;
+    const idx = begin + cut;
+    const cutLeaves = i32Load(NL, cut) - 1;
+    const rDiff = f64Load(R, cut) - f64Load(B, cut);
+    // The node becomes a leaf: it and the splits below it leave the heap.
+    let sp = 0;
+    i32Store(ST, sp++, cut);
     while (sp > 0) {
-      const d = unchecked(ccpStack[--sp]);
-      if (d < 0 || d >= nodeCount) continue;
-      unchecked(ccpCandidate[d] = 0);
-      unchecked(ccpLeafMask[d] = 0);
-      if (nodeFeat(nodes, d) >= 0) {
-        unchecked(ccpStack[sp++] = nodeLeft(nodes, d));
-        unchecked(ccpStack[sp++] = nodeRight(nodes, d));
+      const k = i32Load(ST, --sp);
+      if (nodeFeat(nodes, begin + k) < 0) continue;
+      const at = i32Load(POS, k);
+      if (at >= 0) {
+        size--;
+        i32Store(POS, k, -1);
+        if (at < size) {
+          const moved = i32Load(HP, size);
+          i32Store(HP, at, moved);
+          i32Store(POS, moved, at);
+          ccpFix(A, HP, POS, size, at);
+        }
       }
+      i32Store(ST, sp++, nodeLeft(nodes, begin + k) - begin);
+      i32Store(ST, sp++, nodeRight(nodes, begin + k) - begin);
     }
-
-    let nodeIdx = unchecked(ccpParent[pruneIdx]);
-    while (nodeIdx >= 0) {
-      unchecked(ccpNLeaves[nodeIdx] = unchecked(ccpNLeaves[nodeIdx]) - nPrunedLeaves);
-      unchecked(ccpRBranch[nodeIdx] = unchecked(ccpRBranch[nodeIdx]) + rDiff);
-      nodeIdx = unchecked(ccpParent[nodeIdx]);
+    writeCartNode(nodes, idx, -1, -1, -1, nodeN(nodes, idx), 0, nodeVal(nodes, idx));
+    i32Store(NL, cut, 0);
+    f64Store(B, cut, f64Load(R, cut));
+    for (let p = i32Load(PAR, cut); p >= 0; p = i32Load(PAR, p)) {
+      i32Store(NL, p, i32Load(NL, p) - cutLeaves);
+      f64Store(B, p, f64Load(B, p) + rDiff);
+      f64Store(A, p, (f64Load(R, p) - f64Load(B, p)) / f64(i32Load(NL, p) - 1));
+      ccpFix(A, HP, POS, size, i32Load(POS, p));
     }
   }
 }
@@ -1514,7 +1481,8 @@ export function forestFit(
     i32Store(treeRoots, t, treeRoot);
 
     if (ccpAlpha > 0 && impurities != 0) {
-      applyCcpInPlace(nodes, impurities, next, treeRoot, ccpAlpha);
+      if (gCcp == 0 || next - cursor > gCcpNodes) return ERR_DOMAIN;
+      applyCcpInPlace(nodes, impurities, cursor, next, treeRoot, ccpAlpha);
     }
 
     if (oobFlag != 0) {

@@ -288,6 +288,8 @@ export function fitRandomForest(
   const nodeWPtr = alloc(exports, w.maxNodes * 8);
   const optRc = exports.cartSetOptions(nodeWPtr, options.minWeightFractionLeaf ?? 0, options.maxLeafNodes ?? 0, maxSamples, balancedSub ? alloc(exports, n * 8) : 0);
   if (optRc !== 0) throw new CartError(optRc, "options (minWeightFractionLeaf in [0, 0.5], maxLeafNodes ≥ 2)");
+  const treeNodes = 2 * (maxSamples || n); // of one tree: at most one leaf for each row drawn
+  exports.forestSetPruneScratch(ccpAlpha > 0 ? alloc(exports, treeNodes * 44) : 0, treeNodes);
   let rc = 0;
   try {
   const call = () => exports.forestFit(
@@ -343,6 +345,7 @@ export function fitRandomForest(
   } finally {
     exports.forestSetChunk(0, 0, 0);
     exports.cartSetOptions(0, 0, 0, 0, 0);
+    exports.forestSetPruneScratch(0, 0);
   }
   if (rc !== 0) throw new CartError(rc, "forestFit");
   const nodeCount = readI32(exports, w.outNodeCount, 1)[0]!;

@@ -276,7 +276,7 @@ export {
 
 export { isotonicFit, isotonicPredict, calibrationCombine } from "./isotonic";
 export { sigmoidTrainTol } from "./platt";
-export { forestSetChunk } from "./cart";
+export { forestSetChunk, forestSetPruneScratch } from "./cart";
 export { mlpSetChunk, mlpGetResume, mlpSetResume } from "./mlp";
 export {
   metricClassReport,

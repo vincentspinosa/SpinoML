@@ -735,6 +735,8 @@ export interface EngineExports {
   prngSaveAll(out: number): void;
   prngLoadAll(inp: number): number;
   forestSetChunk(start: number, end: number, cursor: number): number;
+  /** Scratch of the pruning (ccpAlpha > 0): 44 bytes for each node of the largest tree. */
+  forestSetPruneScratch(scratch: number, nodes: number): void;
   mlpScheduleLrExt(baseLr: number, scheduleKind: number, epoch: number, stepSize: number, gamma: number): number;
   mlpPlateauSequence(monitors: number, n: number, lr0: number, factor: number, patience: number, outLr: number): number;
   mlpOneCycle(step: number, total: number, maxLr: number, outLr: number, outMom: number): number;
