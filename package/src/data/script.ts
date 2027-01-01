@@ -10,6 +10,7 @@
  *   the next version of the input; split parts and the datasets of the steps marked with `keepOutput`
  *   are datasets too. Each carries its preprocessing chain (`prepAfterRun`).
  */
+import { checkRoom } from "../runtime/memory";
 import { unpackRun, type PackedRun } from "../../../src/workers/dataset-pack";
 import { columnsAfter } from "../../../src/pipeline/conform";
 import type { EngineExports } from "../../../src/engine/types";
@@ -32,7 +33,7 @@ import { schemaOf } from "../../../src/pipeline/schema";
 import { makeStep, newScript, parseScript } from "../../../src/pipeline/serialize";
 import type { Pipeline, PipelineStep } from "../../../src/pipeline/spec";
 import "../../../src/pipeline/ops";
-import { CancelledError, DatasetNeedsFixingError, FileError, OptionError, OutputCollisionError, ScriptFormatError, ScriptInputError, ScriptValidationError, SplitError, UnsupportedFormatError, isCancellation } from "../internal/errors";
+import { MemoryLimitError, CancelledError, DatasetNeedsFixingError, FileError, OptionError, OutputCollisionError, ScriptFormatError, ScriptInputError, ScriptValidationError, SplitError, UnsupportedFormatError, isCancellation } from "../internal/errors";
 import { shownAs } from "../internal/shown";
 import { closest, unknownNames, validateOptions } from "../internal/options";
 import { engineNow, loadEngine } from "../runtime/engine";
@@ -478,7 +479,7 @@ async function runBound(s: ScriptState, b: Bound, opts: RunOptions, where: strin
     const { payload } = prepared;
     result = unpackRun(await workerPool().submit<PackedRun>("pipeline.run", payload, opts.signal ? { signal: opts.signal } : {}).promise, [payload.input, ...Object.values(payload.others)]);
   } catch (err) {
-    if (err instanceof CancelledError || isCancellation(err)) throw err;
+    if (err instanceof CancelledError || err instanceof MemoryLimitError || isCancellation(err)) throw err;
     throw new ScriptValidationError(`${where}: ${(err as Error).message}`, {});
   }
   return { prepared, result, untilStep };
@@ -510,6 +511,7 @@ async function execute(s: ScriptState, b: Bound, opts: RunOptions, where: string
   const labels = p ? p.names.map((nm) => partitionLabel(nm, b.cfg)) : [];
   let main: Dataset | SplitDatasets;
   if (p && labels.length) {
+    checkRoom(input.name, "split", result.output.rowIds.length * result.output.columns.length);
     const parts: Record<string, Dataset> = {};
     for (let k = 0; k < p.names.length; k++) {
       const label = labels[k]!;

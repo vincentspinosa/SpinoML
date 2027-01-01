@@ -6,6 +6,7 @@
  */
 import { parentPort, workerData } from "node:worker_threads";
 import { JOBS, resolveDatasets } from "../../../src/workers/jobs";
+import { messageBytes } from "../../../src/workers/message-size";
 import { withArenaScope } from "../../../src/engine/memory";
 import { engineIdentity } from "../../../src/engine/load";
 import { isDataset } from "../../../src/workers/datasets-wire";
@@ -44,7 +45,16 @@ function predictPayload(p: PredictPayload): unknown {
   return { ...p, dataset: isDataset(p.dataset) ? p.dataset : resolveDatasets(p.dataset, datasets), models: p.models.map((m) => ({ ...m, file: shared.get(m.file.$shared) })) };
 }
 
+/** Above this size, the program is asked if it can hold a result: receiving it without the room would stop the program. */
+const LARGE_RESULT = 4 * 1024 * 1024;
+let answer: (ok: boolean) => void = () => {};
+function hasRoom(id: number, bytes: number): Promise<boolean> {
+  post({ type: "large", id, bytes });
+  return new Promise((resolve) => (answer = resolve));
+}
+
 async function handle(msg: ToWorker): Promise<void> {
+  if (msg.type === "room") return;
   if (msg.type === "dataset") {
     datasets.set(msg.dataset.fingerprint, unpacker()(msg.dataset));
     return;
@@ -75,6 +85,8 @@ async function handle(msg: ToWorker): Promise<void> {
       }),
       true,
     );
+    const bytes = messageBytes(result);
+    if (bytes > LARGE_RESULT && !(await hasRoom(msg.id, bytes))) return;
     post({ type: "result", id: msg.id, result, memoryBytes: engine.memory.buffer.byteLength });
   } catch (err) {
     post({ type: "error", id: msg.id, error: errorOf(err) });
@@ -88,6 +100,8 @@ startEngine(spinomlStart.engine).then(
   (engine) => {
     ex = engine;
     port.on("message", (msg: ToWorker) => {
+      // The running job waits for it: not in the queue.
+      if (msg.type === "room") return answer(msg.ok);
       queue = queue.then(() => handle(msg));
     });
     post({ type: "ready", identity: engineIdentity(engine) });

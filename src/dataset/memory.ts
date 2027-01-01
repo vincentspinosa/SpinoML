@@ -30,22 +30,3 @@ export function datasetSize(ds: CanonicalDataset): { bytes: number; cells: numbe
   const numeric = ds.columns.filter((c) => ["Integer", "Float", "Boolean"].includes(c.meta.storedType)).length;
   return { bytes: ds.columns.reduce((sum, c) => sum + columnBytes(c, rows) + validityBytes(rows), 0), cells: rows * numeric };
 }
-
-/**
- * The memory that the lists of a dataset take in a program, with its equal values kept once (dataset/compact.ts):
- * 8 bytes for each cell and for the list of present cells, and the values that a list points to.
- */
-export function listBytes(ds: CanonicalDataset): number {
-  const rows = ds.rowIds.length;
-  let bytes = 48 * rows;
-  const counted = new Set<unknown>();
-  for (const { valid, values, meta } of ds.columns) {
-    for (const list of [valid, values]) if (!counted.has(list)) bytes += 8 * rows;
-    if (!counted.has(values)) {
-      if (meta.storedType === "Datetime") bytes += 72 * rows;
-      else if (meta.storedType !== "Float" && meta.storedType !== "Boolean") for (const v of new Set<unknown>(values)) bytes += typeof v === "string" ? 24 + v.length : 24;
-    }
-    counted.add(valid).add(values);
-  }
-  return bytes;
-}

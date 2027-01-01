@@ -22,11 +22,15 @@ export type ToWorker =
   | { type: "dropDatasets"; keep: string[] }
   | { type: "shared"; key: string; value: unknown }
   | { type: "dropShared"; keys: string[] }
+  /** The answer to "large": whether the program has the room for the result. */
+  | { type: "room"; id: number; ok: boolean }
   | { type: "job"; id: number; kind: string; payload: unknown };
 
 export type FromWorker =
   | { type: "ready"; identity: string }
   | { type: "initFailed"; causes: string[] }
   | { type: "progress"; id: number; progress: JobProgress }
+  /** The result takes about this many bytes: it waits for "room". */
+  | { type: "large"; id: number; bytes: number }
   | { type: "result"; id: number; result: unknown; memoryBytes: number }
   | { type: "error"; id: number; error: { name: string; message: string; causes?: string[]; missingDataset?: string } };

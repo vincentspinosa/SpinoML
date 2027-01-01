@@ -1,3 +1,4 @@
+import { needRoom } from "../core/room";
 import type { EngineExports } from "./types";
 
 /** Grow Wasm memory if needed and return a pointer to `byteLength` zeroed bytes. */
@@ -27,6 +28,7 @@ export function readF64(
   ptr: number,
   length: number,
 ): Float64Array {
+  needRoom(8 * length); // It becomes a list.
   return new Float64Array(exports.memory.buffer, ptr, length).slice();
 }
 
@@ -44,6 +46,7 @@ export function readI32(
   ptr: number,
   length: number,
 ): Int32Array {
+  needRoom(8 * length);
   return new Int32Array(exports.memory.buffer, ptr, length).slice();
 }
 

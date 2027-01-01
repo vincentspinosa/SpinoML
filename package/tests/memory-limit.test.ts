@@ -5,17 +5,18 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import v8 from "node:v8";
-import { Worker } from "node:worker_threads";
+import { Worker, type ResourceLimits } from "node:worker_threads";
 import { Dataset, type DatasetLoadOptions } from "../src/data/index";
 import { mapLoadOptions } from "../src/data/load-options";
 import { readApart } from "../src/data/read-table";
 import { MemoryLimitError, SpinoMLError } from "../src/internal/errors";
-import { isMemoryError, learnNewObjects, notEnoughMemory, readerMemory, textTooLong } from "../src/runtime/memory";
+import { learnNewObjects, threadLimit } from "../../src/core/room";
+import { isMemoryError, notEnoughMemory, readerMemory, textTooLong } from "../src/runtime/memory";
 import { runtimeFiles } from "../src/runtime/engine";
 import { SpinoML } from "../src/runtime/spinoml";
 import { readTable } from "../../src/workflow/import";
 import { memoryFiles, mixedCsv } from "./memory-files";
-import { FOLLOW_THREADS, runProgram } from "./memory-program";
+import { FILL_MEMORY, FOLLOW_THREADS, keptMB, runProgram } from "./memory-program";
 
 const work = fs.mkdtempSync(path.join(os.tmpdir(), "spinoml-memory-limit-"));
 const large = path.join(work, "customers.csv");
@@ -61,16 +62,9 @@ describe("a file that needs more memory than there is", () => {
   });
 
   it("a program whose memory is nearly full: an error or the data, and never a stop", () => {
-    // The program leaves `left` MB free for its data, then loads the file. Node.js keeps another part, that it says to a thread.
-    const outcome = (left: number) => runProgram<string>(large, `
-      const v8 = await import("node:v8");
+    const outcome = (left: number) => runProgram<string>(large, `${FILL_MEMORY}
       await S.SpinoML.ready();
-      const thread = new (await import("node:worker_threads")).Worker("setTimeout(() => {}, 1000)", { eval: true });
-      await new Promise((r) => thread.once("online", r));
-      const limit = v8.getHeapStatistics().heap_size_limit - (thread.resourceLimits.maxYoungGenerationSizeMb * 32 / 31) * 1048576;
-      const kept = [];
-      for (let k = Math.floor((limit - ${left}e6 - used()) / 800016); k > 0; k--) kept.push(new Array(100000).fill(null));
-      await new Promise((r) => setTimeout(r, 1200));
+      await fillMemory(${left});
       const said = await S.Dataset.load(file).then((d) => "read " + d.nRows, (e) => e.name + ": " + e.message);
       console.log(JSON.stringify(kept.length ? said : "nothing kept"));`, ["--max-old-space-size=300"]);
     expect(outcome(20)).toMatch(/^MemoryLimitError: The dataset 'customers\.csv' requires about/);
@@ -90,7 +84,7 @@ describe("a file that needs more memory than there is", () => {
     const e = (await Dataset.load(huge).catch((err: unknown) => err)) as MemoryLimitError;
     expect(performance.now() - t).toBeLessThan(1000);
     expect(e).toBeInstanceOf(MemoryLimitError);
-    expect(e.message).toBe("The dataset 'huge.csv' (1.6 GB) is too large: Node.js can't hold a text of more than 0.5 GB. Split the file into smaller ones.");
+    expect(e.message).toBe("The dataset 'huge.csv' (1.6 GB) is too large: Node.js can't hold a text of more than 512 MB. Split the file into smaller ones.");
     fs.rmSync(huge);
   });
 });
@@ -111,13 +105,13 @@ describe("the sentence of the error", () => {
     expect(notEnoughMemory("a.csv", 9.6 * GB, 4 * GB).message).toContain("Use a computer with more memory");
   });
 
-  it("the two numbers are never the same, and small ones are in MB", () => {
+  it("the two numbers are never the same, and the ones below 1 GB are in MB", () => {
     expect(notEnoughMemory("a.csv", 4.01 * GB, 4 * GB).message).toContain("requires about 4.2 GB of memory, exceeding the 4.0 GB available");
     expect(notEnoughMemory("a.csv", 0.05 * GB, 0.04 * GB).message).toContain("requires about 51 MB of memory, exceeding the 41 MB available");
     // An estimate below the limit, for a file that failed: it needed more than the limit.
     const e = notEnoughMemory("a.csv", 1 * GB, 4 * GB);
     expect(e.details.requiredBytes as number).toBeGreaterThan(4 * GB);
-    expect(textTooLong("b.csv", 0.6 * GB).message).toBe("The dataset 'b.csv' (0.6 GB) is too large: Node.js can't hold a text of more than 0.5 GB. Split the file into smaller ones.");
+    expect(textTooLong("b.csv", 0.6 * GB).message).toBe("The dataset 'b.csv' (614 MB) is too large: Node.js can't hold a text of more than 512 MB. Split the file into smaller ones.");
   });
 
   it("which errors are a lack of memory", () => {
@@ -131,12 +125,13 @@ describe("the memory of the thread that reads", () => {
   afterEach(() => { vi.unstubAllEnvs(); vi.restoreAllMocks(); });
   /** What the data may take: the limit of Node.js, without the part that it keeps, which a running thread says. */
   let limit = 0;
+  let node: ResourceLimits = {};
   beforeAll(async () => {
     const thread = new Worker("setTimeout(() => {}, 1000)", { eval: true });
     await new Promise((r) => thread.once("online", r));
-    const kept = thread.resourceLimits!;
-    learnNewObjects(kept);
-    limit = v8.getHeapStatistics().heap_size_limit - Math.ceil((kept.maxYoungGenerationSizeMb! * 32) / 31) * 1024 ** 2;
+    node = thread.resourceLimits!;
+    learnNewObjects(node);
+    limit = v8.getHeapStatistics().heap_size_limit - keptMB(node.maxYoungGenerationSizeMb!) * 1024 ** 2;
     await thread.terminate();
   });
 
@@ -146,6 +141,22 @@ describe("the memory of the thread that reads", () => {
     learnNewObjects({});
     expect(readerMemory()).toBe(before);
     expect(limit).toBeGreaterThan(0);
+    // The sizes that Node.js 22 and 24 say, on Linux and on macOS.
+    const all = v8.getHeapStatistics().heap_size_limit;
+    for (const [said, kept] of [[46.5, 48], [48, 48], [93, 96], [186, 192], [192, 192]] as const) {
+      learnNewObjects({ maxYoungGenerationSizeMb: said });
+      expect(threadLimit(), String(said)).toBe(all - kept * 1024 ** 2);
+    }
+    learnNewObjects(node);
+  });
+
+  it("the memory is cleaned twice at once at most, and never counts as one of the cleanings that make Node.js stop a program", async () => {
+    vi.resetModules();
+    const { memoryLeft } = await import("../../src/core/room");
+    const set = vi.spyOn(v8, "setFlagsFromString");
+    for (let i = 0; i < 5; i++) expect(memoryLeft(Number.POSITIVE_INFINITY)).toBeGreaterThan(0);
+    const detect = "detect-ineffective-gcs-near-heap-limit";
+    expect(set.mock.calls.map(([flag]) => flag)).toEqual([1, 2].flatMap(() => ["--expose-gc", `--no-${detect}`, `--${detect}`]));
   });
 
   it("half of the computer, and never less than the limit of Node.js", () => {

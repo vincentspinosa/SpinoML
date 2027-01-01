@@ -16,8 +16,9 @@ import { extractDatasets } from "../../../src/workers/datasets-wire";
 import { packer } from "../../../src/workers/dataset-pack";
 import { CancelledError, EngineError, SpinoMLError } from "../internal/errors";
 import { engineModule, readRuntimeFile, runtimeFiles } from "./engine";
-import { sharedKey, whenFreed } from "./shared";
-import { learnNewObjects } from "./memory";
+import { datasetNames, sharedKey, whenFreed } from "./shared";
+import { computationTooLarge, engineTooSmall, isEngineFull, isMemoryError, notEnoughMemory } from "./memory";
+import { learnNewObjects, memoryLeft } from "../../../src/core/room";
 import type { FromWorker, ToWorker, WorkerInit, WorkerStart } from "./protocol";
 
 /**
@@ -32,6 +33,24 @@ parentPort.once("message", (start) => {
 async function workerStart(): Promise<WorkerStart> {
   const source = runtimeFiles.workerPath ? new TextDecoder().decode(await readRuntimeFile(runtimeFiles.workerPath, "worker program")) : (await import("../embedded/worker")).workerSource();
   return { source, engine: await engineModule() };
+}
+
+/**
+ * The part of a thread's memory for the objects that were just made, in MB. With the 192 of Node.js 24, more objects
+ * than the 16 MB that Node.js tolerates above the limit can pass it at once: the whole program would stop, and not
+ * only the thread.
+ */
+const NEW_OBJECTS_MB = 48;
+
+/** Asks Node.js once for the size of this part in the program itself: a thread without a setting has the same. */
+let asked = false;
+function askNewObjects(): void {
+  if (asked) return;
+  asked = true;
+  const thread = new Worker("", { eval: true, execArgv: [] });
+  thread.once("online", () => learnNewObjects(thread.resourceLimits ?? {}));
+  thread.on("error", () => {});
+  thread.unref();
 }
 
 export interface PoolOptions {
@@ -49,6 +68,8 @@ export interface SubmitOptions {
   shared?: ReadonlyMap<string, unknown>;
   /** The payload's datasets are used once: they travel with the job, and the worker does not keep them. */
   inline?: boolean;
+  /** The name of the data, for the errors (without it: the one of the first dataset). */
+  name?: string;
 }
 
 /** What a worker keeps: the last datasets and models it used. */
@@ -102,8 +123,16 @@ interface Slot {
   fail(err: unknown): void;
 }
 
+/** The name of the data of a job. */
+function nameOf(job: Job): string {
+  const [first] = job.datasets.values();
+  return job.options.name ?? (first ? datasetNames.get(first) ?? first.id : "rows");
+}
+
 /** The job's error, as the package reports it. */
-function jobError(e: Extract<FromWorker, { type: "error" }>["error"]): Error {
+function jobError(e: Extract<FromWorker, { type: "error" }>["error"], job: Job): Error {
+  if (isMemoryError(e)) return computationTooLarge(nameOf(job), new Error(e.message));
+  if (isEngineFull(e.message)) return engineTooSmall(nameOf(job), new Error(e.message));
   if (/CancelledError$/.test(e.name)) return new CancelledError(e.message || "Cancelled.");
   if (e.causes) return new EngineError(e.message, { causes: e.causes });
   const err = new Error(e.message);
@@ -123,6 +152,7 @@ export class Pool {
   readonly stats: PoolStats;
 
   constructor(readonly options: PoolOptions) {
+    askNewObjects();
     this.stopWatching = whenFreed((key) => {
       for (const s of this.slots) if (s.models.delete(key)) s.worker.postMessage({ type: "dropShared", keys: [key] } satisfies ToWorker);
       const fp = this.inUse.get(key);
@@ -146,7 +176,7 @@ export class Pool {
   private spawn(): Slot {
     const shared = new SharedArrayBuffer(4);
     // No option of the process: some (--expose-gc, --max-old-space-size…) make a worker thread fail to start.
-    const worker = new Worker(BOOTSTRAP, { eval: true, workerData: { cancel: shared } satisfies WorkerInit, execArgv: [], ...(this.options.memory ? { resourceLimits: { maxOldGenerationSizeMb: Math.floor(this.options.memory / 1048576) } } : {}) });
+    const worker = new Worker(BOOTSTRAP, { eval: true, workerData: { cancel: shared } satisfies WorkerInit, execArgv: [], resourceLimits: { maxYoungGenerationSizeMb: NEW_OBJECTS_MB, ...(this.options.memory ? { maxOldGenerationSizeMb: Math.floor(this.options.memory / 1048576) } : {}) } });
     this.stats.started++;
     let readyResolve!: () => void;
     let readyReject!: (e: unknown) => void;
@@ -159,7 +189,6 @@ export class Pool {
     worker.on("message", (m: FromWorker) => {
       if (m.type === "ready") {
         slot.started = true;
-        learnNewObjects(worker.resourceLimits ?? {});
         // A starting worker keeps the process alive (something awaits it); an idle one does not.
         // (Unref'd only now: adding the "message" listener above refs the worker's port again.)
         if (!slot.job) worker.unref();
@@ -186,6 +215,13 @@ export class Pool {
 
   private onJobMessage(slot: Slot, m: Exclude<FromWorker, { type: "ready" } | { type: "initFailed" }>): void {
     const job = slot.job;
+    if (m.type === "large") {
+      const left = memoryLeft(m.bytes);
+      const ok = job?.id === m.id && left >= m.bytes;
+      slot.worker.postMessage({ type: "room", id: m.id, ok } satisfies ToWorker);
+      if (job?.id === m.id && !ok) this.finish(slot, job, { ok: false, error: notEnoughMemory(nameOf(job), m.bytes, left, job.kind === "table.read" ? {} : { what: "The result of the computation on the dataset" }) });
+      return;
+    }
     if (!job || job.id !== m.id) return;
     if (m.type === "progress") {
       try {
@@ -201,7 +237,7 @@ export class Pool {
       this.send(slot, job);
       return;
     }
-    this.finish(slot, job, m.type === "result" ? { ok: true, value: m.result } : { ok: false, error: jobError(m.error) }, m.type === "result" ? m.memoryBytes : 0);
+    this.finish(slot, job, m.type === "result" ? { ok: true, value: m.result } : { ok: false, error: jobError(m.error, job) }, m.type === "result" ? m.memoryBytes : 0);
   }
 
   private finish(slot: Slot, job: Job, outcome: { ok: true; value: unknown } | { ok: false; error: unknown }, memoryBytes = 0): void {
@@ -241,7 +277,8 @@ export class Pool {
     this.replace(slot, "replacedAfterCrash");
     if (job && !job.done) {
       job.done = true;
-      job.reject(new EngineError(`The computation stopped unexpectedly: ${(err as Error)?.message ?? String(err)}`, { causes: [String((err as Error)?.message ?? err)] }, { cause: err }));
+      if (isMemoryError(err)) job.reject(computationTooLarge(nameOf(job), err));
+      else job.reject(new EngineError(`The computation stopped unexpectedly: ${(err as Error)?.message ?? String(err)}`, { causes: [String((err as Error)?.message ?? err)] }, { cause: err }));
     }
     this.pump();
   }

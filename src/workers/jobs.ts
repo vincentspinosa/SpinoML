@@ -40,8 +40,8 @@ export interface JobContext {
 type Handler = (ex: EngineExports, payload: never, ctx: JobContext) => unknown | Promise<unknown>;
 
 export const JOBS: Record<string, Handler> = {
-  // A large file, in a thread of its own: its cells stay there. `room`: the bytes that the program can still hold.
-  "table.read": (async (_ex: EngineExports, p: { bytes: Uint8Array; options: ReadingOptions; id: string; room: number }) => packRead(await readTable(p.bytes, p.options, p.id), p.room)) as Handler,
+  // A large file, in a thread of its own: its cells stay there.
+  "table.read": (async (_ex: EngineExports, p: { bytes: Uint8Array; options: ReadingOptions; id: string }) => packRead(await readTable(p.bytes, p.options, p.id))) as Handler,
   // A prediction: every model on the same rows, one step per model.
   "predict.models": ((ex: EngineExports, p: { dataset: CanonicalDataset; models: Array<{ file: SpinomlModelFile; label: string; threshold?: number }>; metricRowIds?: readonly string[]; skip?: { metrics?: boolean; extrapolation?: boolean } }, ctx: JobContext) =>
     runModels(ex, p, (done, label) => ctx.progress({ stage: "model", done, total: p.models.length, label }))) as Handler,

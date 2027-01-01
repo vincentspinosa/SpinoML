@@ -206,11 +206,11 @@ Thrown when: the computation engine could not load, or failed while running. Its
 
 ## MemoryLimitError
 
-Thrown when: the data need more memory than SpinoML may use. The program keeps running: catch this error to answer with your own message. Its **code** is `"MEMORY_LIMIT"`.
+Thrown when: a dataset, or a work on it (a training, a script, a repair, an export…), needs more memory than SpinoML may use. Your program keeps running: catch this error to answer with your own message. Its **code** is `"MEMORY_LIMIT"`.
 
 **details**:
 - **dataset** (`string`): The name of the dataset.
-- **requiredBytes** (`number`): The memory that it needs, about.
+- **requiredBytes** (`number`): The memory that is needed: about, or at least for a computation that stopped on the way.
 - **availableBytes** (`number`): The memory that SpinoML may use: the limit of Node.js, or half of the memory of the computer if it is more.
 
 ## OptionalDependencyError

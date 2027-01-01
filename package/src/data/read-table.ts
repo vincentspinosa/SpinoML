@@ -7,7 +7,9 @@ import { stat } from "node:fs/promises";
 import path from "node:path";
 import { unpackRead, type PackedRead } from "../../../src/workers/dataset-pack";
 import { readTable, type ReadingOptions, type TableRead } from "../../../src/workflow/import";
-import { isMemoryError, LONGEST_TEXT, memoryLeft, notEnoughMemory, readerMemory, textTooLong } from "../runtime/memory";
+import { MemoryLimitError } from "../internal/errors";
+import { memoryLeft } from "../../../src/core/room";
+import { LONGEST_TEXT, notEnoughMemory, readerMemory, textTooLong } from "../runtime/memory";
 import { Pool } from "../runtime/pool";
 
 /** Files of more bytes than this are read in a thread. */
@@ -55,14 +57,12 @@ export async function readApart(bytes: Uint8Array, { settings, raggedPolicy, ove
   try {
     // Where no thread can start, the file is read here, as a small one.
     if (!(await reader.ready().then(() => true, () => false))) return await readTable(bytes, options, id);
-    const room = memoryLeft(needs);
-    const packed = await reader.submit<PackedRead>("table.read", { bytes, options, id, room }).promise;
-    if ("needs" in packed) throw notEnoughMemory(name, packed.needs, room);
-    const read = unpackRead(packed);
+    const read = unpackRead(await reader.submit<PackedRead>("table.read", { bytes, options, id }, { name }).promise);
     if (!read.ok && read.errors.some((e) => /longer than 0x1fffffe8 characters/.test(e))) throw textTooLong(name, bytes.length);
     return read;
   } catch (err) {
-    throw isMemoryError(err) ? notEnoughMemory(name, needs, memory, err) : err;
+    // The thread itself lacked memory: the size of the file tells how much it needs.
+    throw !(err instanceof MemoryLimitError) ? err : err.cause ? notEnoughMemory(name, needs, memory, { cause: err.cause }) : err;
   } finally {
     await reader.close();
   }

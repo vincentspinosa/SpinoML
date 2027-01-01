@@ -4,6 +4,7 @@
  * the table is imported again (`runFixCore`: comma separated, "." decimals, the types the steps decided).
  * `steps` replays a list of steps (or a Fix script file) exactly instead.
  */
+import { checkRoom } from "../runtime/memory";
 import { readSpinomlFile } from "../internal/files";
 import path from "node:path";
 import { fixScriptFile, runFixCore } from "../../../src/workflow/fix";
@@ -374,6 +375,7 @@ export async function fixData(data: string | Dataset, outputFile: string | null 
   const input = data instanceof Dataset ? data : typeof data === "string" && data ? await Dataset.load(data) : null;
   if (!input) throw new OptionError(`${W}: give a Dataset or the path of a CSV file.`, {});
   const s = stateOf(input);
+  checkRoom(s.name, "fixData", s.ds.rowIds.length * s.ds.columns.length);
   const { table, asWritten } = tableOf(s);
   if (!asWritten) refuseTyped(s, o);
   const plan = planOf(table, { ...o, asWritten });

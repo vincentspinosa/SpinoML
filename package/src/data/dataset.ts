@@ -6,6 +6,8 @@
  */
 import { readZipTables } from "../internal/files";
 import path from "node:path";
+import { checkRoom } from "../runtime/memory";
+import { datasetNames } from "../runtime/shared";
 import { readFile, refuseTooLong } from "./read-table";
 import { rawTableOfScan, TUTORIAL_FILE_NAME, datasetIdOf, type ScanLayout } from "../../../src/workflow/import";
 import { textDataset } from "../../../src/preprocessing/fix/raw-dataset";
@@ -126,6 +128,7 @@ export function setState(d: Dataset, s: DatasetState): void {
 export function handleOf(s: DatasetState): Dataset {
   const d = Object.create(Dataset.prototype) as Dataset;
   STATE.set(d, s);
+  datasetNames.set(s.ds, s.name);
   return d;
 }
 
@@ -212,6 +215,7 @@ export async function datasetFromBytes(bytes: Uint8Array, options: unknown, src:
     if (out.stage === "decode") throw new EncodingError(`${src.name}: ${out.errors.join(" ")}`, { reasons: out.errors, file: src.path });
     if (out.stage !== "commit" || !layout) throw new CsvError(`${src.name}: ${out.errors.join(" ")}`, { reasons: out.errors, file: src.path });
     // Read but not typed: "Needs fixing", with the fields as written.
+    checkRoom(src.name, "asWritten", layout.rowCount * layout.columnNames.length);
     const raw = rawTableOfScan(bytes, mapped.settings, layout);
     const ds = await textDataset(raw, id);
     return handleOf({ ...base, ds, roles: defaultRoles(ds), scanResult: layout, resolved: null, scan: null, needsFixing: { stage: "commit", reasons: out.errors, raw }, history: [{ version: ds.version, fingerprint: ds.fingerprint, madeBy: null }] });
@@ -491,6 +495,7 @@ export class Dataset {
     const bad = Object.keys(o).filter((k) => !["roles", "target", "idColumn"].includes(k));
     if (bad.length) throw new OptionError(`${where}: unknown option${bad.length > 1 ? "s" : ""} ${unknownNames(bad, ROWS_KEYS)}. Known options: ${ROWS_KEYS.join(", ")}.`, { unknown: bad });
     if (types !== undefined && (!types || typeof types !== "object" || Array.isArray(types))) throw new OptionError(`${where}: "types" is { column: type }.`, { option: "types" });
+    if (Array.isArray(rows) && rows[0]) checkRoom(name, "fromRows", rows.length * Object.keys(rows[0]).length);
     const { text, types: known } = rowsToCsv(rows, where);
     const given = { ...known, ...types };
     const load: DatasetLoadOptions = { encoding: "utf-8", separator: ",", quoteChar: '"', header: true, commentPrefix: null, decimal: ".", thousands: null, numericAffixes: "off", trim: false, missingTokens: [MISSING_TOKEN], ...(o as DatasetLoadOptions), columns: Object.entries(given).map(([n, type]) => ({ name: n, type })) };
@@ -620,6 +625,7 @@ export class Dataset {
   rows(selection: RowSelection = null): Array<Record<string, CellValue>> {
     const s = requireImported(this, "rows");
     const at = resolveRowSelection(selection, s.ds.rowIds.length);
+    checkRoom(s.name, "rows", at.length * s.ds.columns.length);
     const rows = at.map((i) => Object.fromEntries(s.ds.columns.map((c) => [c.meta.name, cellValue(c, i)])));
     if (s.prep) rows.forEach((r, k) => PREPARED_ROWS.set(r, { from: this, row: at[k]! }));
     return rows;
@@ -637,6 +643,7 @@ export class Dataset {
   /** The data as a CSV text: what `toCsv` writes. */
   toCsvText(options: CsvOptions = {}): string {
     const s = requireImported(this, "toCsv");
+    checkRoom(s.name, "csv", s.ds.rowIds.length * s.ds.columns.length);
     const keys = ["separator", "decimal", "naToken", "includeRowIds", "bom", "lineEnding"];
     if (!options || typeof options !== "object") throw new OptionError("toCsv: options must be an object.", {});
     const bad = Object.keys(options).filter((k) => !keys.includes(k));

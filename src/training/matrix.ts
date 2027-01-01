@@ -3,6 +3,7 @@
  * Non-numeric / missing cells are refused at the estimator boundary (no silent impute).
  */
 
+import { needRoom } from "../core/room";
 import { isLong, longNumbers, type CanonicalDataset, type ColumnData } from "../dataset/types";
 
 /** The columns that are not numbers, and what to do. `when`: "" before a training, "after the script" when the script left them. */
@@ -67,6 +68,7 @@ export function buildX(
   const texts = features.filter((c) => !isNumericColumn(c)).map((c) => c.meta.name);
   if (texts.length) throw new MatrixBuildError(numbersNeeded(texts, "after the script"));
   const nFeatures = features.length;
+  needRoom(12 * nFeatures * rowIndices.length); // A list that grows takes half more.
   const X: number[] = [];
   for (const row of rowIndices) {
     if (!Number.isInteger(row) || row < 0 || row >= ds.rowIds.length) {

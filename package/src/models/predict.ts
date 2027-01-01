@@ -11,6 +11,7 @@
  * - `predictMany` / `compareModels` / `PredictionRun`: several models on the same rows, Predict's
  *   comparison (`comparePredictions`) and standings (`rank.ts`), and the prediction run file.
  */
+import { engineTooSmall, isEngineFull } from "../runtime/memory";
 import { freeAfter } from "../../../src/engine/memory";
 import type { TrainingProfile } from "../../../src/engine/profile-api";
 import { unknownNames } from "../internal/options";
@@ -495,6 +496,7 @@ export async function predictModels(models: readonly TrainedModel[], data: unkno
       throw new SchemaMismatchError(`${where}: row ${row} has no value for “${column}”, and ${p.label} has no step that fills missing values. Give the value, or train the model with such a step (for example impute_simple).`, { model: p.label, column, row });
     }
     if (!r.result && /^Column "/.test(r.error ?? "") && p.prep?.mode === "apply") throw new PreprocessingStateError(`${where}: ${p.label}: ${r.error}`, { model: p.label, causes: [r.error!] });
+    if (!r.result && isEngineFull(r.error)) throw engineTooSmall(st.name, new Error(r.error!));
     if (!r.result) throw new EngineError(`${where}: ${p.label}: ${r.error}`, { causes: [r.error ?? ""] });
     const full = r.result;
     const predicted = new Set(full.rowIds);

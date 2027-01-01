@@ -4,6 +4,7 @@
  * values, the target's class balance, Pearson correlations, missing values and co-missingness —
  * computed once per version (cached by fingerprint and target).
  */
+import { checkRoom } from "../runtime/memory";
 import { freeAfter } from "../../../src/engine/memory";
 import { computeMissingBars } from "../../../src/charts/compute";
 import { computeProfileTable, topLevelsText } from "../../../src/profiling/table";
@@ -94,6 +95,7 @@ export function profileOf(d: Dataset): DatasetProfile {
   const key = `${s.ds.fingerprint}|${target?.meta.id ?? ""}`;
   const hit = cache.get(s.ds);
   if (hit && hit.key === key) return hit.value;
+  checkRoom(s.name, "profile", s.ds.rowIds.length * s.ds.columns.length);
   const ex = engineNow();
   const { numeric, categorical } = freeAfter(ex, () => profileDataset(ex, s.ds));
   const nil = { mean: null, stdSample: null, min: null, q1: null, median: null, q3: null, max: null, skewness: null };

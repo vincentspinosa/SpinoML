@@ -3,6 +3,9 @@
  * fingerprint). One that the program no longer uses is freed in the workers too.
  */
 const KEYS = new WeakMap<object, string>();
+/** The name that the program gave to each dataset, for the messages. */
+export const datasetNames = new WeakMap<object, string>();
+
 const onFree = new Set<(key: string) => void>();
 const registry = new FinalizationRegistry<string>((key) => {
   for (const f of onFree) f(key);

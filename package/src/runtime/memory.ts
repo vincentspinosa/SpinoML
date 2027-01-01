@@ -1,8 +1,6 @@
 /** The memory that SpinoML may use, and the error that says that the data need more. */
 import os from "node:os";
-import v8 from "node:v8";
-import vm from "node:vm";
-import type { ResourceLimits } from "node:worker_threads";
+import { memoryLeft, threadLimit } from "../../../src/core/room";
 import { MemoryLimitError } from "../internal/errors";
 
 const MB = 1024 ** 2;
@@ -18,45 +16,11 @@ function computerMemory(): number {
   return limit > 0 && limit < all ? limit : all;
 }
 
-/**
- * The part of the limit of Node.js that is kept for the objects that were just made: the data can't have it. 48 MB
- * with Node.js 22, 192 MB with Node.js 24. Only a running worker thread says it: until one runs, what these versions have.
- */
-let newObjects = (Number.parseInt(process.versions.node, 10) >= 23 ? 192 : 48) * MB;
-export function learnNewObjects({ maxYoungGenerationSizeMb }: ResourceLimits): void {
-  // Node.js says 46.5 for 48, and 186 for 192; -1 while the thread starts.
-  if (maxYoungGenerationSizeMb && maxYoungGenerationSizeMb > 0) newObjects = Math.ceil((maxYoungGenerationSizeMb * 32) / 31) * MB;
-}
-
-/** What the lists of a thread may take, as Node.js was started. */
-const nodeLimit = (): number => Math.max(0, v8.getHeapStatistics().heap_size_limit - newObjects);
-
 /** The developer chose the memory of Node.js: every thread then has this limit, whatever it asks for. */
 const chosen = (): boolean => /--max[-_](old[-_]space|heap)[-_]size/.test([...process.execArgv, process.env.NODE_OPTIONS ?? ""].join(" "));
 
 /** The limit of the thread that reads a large file: half of the memory of the computer, if Node.js allows less by default. */
-export const readerMemory = (): number => (chosen() ? nodeLimit() : Math.max(nodeLimit(), computerMemory() / 2));
-
-/** Never filled completely: Node.js needs some room to work. */
-const MARGIN = 16 * MB;
-
-let cleaned = Number.NEGATIVE_INFINITY;
-
-/**
- * The bytes that this thread can still hold. When `wanted` bytes do not fit, what is no longer used is freed first:
- * once per second at most, because Node.js stops a program that cleans its memory again and again near its limit.
- */
-export function memoryLeft(wanted: number): number {
-  const left = () => {
-    return Math.max(0, nodeLimit() - MARGIN - v8.getHeapStatistics().used_heap_size);
-  };
-  if (left() < wanted && performance.now() - cleaned > 1000) {
-    v8.setFlagsFromString("--expose-gc");
-    (vm.runInNewContext("gc") as () => void)();
-    cleaned = performance.now();
-  }
-  return left();
-}
+export const readerMemory = (): number => (chosen() ? threadLimit() : Math.max(threadLimit(), computerMemory() / 2));
 
 /** An error that says that there is not enough memory, in a worker thread or for one list or text. */
 export function isMemoryError(err: unknown): boolean {
@@ -65,21 +29,64 @@ export function isMemoryError(err: unknown): boolean {
   return e.code === "ERR_WORKER_OUT_OF_MEMORY" || /^(Invalid (array|string) length|(Map|Set) maximum size exceeded|Array buffer allocation failed|.*(out of memory|memory limit))/i.test(String(e.message)) || isMemoryError(e.cause);
 }
 
-/** "9.6 GB" and "4.0 GB", or "33 MB" and "5 MB" for small ones: two sizes, with the decimals that tell them apart. */
+/** "9.6 GB", or "345 MB" below 1 GB: sizes with the decimals that tell them apart. */
 function sizes(...bytes: number[]): string[] {
-  if (Math.min(...bytes) < 0.1 * GB) return bytes.map((b) => `${Math.round(b / MB)} MB`);
-  const at = (digits: number) => bytes.map((b) => `${(b / GB).toFixed(digits)} GB`);
+  const at = (digits: number) => bytes.map((b) => (b < GB ? `${Math.round(b / MB)} MB` : `${(b / GB).toFixed(digits)} GB`));
   return new Set(at(1)).size === bytes.length ? at(1) : at(2);
 }
 
-/** `dataset` needs about `required` bytes, more than the `available` ones. `cause`: the failure, when it was tried. */
-export function notEnoughMemory(dataset: string, required: number, available: number, cause?: unknown): MemoryLimitError {
+/** More memory for Node.js when the computer has it. */
+function whatToDo(bytes: number, other: string): string {
+  const megabytes = Math.ceil(bytes / MB / 1000) * 1000;
+  return megabytes * MB < computerMemory() * 0.9 ? `Start Node.js with more memory: node --max-old-space-size=${megabytes} app.js` : `Use a computer with more memory, or ${other}.`;
+}
+
+/** A computation that stopped in its thread for lack of memory: how much it needs is not known, only that it is more. */
+export function computationTooLarge(dataset: string, cause: unknown): MemoryLimitError {
+  const available = threadLimit();
+  const [y] = sizes(available);
+  return new MemoryLimitError(`The computation on the dataset '${dataset}' requires more than the ${y} of memory available. ${whatToDo(available * 2, "use fewer rows or columns")}`, { dataset, requiredBytes: available, availableBytes: available }, { cause });
+}
+
+/** The engine's own message when its memory can't grow (src/engine/memory.ts). */
+export const isEngineFull = (message: string | null): boolean => !!message?.startsWith("Wasm linear memory allocation failed");
+
+/** The engine holds 4 GB at most (32-bit WebAssembly), whatever the computer. */
+export function engineTooSmall(dataset: string, cause: unknown): MemoryLimitError {
+  return new MemoryLimitError(`The computation on the dataset '${dataset}' requires more memory than the engine of SpinoML can have (4.0 GB at most). Use fewer rows or columns.`, { dataset, requiredBytes: 4 * GB, availableBytes: 4 * GB }, { cause });
+}
+
+/**
+ * About the memory that each work takes in the program, in bytes for each value (rows × columns), besides the
+ * dataset: measured on 1 million values of every ordinary type.
+ */
+const WORK = {
+  rows: [40, "Giving the rows of the dataset"],
+  csv: [45, "Writing the dataset"],
+  split: [45, "Splitting the dataset"],
+  profile: [35, "The profile of the dataset"],
+  fixData: [170, "Repairing the dataset"],
+  asWritten: [85, "The dataset"],
+  fromRows: [95, "The dataset"],
+} as const;
+
+/** Before such a work: an error if the memory is not there, because Node.js would stop the program. */
+export function checkRoom(dataset: string, work: keyof typeof WORK, values: number): void {
+  const [each, what] = WORK[work];
+  const bytes = each * values;
+  if (bytes < MB) return;
+  const left = memoryLeft(bytes);
+  if (left < bytes) throw notEnoughMemory(dataset, bytes, left, { what });
+}
+
+/** `what` (the dataset, or a work on it) needs about `required` bytes, more than the `available` ones. `cause`: the failure, when it was tried. */
+export function notEnoughMemory(dataset: string, required: number, available: number, { what = "The dataset", cause }: { what?: string; cause?: unknown } = {}): MemoryLimitError {
   // What failed needs more than what there was, even if the estimate says less.
   const needs = Math.max(required, available * 1.05);
   const [x, y] = sizes(needs, available);
-  const megabytes = Math.ceil((needs * 1.2) / 1048576 / 1000) * 1000;
-  const how = megabytes * 1048576 < computerMemory() * 0.9 ? `Start Node.js with more memory: node --max-old-space-size=${megabytes} app.js` : "Use a computer with more memory, or split the file into smaller ones.";
-  return new MemoryLimitError(`The dataset '${dataset}' requires about ${x} of memory, exceeding the ${y} available. ${how}`, { dataset, requiredBytes: Math.round(needs), availableBytes: Math.round(available) }, cause === undefined ? undefined : { cause });
+  // What the program uses already, and what it needs.
+  const limit = threadLimit() - Math.min(available, threadLimit()) + needs * 1.2;
+  return new MemoryLimitError(`${what} '${dataset}' requires about ${x} of memory, exceeding the ${y} available. ${whatToDo(limit, "split the file into smaller ones")}`, { dataset, requiredBytes: Math.round(needs), availableBytes: Math.round(available) }, cause === undefined ? undefined : { cause });
 }
 
 /** More characters than a text can hold: more memory would not help. */
