@@ -113,6 +113,18 @@ export function datasetIdOf(fileName: string): string {
   return fileName.replace(/\.[^.]+$/, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 32) || "dataset";
 }
 
+/** What a dataset needs from a reading, without the cells. */
+export type TableRead = Pick<ImportOutcome, "final" | "missing"> & { layout: ScanLayout | null } & (
+  | ({ ok: true } & Pick<Extract<ImportFileResult, { ok: true }>, "detections" | "resolved">)
+  | ({ ok: false } & Pick<Extract<ImportFileResult, { ok: false }>, "stage" | "errors">)
+);
+
+export async function readTable(bytes: Uint8Array, o: ReadingOptions, datasetId: string): Promise<TableRead> {
+  const { base, final, missing } = await runImport(bytes, o, datasetId);
+  const common = { final, missing, layout: base.scan ? layoutOf(base.scan) : null };
+  return base.ok ? { ...common, ok: true, detections: base.detections, resolved: base.resolved } : { ...common, ok: false, stage: base.stage, errors: base.errors };
+}
+
 /** The file's fields as read, when the scan read them but could not type them (a "breaking" problem: "Needs fixing"). */
 export function isBreaking(out: ImportOutcome): boolean {
   return !out.base.ok && out.base.stage === "commit" && !!out.base.scan;
@@ -122,7 +134,7 @@ export function isBreaking(out: ImportOutcome): boolean {
 export type ScanLayout = Omit<ScanResult, "rows">;
 
 /** The cells are several times larger than the typed columns: a dataset must not keep them. */
-export function layoutOf({ rows: _cells, ...layout }: ScanResult): ScanLayout {
+function layoutOf({ rows: _cells, ...layout }: ScanResult): ScanLayout {
   return layout;
 }
 

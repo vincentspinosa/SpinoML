@@ -15,3 +15,15 @@ export function memoryFiles(): Record<string, string> {
     "different.csv": csv("id,text", 70_000, (i) => [i % 68_000, `value ${i % 68_000}`]),
   };
 }
+
+/** `rows` rows with a column of each ordinary type. */
+export function mixedCsv(rows: number): string {
+  let s = 7;
+  const r = () => (s = (s * 48271) % 2147483647) / 2147483647;
+  const two = (v: number) => String(v).padStart(2, "0");
+  const lines = ["price,size,ratio,gap,user,age,city,paid,day,score"];
+  for (let i = 0; i < rows; i++) {
+    lines.push([(r() * 1000).toFixed(3), (r() * 1000).toFixed(3), (r() * 1000).toFixed(3), r() < 0.1 ? "" : (r() * 1000).toFixed(3), Math.floor(r() * 9e8), Math.floor(r() * 90), ["Paris", "Lyon", "Marseille", "Saint-Etienne-du-Rouvray", "Brest"][Math.floor(r() * 5)], r() > 0.5 ? "yes" : "no", `202${Math.floor(r() * 5)}-${two(1 + Math.floor(r() * 12))}-${two(1 + Math.floor(r() * 28))}`, (r() * 1000).toFixed(3)].join(","));
+  }
+  return `${lines.join("\n")}\n`;
+}

@@ -84,6 +84,8 @@ A model trained on the repaired dataset remembers how the file was written: **pr
 
 Reads the file. The file extension does not matter: a comma, semicolon, tab or pipe separated file is detected. When the file cannot be imported as it is (rows of different lengths, undecodable bytes…), the Dataset is still returned with **needsFixing** set, and the functions that need its data throw `DatasetNeedsFixingError`: fix it with `fixData`.
 
+A file of more than 5 MB is read in a thread of its own: your program keeps answering. A file that needs more memory than there is throws `MemoryLimitError`, and your program keeps running.
+
 Signature:
 ```ts
 static load(file: string, options?: DatasetLoadOptions): Promise<Dataset>;

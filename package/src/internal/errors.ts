@@ -152,6 +152,12 @@ export class EngineError extends SpinoMLError {
     super("ENGINE", message, details, options);
   }
 }
+/** The data need more memory than SpinoML may use (`details.requiredBytes`, about, and `details.availableBytes`). */
+export class MemoryLimitError extends SpinoMLError {
+  constructor(message: string, details: { dataset: string; requiredBytes: number; availableBytes: number } & Record<string, unknown>, options?: { cause?: unknown }) {
+    super("MEMORY_LIMIT", message, details, options);
+  }
+}
 /** PNG or PDF export needs an optional package that is not installed. */
 export class OptionalDependencyError extends SpinoMLError {
   constructor(message: string, details: { package: string } & Record<string, unknown>) {

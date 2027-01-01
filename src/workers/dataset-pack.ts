@@ -5,7 +5,9 @@
  */
 import { allPresent, shareEqual } from "../dataset/compact";
 import { formatRowId, type CanonicalDataset, type ColumnData } from "../dataset/types";
+import { listBytes } from "../dataset/memory";
 import type { RunResult } from "../pipeline/executor";
+import type { TableRead } from "../workflow/import";
 
 type PackedList =
   | { numbers: Float64Array }
@@ -110,4 +112,19 @@ export function packRun(run: RunResult, inputs: readonly CanonicalDataset[]): Pa
 export function unpackRun(run: PackedRun, inputs: readonly CanonicalDataset[]): RunResult {
   const unpack = unpacker(inputs);
   return { ...run, output: unpack(run.output), stepOutputs: run.stepOutputs.map(unpack) };
+}
+
+/** A reading, or the bytes that its dataset needs when the program can't hold them. */
+export type PackedRead = { needs: number } | { read: TableRead; dataset: PackedDataset | null };
+
+export function packRead(read: TableRead, room: number): PackedRead {
+  if (!read.final?.ok) return { read, dataset: null };
+  const { dataset } = read.final;
+  // A third more than the lists: what Node.js adds while they are made.
+  const needs = Math.ceil(listBytes(dataset) * 1.3);
+  return needs > room ? { needs } : { read: { ...read, final: { ...read.final, dataset: null as never } }, dataset: packer()(dataset) };
+}
+
+export function unpackRead({ read, dataset }: Extract<PackedRead, { read: TableRead }>): TableRead {
+  return dataset && read.final?.ok ? { ...read, final: { ...read.final, dataset: unpacker()(dataset) } } : read;
 }

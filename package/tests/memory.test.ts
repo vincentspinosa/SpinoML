@@ -3,47 +3,26 @@
  * size before a gain of 1.0.2 and the size after it: a waste that comes back is found here.
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
 import { Dataset, fixData } from "../src/data/index";
 import { stateOf } from "../src/data/dataset";
 import { SpinoML } from "../src/runtime/spinoml";
-import { repoRoot } from "./helpers";
-import { memoryFiles } from "./memory-files";
+import { memoryFiles, mixedCsv } from "./memory-files";
+import { FOLLOW_THREADS, runProgram } from "./memory-program";
 
 const work = fs.mkdtempSync(path.join(os.tmpdir(), "spinoml-memory-"));
 const file = path.join(work, "mixed.csv");
 const ROWS = 60_000;
+const measure = <T>(code: string, flags?: string[]) => runProgram<T>(file, code, flags);
 
-beforeAll(() => {
-  let s = 7;
-  const r = () => (s = (s * 48271) % 2147483647) / 2147483647;
-  const two = (v: number) => String(v).padStart(2, "0");
-  const lines = ["price,size,ratio,gap,user,age,city,paid,day,score"];
-  for (let i = 0; i < ROWS; i++) {
-    lines.push([(r() * 1000).toFixed(3), (r() * 1000).toFixed(3), (r() * 1000).toFixed(3), r() < 0.1 ? "" : (r() * 1000).toFixed(3), Math.floor(r() * 9e8), Math.floor(r() * 90), ["Paris", "Lyon", "Marseille", "Saint-Etienne-du-Rouvray", "Brest"][Math.floor(r() * 5)], r() > 0.5 ? "yes" : "no", `202${Math.floor(r() * 5)}-${two(1 + Math.floor(r() * 12))}-${two(1 + Math.floor(r() * 28))}`, (r() * 1000).toFixed(3)].join(","));
-  }
-  fs.writeFileSync(file, `${lines.join("\n")}\n`);
-});
+beforeAll(() => fs.writeFileSync(file, mixedCsv(ROWS)));
 
 afterAll(async () => {
   await SpinoML.close();
   fs.rmSync(work, { recursive: true, force: true, maxRetries: 5 });
 });
-
-/** Runs `code` in a new program, where `S` is the package and `used()` the memory in use. Returns what it prints, as JSON. */
-function measure<T>(code: string, flags: string[] = []): T {
-  const program = `
-    const S = await import(${JSON.stringify(pathToFileURL(path.join(repoRoot, "package/dist/index.js")).href)});
-    const file = ${JSON.stringify(file)};
-    const used = () => { for (let i = 0; i < 4; i++) gc(); return process.memoryUsage().heapUsed; };
-    ${code}
-    process.exit(0);`;
-  return JSON.parse(execFileSync(process.execPath, ["--expose-gc", ...flags, "--input-type=module", "-e", program], { encoding: "utf8", timeout: 120_000 })) as T;
-}
 
 /** The fingerprints that 1.0.1 gives to the files of memory-files.ts. */
 const FINGERPRINTS = {
@@ -108,17 +87,7 @@ describe("the memory that the data take", () => {
 });
 
 describe("the worker threads forget the data that the program no longer uses", () => {
-  /** Follows the worker threads: `sent` counts the messages by type, `threads()` is the memory that they use, in MB. */
-  const FOLLOW = `
-    const wt = (await import("node:worker_threads")).default;
-    const { syncBuiltinESMExports } = await import("node:module");
-    const all = [], sent = {};
-    const Base = wt.Worker;
-    wt.Worker = class extends Base {
-      constructor(...a) { super(...a); all.push(this); }
-      postMessage(m, ...more) { if (m && m.type) sent[m.type] = (sent[m.type] ?? 0) + 1; return super.postMessage(m, ...more); }
-    };
-    syncBuiltinESMExports();
+  const FOLLOW = `${FOLLOW_THREADS}
     setInterval(() => {}, 1000);
     const wait = (ms) => new Promise((r) => setTimeout(r, ms));
     const settle = async () => { for (let i = 0; i < 5; i++) { gc(); await wait(30); } };

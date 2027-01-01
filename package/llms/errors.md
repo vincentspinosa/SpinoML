@@ -204,6 +204,15 @@ Thrown when: the computation engine could not load, or failed while running. Its
 **details**:
 - **causes** (`string[] | undefined`): The engine's messages.
 
+## MemoryLimitError
+
+Thrown when: the data need more memory than SpinoML may use. The program keeps running: catch this error to answer with your own message. Its **code** is `"MEMORY_LIMIT"`.
+
+**details**:
+- **dataset** (`string`): The name of the dataset.
+- **requiredBytes** (`number`): The memory that it needs, about.
+- **availableBytes** (`number`): The memory that SpinoML may use: the limit of Node.js, or half of the memory of the computer if it is more.
+
 ## OptionalDependencyError
 
 Thrown when: a PNG or PDF export needs an optional package that is not installed: `@resvg/resvg-js` for PNG, `@resvg/resvg-js` and `jpeg-js` for PDF. Its **code** is `"OPTIONAL_DEPENDENCY"`.

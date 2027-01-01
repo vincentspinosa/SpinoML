@@ -17,6 +17,7 @@ import { packer } from "../../../src/workers/dataset-pack";
 import { CancelledError, EngineError, SpinoMLError } from "../internal/errors";
 import { engineModule, readRuntimeFile, runtimeFiles } from "./engine";
 import { sharedKey, whenFreed } from "./shared";
+import { learnNewObjects } from "./memory";
 import type { FromWorker, ToWorker, WorkerInit, WorkerStart } from "./protocol";
 
 /**
@@ -37,6 +38,8 @@ export interface PoolOptions {
   workers: number;
   /** null: no limit. */
   maxJobsPerWorker: number | null;
+  /** The memory that the lists of a worker may take, in bytes (without it: the limit of Node.js). */
+  memory?: number;
 }
 
 export interface SubmitOptions {
@@ -143,7 +146,7 @@ export class Pool {
   private spawn(): Slot {
     const shared = new SharedArrayBuffer(4);
     // No option of the process: some (--expose-gc, --max-old-space-size…) make a worker thread fail to start.
-    const worker = new Worker(BOOTSTRAP, { eval: true, workerData: { cancel: shared } satisfies WorkerInit, execArgv: [] });
+    const worker = new Worker(BOOTSTRAP, { eval: true, workerData: { cancel: shared } satisfies WorkerInit, execArgv: [], ...(this.options.memory ? { resourceLimits: { maxOldGenerationSizeMb: Math.floor(this.options.memory / 1048576) } } : {}) });
     this.stats.started++;
     let readyResolve!: () => void;
     let readyReject!: (e: unknown) => void;
@@ -156,6 +159,7 @@ export class Pool {
     worker.on("message", (m: FromWorker) => {
       if (m.type === "ready") {
         slot.started = true;
+        learnNewObjects(worker.resourceLimits ?? {});
         // A starting worker keeps the process alive (something awaits it); an idle one does not.
         // (Unref'd only now: adding the "message" listener above refs the worker's port again.)
         if (!slot.job) worker.unref();

@@ -1,12 +1,13 @@
 /**
- * `Dataset`: a dataset loaded by `runImport` (detections, type inference, overrides and
+ * `Dataset`: a dataset read by `readFile` (detections, type inference, overrides and
  * policies), with its column roles and its versions. A file whose fields can be read but not typed needs fixing:
  * only fixData, describeDataset and printDataset (raw text)
  * accept it.
  */
 import { readZipTables } from "../internal/files";
 import path from "node:path";
-import { isBreaking, layoutOf, rawTableOfScan, runImport, TUTORIAL_FILE_NAME, datasetIdOf, type ScanLayout } from "../../../src/workflow/import";
+import { readFile, refuseTooLong } from "./read-table";
+import { rawTableOfScan, TUTORIAL_FILE_NAME, datasetIdOf, type ScanLayout } from "../../../src/workflow/import";
 import { textDataset } from "../../../src/preprocessing/fix/raw-dataset";
 import type { RawTable } from "../../../src/preprocessing/fix/steps";
 import { FACTORY_MISSING_TOKENS } from "../../../src/preprocessing/import/defaults";
@@ -184,15 +185,15 @@ export async function datasetFromBytes(bytes: Uint8Array, options: unknown, src:
   refuseOtherFormats(bytes, src);
   await loadEngine();
   const id = datasetIdOf(src.fileName ?? src.name);
-  const out = await runImport(bytes, mapped, id);
-  const { missing } = out;
-  if (missing.length && out.base.ok) {
-    const names = out.base.scan.columnNames;
+  const out = await readFile(bytes, mapped, id, src.name);
+  const { missing, layout } = out;
+  if (missing.length && out.ok && layout) {
+    const names = layout.columnNames;
     throw new ColumnNotFoundError(`Dataset.load: "columns" names ${missing.map((m) => `"${m}"`).join(", ")}, not in the file (columns: ${names.join(", ")}).`, { column: missing[0]!, suggestions: closest(missing[0]!, names) });
   }
-  if (out.base.ok || out.base.scan) {
+  if (layout) {
     // An option given for a column that isn't in the file is a mistake, not a detail.
-    const names = out.base.scan!.columnNames;
+    const names = layout.columnNames;
     const { settings } = mapped;
     const byColumn = { columnMissingTokens: settings.columnMissingTokens, columnBooleanTokens: settings.columnBooleanTokens, numericAffixes: typeof settings.numericAffixes === "object" ? settings.numericAffixes : undefined, columnDateFormats: settings.columnDateFormats, "numericPolicy.columns": mapped.numeric.columns };
     for (const [option, given] of Object.entries(byColumn)) for (const name of Object.keys(given ?? {})) columnIndex(names, name, `Dataset.load, ${option}`);
@@ -207,13 +208,13 @@ export async function datasetFromBytes(bytes: Uint8Array, options: unknown, src:
     parent: null,
     loadedAt: new Date().toISOString(),
   };
-  if (!out.base.ok) {
-    if (out.base.stage === "decode") throw new EncodingError(`${src.name}: ${out.base.errors.join(" ")}`, { reasons: out.base.errors, file: src.path });
-    if (!isBreaking(out) || !out.base.scan) throw new CsvError(`${src.name}: ${out.base.errors.join(" ")}`, { reasons: out.base.errors, file: src.path });
+  if (!out.ok) {
+    if (out.stage === "decode") throw new EncodingError(`${src.name}: ${out.errors.join(" ")}`, { reasons: out.errors, file: src.path });
+    if (out.stage !== "commit" || !layout) throw new CsvError(`${src.name}: ${out.errors.join(" ")}`, { reasons: out.errors, file: src.path });
     // Read but not typed: "Needs fixing", with the fields as written.
-    const raw = rawTableOfScan(bytes, mapped.settings, out.base.scan);
+    const raw = rawTableOfScan(bytes, mapped.settings, layout);
     const ds = await textDataset(raw, id);
-    return handleOf({ ...base, ds, roles: defaultRoles(ds), scanResult: layoutOf(out.base.scan), resolved: null, scan: null, needsFixing: { stage: "commit", reasons: out.base.errors, raw }, history: [{ version: ds.version, fingerprint: ds.fingerprint, madeBy: null }] });
+    return handleOf({ ...base, ds, roles: defaultRoles(ds), scanResult: layout, resolved: null, scan: null, needsFixing: { stage: "commit", reasons: out.errors, raw }, history: [{ version: ds.version, fingerprint: ds.fingerprint, madeBy: null }] });
   }
   const final = out.final;
   if (!final || !final.ok) {
@@ -223,8 +224,8 @@ export async function datasetFromBytes(bytes: Uint8Array, options: unknown, src:
   }
   const ds = final.dataset;
   const roles = rolesFromOptions(ds, defaultRoles(ds), mapped, "Dataset.load");
-  const scan = structuredClone({ detections: out.base.detections, inferences: final.inferences, warnings: final.warnings, resolvedSettings: out.base.resolved }) as Record<string, unknown>;
-  return handleOf({ ...base, ds, source: { bytes, of: ds }, roles, scanResult: layoutOf(out.base.scan), resolved: out.base.resolved, scan, needsFixing: null, history: [{ version: ds.version, fingerprint: ds.fingerprint, madeBy: null }] });
+  const scan = structuredClone({ detections: out.detections, inferences: final.inferences, warnings: final.warnings, resolvedSettings: out.resolved }) as Record<string, unknown>;
+  return handleOf({ ...base, ds, source: { bytes, of: ds }, roles, scanResult: layout, resolved: out.resolved, scan, needsFixing: null, history: [{ version: ds.version, fingerprint: ds.fingerprint, madeBy: null }] });
 }
 
 function rolesFromOptions(ds: CanonicalDataset, start: RoleMap, mapped: Pick<MappedLoadOptions, "roles" | "target" | "idColumn">, where: string): RoleMap {
@@ -436,6 +437,7 @@ export class Dataset {
   static async load(file: string, options?: DatasetLoadOptions): Promise<Dataset> {
     if (typeof file !== "string" || !file) throw new FileError("Dataset.load: give the path of a CSV file.", { path: String(file) });
     const abs = path.resolve(file);
+    await refuseTooLong(abs);
     const bytes = await readBytes(abs);
     const stamp = await fileStamp(abs, bytes);
     return datasetFromBytes(bytes, options, { name: path.basename(abs), fileName: path.basename(abs), path: abs, stamp });
