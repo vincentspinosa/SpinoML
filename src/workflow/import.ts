@@ -118,12 +118,19 @@ export function isBreaking(out: ImportOutcome): boolean {
   return !out.base.ok && out.base.stage === "commit" && !!out.base.scan;
 }
 
+/** How a file was read: its separator, its header… without its cells. */
+export type ScanLayout = Omit<ScanResult, "rows">;
+
+/** The cells are several times larger than the typed columns: a dataset must not keep them. */
+export function layoutOf({ rows: _cells, ...layout }: ScanResult): ScanLayout {
+  return layout;
+}
+
 /** The fields as written (ragged rows whole), read with the layout the scan resolved: the table that `fixData` repairs. */
-export function rawTableOfScan(bytes: Uint8Array, settings: ImportSettings, scan: ScanResult): RawTable {
+export function rawTableOfScan(bytes: Uint8Array, settings: ImportSettings, scan: ScanLayout): RawTable {
   const decoded = decodeCsvBytes(bytes, settings.encoding === "auto" ? detectEncoding(bytes).value : settings.encoding);
-  return decoded.ok
-    ? parseRawText(decoded.text, { separator: scan.separator, quoteChar: scan.quoteChar, headerPresent: scan.headerPresent, skipRows: scan.skipRows, skipFooterRows: scan.skipFooterRows, commentPrefix: scan.commentPrefix, trim: scan.trim })
-    : { columns: [...scan.columnNames], rows: scan.rows.map((row) => [...row]) };
+  if (!decoded.ok) throw new Error(decoded.reason); // These bytes were decoded to give `scan`.
+  return parseRawText(decoded.text, { separator: scan.separator, quoteChar: scan.quoteChar, headerPresent: scan.headerPresent, skipRows: scan.skipRows, skipFooterRows: scan.skipFooterRows, commentPrefix: scan.commentPrefix, trim: scan.trim });
 }
 
 /** The file name of the tutorial dataset (its text is embedded by the build). */

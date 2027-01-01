@@ -6,11 +6,10 @@
  */
 import { readZipTables } from "../internal/files";
 import path from "node:path";
-import { isBreaking, rawTableOfScan, runImport, TUTORIAL_FILE_NAME, datasetIdOf } from "../../../src/workflow/import";
+import { isBreaking, layoutOf, rawTableOfScan, runImport, TUTORIAL_FILE_NAME, datasetIdOf, type ScanLayout } from "../../../src/workflow/import";
 import { textDataset } from "../../../src/preprocessing/fix/raw-dataset";
 import type { RawTable } from "../../../src/preprocessing/fix/steps";
 import { FACTORY_MISSING_TOKENS } from "../../../src/preprocessing/import/defaults";
-import type { ScanResult } from "../../../src/preprocessing/import/scan";
 import type { ResolvedImportSettings } from "../../../src/preprocessing/import/settings";
 import { csvExportProblems, datasetToCsv, DEFAULT_CSV_EXPORT, schemaDiff, type CsvExportOptions } from "../../../src/dataset/csv-export";
 import type { CanonicalDataset, StoredColumnType } from "../../../src/dataset/types";
@@ -75,7 +74,8 @@ export interface DatasetState {
   /** How the steps of fixData read the cells of the file. */
   repair?: Repair;
   mapped: MappedLoadOptions;
-  scanResult: ScanResult | null;
+  /** How the file was read. Not its cells: the typed columns hold the data, and `source` the bytes. */
+  scanResult: ScanLayout | null;
   resolved: ResolvedImportSettings | null;
   scan: Record<string, unknown> | null;
   needsFixing: { stage: "decode" | "commit"; reasons: string[]; raw: RawTable } | null;
@@ -213,7 +213,7 @@ export async function datasetFromBytes(bytes: Uint8Array, options: unknown, src:
     // Read but not typed: "Needs fixing", with the fields as written.
     const raw = rawTableOfScan(bytes, mapped.settings, out.base.scan);
     const ds = await textDataset(raw, id);
-    return handleOf({ ...base, ds, roles: defaultRoles(ds), scanResult: out.base.scan, resolved: null, scan: null, needsFixing: { stage: "commit", reasons: out.base.errors, raw }, history: [{ version: ds.version, fingerprint: ds.fingerprint, madeBy: null }] });
+    return handleOf({ ...base, ds, roles: defaultRoles(ds), scanResult: layoutOf(out.base.scan), resolved: null, scan: null, needsFixing: { stage: "commit", reasons: out.base.errors, raw }, history: [{ version: ds.version, fingerprint: ds.fingerprint, madeBy: null }] });
   }
   const final = out.final;
   if (!final || !final.ok) {
@@ -224,7 +224,7 @@ export async function datasetFromBytes(bytes: Uint8Array, options: unknown, src:
   const ds = final.dataset;
   const roles = rolesFromOptions(ds, defaultRoles(ds), mapped, "Dataset.load");
   const scan = structuredClone({ detections: out.base.detections, inferences: final.inferences, warnings: final.warnings, resolvedSettings: out.base.resolved }) as Record<string, unknown>;
-  return handleOf({ ...base, ds, source: { bytes, of: ds }, roles, scanResult: out.base.scan, resolved: out.base.resolved, scan, needsFixing: null, history: [{ version: ds.version, fingerprint: ds.fingerprint, madeBy: null }] });
+  return handleOf({ ...base, ds, source: { bytes, of: ds }, roles, scanResult: layoutOf(out.base.scan), resolved: out.base.resolved, scan, needsFixing: null, history: [{ version: ds.version, fingerprint: ds.fingerprint, madeBy: null }] });
 }
 
 function rolesFromOptions(ds: CanonicalDataset, start: RoleMap, mapped: Pick<MappedLoadOptions, "roles" | "target" | "idColumn">, where: string): RoleMap {
