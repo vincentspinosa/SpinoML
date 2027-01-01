@@ -5,40 +5,51 @@ import {
   formatRowId,
 } from "./types";
 
-const textEncoder = new TextEncoder();
+/** How many values of a list are written at once. */
+const PIECE = 8192;
 
-async function sha256Hex(data: Uint8Array): Promise<string> {
-  const copy = new Uint8Array(data.byteLength);
-  copy.set(data);
-  const digest = await crypto.subtle.digest("SHA-256", copy);
-  return [...new Uint8Array(digest)]
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
+/**
+ * The text that a fingerprint is made from, by pieces: the JSON of the dataset (columns as stored, row ids
+ * included). Written at once, it would take several times the memory of the data.
+ */
+function* fingerprintText(ds: Omit<CanonicalDataset, "fingerprint">): Generator<string> {
+  function* list(values: readonly unknown[]): Generator<string> {
+    yield "[";
+    for (let i = 0; i < values.length; i += PIECE) {
+      const piece = values.slice(i, i + PIECE).map((v) => (typeof v === "bigint" ? v.toString() : v));
+      yield (i ? "," : "") + JSON.stringify(piece).slice(1, -1);
+    }
+    yield "]";
+  }
+  yield `{"id":${JSON.stringify(ds.id)},"version":${JSON.stringify(ds.version)},"parentFingerprint":${JSON.stringify(ds.parentFingerprint)},"rowIds":`;
+  yield* list(ds.rowIds);
+  yield ',"rowProvenance":';
+  if (ds.rowProvenance) yield* list(ds.rowProvenance);
+  else yield "null";
+  yield ',"columns":[';
+  for (const [k, c] of ds.columns.entries()) {
+    yield `${k ? "," : ""}{"meta":${JSON.stringify(c.meta)},"valid":`;
+    yield* list(c.valid);
+    yield ',"values":';
+    yield* list(c.values);
+    yield "}";
+  }
+  yield "]}";
 }
 
-function serializeForFingerprint(ds: Omit<CanonicalDataset, "fingerprint">): Uint8Array {
-  // Deterministic JSON: column order as stored; row ids included.
-  const payload = {
-    id: ds.id,
-    version: ds.version,
-    parentFingerprint: ds.parentFingerprint,
-    rowIds: ds.rowIds,
-    rowProvenance: ds.rowProvenance ?? null,
-    columns: ds.columns.map((c) => ({
-      meta: c.meta,
-      valid: c.valid,
-      values: c.values.map((v) =>
-        typeof v === "bigint" ? v.toString() : v,
-      ),
-    })),
-  };
-  return textEncoder.encode(JSON.stringify(payload));
-}
-
+/** SHA-256 of the dataset, as hexadecimal. */
 export async function fingerprintDataset(
   ds: Omit<CanonicalDataset, "fingerprint">,
 ): Promise<string> {
-  return sha256Hex(serializeForFingerprint(ds));
+  // Node.js takes the pieces one after the other; a browser only knows how to take the whole text.
+  const node = globalThis.process?.getBuiltinModule?.("node:crypto");
+  if (node) {
+    const hash = node.createHash("sha256");
+    for (const piece of fingerprintText(ds)) hash.update(piece);
+    return hash.digest("hex");
+  }
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode([...fingerprintText(ds)].join("")));
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 export async function createDataset(args: {
