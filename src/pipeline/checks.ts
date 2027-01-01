@@ -72,6 +72,12 @@ function cellKey(col: ColumnData, i: number): string {
   return `${typeof v}${String(v)}`;
 }
 
+/** The value of a cell that is present, as a key of a Map: two cells have the same one exactly when they have the same `cellKey`. */
+const valueKey = (col: ColumnData, i: number): unknown => {
+  const v = col.values[i];
+  return typeof v === "object" ? cellKey(col, i) : v;
+};
+
 function partitionOfRow(p: Partitions): Map<string, string> {
   const m = new Map<string, string>();
   for (const [name, ids] of Object.entries(p.rowIds)) for (const id of ids) m.set(id, name);
@@ -90,10 +96,18 @@ export function contaminationCheck(ds: CanonicalDataset, roles: RoleMap, p: Part
   // Identical content (every column except id / exclude roles).
   const contentCols = ds.columns.filter((c) => roles[c.meta.id] !== "id" && roles[c.meta.id] !== "exclude");
   if (contentCols.length) {
-    const key = (i: number) => contentCols.map((c) => cellKey(c, i)).join("\u0001");
-    const trainKeys = new Set(fitRows.map(key));
+    const keyOf = (cols: readonly ColumnData[]) => (i: number) => cols.map((c) => cellKey(c, i)).join("\u0001");
+    const key = keyOf(contentCols);
+    // Most rows differ by their first decimal numbers: the other columns are read only for the rows that have the same ones.
+    const isFloat = (c: ColumnData) => Number(c.meta.storedType === "Float");
+    const start = keyOf([...contentCols].sort((a, b) => isFloat(b) - isFloat(a)).slice(0, 3));
+    const fitStarts = fitRows.map(start);
+    const trainStarts = new Set(fitStarts);
     for (const name of others) {
-      const dup = rowsOf(name).filter((i) => trainKeys.has(key(i))).length;
+      const alike = rowsOf(name).filter((i) => trainStarts.has(start(i)));
+      const starts = new Set(alike.map(start));
+      const trainKeys = new Set(fitRows.filter((_, k) => starts.has(fitStarts[k]!)).map(key));
+      const dup = alike.filter((i) => trainKeys.has(key(i))).length;
       if (dup > 0) {
         out.push({
           id: "contamination_rows",
@@ -194,21 +208,16 @@ export function leakageWarnings(
           // constant column: no correlation
         }
       }
-      // Exact mapping feature value → one target value (non-trivial cardinality).
-      const map = new Map<string, string>();
-      let exact = true;
-      for (const i of both) {
-        const k = cellKey(f, i);
-        const v = cellKey(t, i);
-        const prev = map.get(k);
-        if (prev === undefined) map.set(k, v);
-        else if (prev !== v) {
-          exact = false;
-          break;
-        }
-      }
-      const targetValues = new Set(both.map((i) => cellKey(t, i)));
-      if (exact && targetValues.size > 1 && map.size >= 2 && map.size <= 0.5 * both.length) {
+      // Exact mapping feature value → one target value, with at least two rows for each value on average.
+      const map = new Map<unknown, unknown>();
+      const exact = both.every((i) => {
+        const k = valueKey(f, i);
+        const v = valueKey(t, i);
+        if (map.has(k)) return Object.is(map.get(k), v) || map.get(k) === v;
+        map.set(k, v);
+        return map.size <= 0.5 * both.length;
+      });
+      if (exact && map.size >= 2 && new Set(map.values()).size > 1) {
         out.push({
           id: "leak_mapping",
           severity: "warning",

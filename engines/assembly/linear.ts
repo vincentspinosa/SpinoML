@@ -8,7 +8,7 @@
  */
 
 import { f64Load, f64Store } from "./memory";
-import { OK, ERR_SHAPE, ERR_DOMAIN, ERR_EMPTY, svdThin } from "./kernels";
+import { OK, ERR_SHAPE, ERR_DOMAIN, ERR_EMPTY, rowTimes, svdThin } from "./kernels";
 
 /**
  * Weighted mean of a column (or vector). weights may be null (ptr=0) → uniform.
@@ -151,13 +151,7 @@ export function linearFitSvd(
     // coef = V * diag(d) * (U^T y) with d_i = s_i / (s_i² + alpha) or 1/s for OLS
     // First compute UTy into yMeanPtr reused as n-vector at S+n
     const UTy = S + usize(n) * 8;
-    for (let j = 0; j < n; j++) {
-      let sum: f64 = 0;
-      for (let i = 0; i < m; i++) {
-        sum += f64Load(U, i * n + j) * f64Load(ywork, i);
-      }
-      f64Store(UTy, j, sum);
-    }
+    rowTimes(ywork, U, m, n, UTy);
 
     for (let j = 0; j < n; j++) f64Store(outCoef, j, 0);
 

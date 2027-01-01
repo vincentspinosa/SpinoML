@@ -5,12 +5,13 @@
  * non-finite; empty reductions return an error code.
  */
 
-import { f64Load, f64Store, i32Load, i32Store } from "./memory";
+import { allocBytes, f64Load, f64Store, heapMark, heapReset, i32Load, i32Store } from "./memory";
 
 export const OK: i32 = 0;
 export const ERR_SHAPE: i32 = -1;
 export const ERR_EMPTY: i32 = -2;
 export const ERR_DOMAIN: i32 = -3;
+export const ERR_MEMORY: i32 = -4;
 export const ERR_CONVERGENCE: i32 = -5;
 
 /** Neumaier compensated summation over `n` f64 values. Empty → ERR_EMPTY. */
@@ -180,10 +181,165 @@ export function euclidean(a: usize, b: usize, dim: i32): f64 {
   return sqrt(sum);
 }
 
+/** out (n) += Σ_a row[a]·M[a] over the `rows` lines of M (rows×n), from the column `from`. */
+@inline function addLines(row: usize, step: i32, M: usize, rows: i32, n: i32, from: i32, out: usize): void {
+  const line = usize(n) << 3;
+  let p = M;
+  let a = 0;
+  for (; a + 4 <= rows; a += 4) {
+    const q = p + line;
+    const r = q + line;
+    const s = r + line;
+    const vp = f64Load(row, a * step);
+    const vq = f64Load(row, (a + 1) * step);
+    const vr = f64Load(row, (a + 2) * step);
+    const vs = f64Load(row, (a + 3) * step);
+    for (let k = from; k < n; k++) {
+      f64Store(out, k, f64Load(out, k) + vp * f64Load(p, k) + vq * f64Load(q, k) + vr * f64Load(r, k) + vs * f64Load(s, k));
+    }
+    p = s + line;
+  }
+  for (; a < rows; a++) {
+    const v = f64Load(row, a * step);
+    for (let k = from; k < n; k++) f64Store(out, k, f64Load(out, k) + v * f64Load(p, k));
+    p += line;
+  }
+}
+
+/** row (1×m) · M (m×n) → out (n). */
+export function rowTimes(row: usize, M: usize, m: i32, n: i32, out: usize): void {
+  for (let k = 0; k < n; k++) f64Store(out, k, 0);
+  addLines(row, 1, M, m, n, 0, out);
+}
+
+/** Lines taken together by the QR below: few enough to stay in the fast memory of the processor. */
+const QR_LINES: i32 = 32;
+
+/**
+ * One reflection H = I − c·u·uᵀ, u = (u0; x), on the columns after j of (top; B), where x is the column j of B.
+ * The change of `top` is added to it, and its rounding to `low` (when there is one). Returns c.
+ */
+function reflect(u0: f64, top: usize, low: usize, B: usize, lines: i32, n: i32, j: i32, w: usize): f64 {
+  let s: f64 = 0;
+  for (let i = 0; i < lines; i++) {
+    const x = f64Load(B, i * n + j);
+    s += x * x;
+  }
+  if (s == 0.0) return 0.0;
+  const c = 2.0 / (u0 * u0 + s);
+  for (let k = j + 1; k < n; k++) f64Store(w, k, u0 * f64Load(top, k));
+  addLines(B + (usize(j) << 3), n, B, lines, n, j + 1, w);
+  for (let k = j + 1; k < n; k++) {
+    const x = c * f64Load(w, k);
+    f64Store(w, k, x);
+    if (low != 0) addExactly(top, low, k, -u0 * x);
+    else f64Store(top, k, f64Load(top, k) - u0 * x);
+  }
+  for (let i = 0; i < lines; i++) {
+    const line = B + (usize(i * n) << 3);
+    const x = f64Load(line, j);
+    for (let k = j + 1; k < n; k++) f64Store(line, k, f64Load(line, k) - x * f64Load(w, k));
+  }
+  return c;
+}
+
+/** value[k] += d, and low[k] += what the rounding of this sum lost. */
+@inline function addExactly(value: usize, low: usize, k: i32, d: f64): void {
+  const a = f64Load(value, k);
+  const t = a + d;
+  const b = t - a;
+  f64Store(low, k, f64Load(low, k) + ((a - (t - b)) + (d - b)));
+  f64Store(value, k, t);
+}
+
+/**
+ * Householder QR of A (m×n): R (n×n, upper, diagonal ≥ 0) from zero, to which the lines of A are added by blocks. Each block
+ * stays in the fast memory, and A is read once. Every step adds a small change to R, and the roundings of these sums are kept
+ * in `low` (n×n): the error does not grow with the number of blocks. A receives the vectors x, `tops` their u0. w: n f64.
+ */
+function qrTall(A: usize, m: i32, n: i32, R: usize, low: usize, tops: usize, w: usize): void {
+  for (let i = 0; i < n * n; i++) {
+    f64Store(R, i, 0);
+    f64Store(low, i, 0);
+  }
+  for (let at = 0, block = 0; at < m; at += QR_LINES, block++) {
+    const lines = min(QR_LINES, m - at);
+    const B = A + ((usize(at) * usize(n)) << 3);
+    for (let j = 0; j < n; j++) {
+      const top = R + (usize(j * n) << 3);
+      let s: f64 = 0;
+      for (let i = 0; i < lines; i++) {
+        const x = f64Load(B, i * n + j);
+        s += x * x;
+      }
+      if (s < 1e-280) {
+        // Nothing to add to this line of R.
+        for (let i = 0; i < lines; i++) f64Store(B, i * n + j, 0);
+        f64Store(tops, block * n + j, 0);
+        continue;
+      }
+      // (r; x) → (√(r² + s); 0): r grows by s / (r + √(r² + s)), which is −u0.
+      const r = f64Load(top, j);
+      const grows = s / (r + sqrt(r * r + s));
+      f64Store(tops, block * n + j, -grows);
+      reflect(-grows, top, low + (usize(j * n) << 3), B, lines, n, j, w);
+      addExactly(top, low + (usize(j * n) << 3), j, grows);
+    }
+  }
+  for (let i = 0; i < n * n; i++) f64Store(R, i, f64Load(R, i) + f64Load(low, i));
+}
+
+/** The vectors left in A by `qrTall` → the n first columns of Q, in their place. C: n×n f64, w: n f64. */
+function qrColumns(A: usize, m: i32, n: i32, tops: usize, C: usize, w: usize): void {
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) f64Store(C, i * n + j, i == j ? 1.0 : 0.0);
+  for (let block = (m - 1) / QR_LINES; block >= 0; block--) {
+    const at = block * QR_LINES;
+    const lines = min(QR_LINES, m - at);
+    const B = A + ((usize(at) * usize(n)) << 3);
+    for (let j = n - 1; j >= 0; j--) {
+      const top = C + (usize(j * n) << 3);
+      const u0 = f64Load(tops, block * n + j);
+      const x = reflect(u0, top, 0, B, lines, n, j, w) * u0 * f64Load(top, j);
+      f64Store(top, j, f64Load(top, j) - u0 * x);
+      for (let i = 0; i < lines; i++) f64Store(B, i * n + j, -x * f64Load(B, i * n + j));
+    }
+  }
+}
+
 /**
  * Thin SVD of A (m×n), m >= n: A = U (m×n) · diag(S) (n) · Vᵀ (n×n), S descending.
  *
- * One-sided (Hestenes) Jacobi on the columns of a copy of A: column pairs are
+ * With more rows than columns, A = Q·R first (Householder), then the SVD of the small R by `svdJacobi`: R = W·diag(S)·Vᵀ
+ * and U = Q·W. The same S, V and signs, with far fewer operations. A is read only.
+ */
+export function svdThin(a: usize, m: i32, n: i32, uOut: usize, sOut: usize, vtOut: usize, maxSweeps: i32): i32 {
+  if (m < n || n <= 0 || m <= 0) return ERR_SHAPE;
+  if (m == n) return svdJacobi(a, m, n, uOut, sOut, vtOut, maxSweeps);
+  const mark = heapMark();
+  const R = allocBytes((3 * n + 2 + (m - 1) / QR_LINES + 1) * n * 8);
+  if (R == 0) return ERR_MEMORY;
+  const W = R + (usize(n * n) << 3);
+  const C = W + (usize(n * n) << 3);
+  const w = C + (usize(n * n) << 3);
+  const line = w + (usize(n) << 3);
+  const tops = line + (usize(n) << 3);
+  memory.copy(uOut, a, (usize(m) * usize(n)) << 3);
+  qrTall(uOut, m, n, R, C, tops, w);
+  const rc = svdJacobi(R, n, n, W, sOut, vtOut, maxSweeps);
+  if (rc == OK) {
+    qrColumns(uOut, m, n, tops, C, w);
+    for (let i = 0; i < m; i++) {
+      const u = uOut + ((usize(i) * usize(n)) << 3);
+      rowTimes(u, W, n, n, line);
+      memory.copy(u, line, usize(n) << 3);
+    }
+  }
+  heapReset(mark);
+  return rc;
+}
+
+/**
+ * The same by one-sided (Hestenes) Jacobi on the columns of a copy of A: column pairs are
  * rotated until mutually orthogonal (|u_pᵀu_q| ≤ 1e-15·‖u_p‖‖u_q‖), then
  * σ_j = ‖u_j‖ and u_j ← u_j/σ_j. Works on A itself, not AᵀA, so small singular
  * values keep their relative accuracy (a Gram-matrix method squares
@@ -193,7 +349,7 @@ export function euclidean(a: usize, b: usize, dim: i32): f64 {
  * vector (row of Vᵀ) is made non-negative (first on ties); U follows.
  * Columns with σ_j = 0 get u_j = 0.
  */
-export function svdThin(
+function svdJacobi(
   a: usize,
   m: i32,
   n: i32,
@@ -202,8 +358,6 @@ export function svdThin(
   vtOut: usize,
   maxSweeps: i32,
 ): i32 {
-  if (m < n || n <= 0 || m <= 0) return ERR_SHAPE;
-
   // U ← A (working columns), V ← I (stored in vtOut, transposed at the end).
   for (let i = 0; i < m * n; i++) f64Store(uOut, i, f64Load(a, i));
   for (let i = 0; i < n; i++) {

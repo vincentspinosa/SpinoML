@@ -6,7 +6,7 @@
  * (column centring, log-spaced grids).
  */
 import { f64Load, f64Store } from "./memory";
-import { OK, ERR_SHAPE, ERR_DOMAIN, svdThin } from "./kernels";
+import { OK, ERR_SHAPE, ERR_DOMAIN, rowTimes, svdThin } from "./kernels";
 import { ERR_UNDEFINED } from "./metrics";
 import { statTSf, statTPpf, statFSf, statNormSf } from "./stats";
 import { invNormCdf } from "./special";
@@ -59,11 +59,8 @@ export function olsInference(X: usize, y: usize, w: usize, n: i32, p: i32, inter
   const sMin = f64Load(S, q - 1);
   if (!(sMin > 2.220446049250313e-16 * f64(n) * sMax)) return ERR_UNDEFINED;
   // coef = V S⁻¹ Uᵀ yw
-  for (let a = 0; a < q; a++) {
-    let u: f64 = 0;
-    for (let i = 0; i < n; i++) u += f64Load(U, i * q + a) * f64Load(yw, i);
-    f64Store(tmp, a, u / f64Load(S, a));
-  }
+  rowTimes(yw, U, n, q, tmp);
+  for (let a = 0; a < q; a++) f64Store(tmp, a, f64Load(tmp, a) / f64Load(S, a));
   for (let j = 0; j < q; j++) {
     let b: f64 = 0;
     for (let a = 0; a < q; a++) b += f64Load(Vt, a * q + j) * f64Load(tmp, a);
@@ -99,44 +96,45 @@ export function olsInference(X: usize, y: usize, w: usize, n: i32, p: i32, inter
   const dfModel = f64(q - (intercept != 0 ? 1 : 0));
   const sigma2 = rss / dfResid;
   const tcrit = statTPpf(1.0 - alpha / 2.0, dfResid);
-  // Classical and HC covariance diagonals via V S⁻¹ (Uᵀ diag(c) U) S⁻¹ Vᵀ.
-  for (let kind = 0; kind < 5; kind++) {
-    for (let a = 0; a < q; a++) {
-      for (let b = a; b < q; b++) {
-        let s: f64 = 0;
-        if (kind == 0) s = a == b ? sigma2 : 0;
-        else {
-          for (let i = 0; i < n; i++) {
-            const ei = f64Load(e, i);
-            const hi = f64Load(h, i);
-            let c = ei * ei;
-            if (kind == 2) c *= f64(n) / dfResid;
-            else if (kind == 3) c /= 1.0 - hi;
-            else if (kind == 4) c /= (1.0 - hi) * (1.0 - hi);
-            s += f64Load(U, i * q + a) * c * f64Load(U, i * q + b);
-          }
-        }
-        f64Store(M, a * q + b, s);
-        f64Store(M, b * q + a, s);
-      }
-    }
+  // The rows g of G = U S⁻¹ Vᵀ give every variance: σ² Σ (V S⁻¹)² for the classical one, and Σᵢ cᵢ gᵢⱼ² for HC0, HC2 and HC3,
+  // which are the diagonals of V S⁻¹ (Uᵀ diag(c) U) S⁻¹ Vᵀ. HC1 is HC0 · n / dfResid.
+  for (let a = 0; a < q; a++) for (let j = 0; j < q; j++) f64Store(M, a * q + j, f64Load(Vt, a * q + j) / f64Load(S, a));
+  const g = tmp;
+  const hc = tmp + usize(q) * 8; // For each coefficient: HC0, HC2, HC3.
+  for (let t = 0; t < 3 * q; t++) f64Store(hc, t, 0);
+  for (let i = 0; i < n; i++) {
+    rowTimes(U + ((usize(i) * usize(q)) << 3), M, q, q, g);
+    const r = f64Load(e, i);
+    const left = 1.0 - f64Load(h, i);
+    const c0 = r * r;
+    const c2 = c0 / left;
+    const c3 = c2 / left;
     for (let j = 0; j < q; j++) {
-      let v: f64 = 0;
-      for (let a = 0; a < q; a++) {
-        const va = f64Load(Vt, a * q + j) / f64Load(S, a);
-        for (let b = 0; b < q; b++) v += va * f64Load(M, a * q + b) * (f64Load(Vt, b * q + j) / f64Load(S, b));
-      }
-      const se = Math.sqrt(v);
-      if (kind == 0) {
-        const coef = f64Load(out, j);
-        const t = coef / se;
-        f64Store(out, q + j, se);
-        f64Store(out, 2 * q + j, t);
-        f64Store(out, 3 * q + j, 2.0 * statTSf(abs(t), dfResid));
-        f64Store(out, 4 * q + j, coef - tcrit * se);
-        f64Store(out, 5 * q + j, coef + tcrit * se);
-      } else f64Store(out, (5 + kind) * q + j, se);
+      const gj = f64Load(g, j);
+      const g2 = gj * gj;
+      f64Store(hc, 3 * j, f64Load(hc, 3 * j) + c0 * g2);
+      f64Store(hc, 3 * j + 1, f64Load(hc, 3 * j + 1) + c2 * g2);
+      f64Store(hc, 3 * j + 2, f64Load(hc, 3 * j + 2) + c3 * g2);
     }
+  }
+  for (let j = 0; j < q; j++) {
+    let v: f64 = 0;
+    for (let a = 0; a < q; a++) {
+      const va = f64Load(M, a * q + j);
+      v += va * va;
+    }
+    const se = Math.sqrt(sigma2 * v);
+    const coef = f64Load(out, j);
+    const t = coef / se;
+    f64Store(out, q + j, se);
+    f64Store(out, 2 * q + j, t);
+    f64Store(out, 3 * q + j, 2.0 * statTSf(abs(t), dfResid));
+    f64Store(out, 4 * q + j, coef - tcrit * se);
+    f64Store(out, 5 * q + j, coef + tcrit * se);
+    f64Store(out, 6 * q + j, Math.sqrt(f64Load(hc, 3 * j)));
+    f64Store(out, 7 * q + j, Math.sqrt((f64Load(hc, 3 * j) * f64(n)) / dfResid));
+    f64Store(out, 8 * q + j, Math.sqrt(f64Load(hc, 3 * j + 1)));
+    f64Store(out, 9 * q + j, Math.sqrt(f64Load(hc, 3 * j + 2)));
   }
   const r2 = 1.0 - rss / tss;
   const ess = tss - rss;
@@ -192,11 +190,7 @@ export function ridgeDiagnostics(X: usize, y: usize, n: i32, p: i32, intercept: 
   for (let i = 0; i < n; i++) f64Store(yc, i, f64Load(y, i) - ym);
   const rc = svdThin(Xc, n, p, U, S, Vt, 0);
   if (rc != OK) return rc;
-  for (let a = 0; a < p; a++) {
-    let s: f64 = 0;
-    for (let i = 0; i < n; i++) s += f64Load(U, i * p + a) * f64Load(yc, i);
-    f64Store(uty, a, s);
-  }
+  rowTimes(yc, U, n, p, uty);
   for (let t = 0; t < nAlphas; t++) {
     const al = f64Load(alphas, t);
     if (!(al >= 0)) return ERR_DOMAIN;

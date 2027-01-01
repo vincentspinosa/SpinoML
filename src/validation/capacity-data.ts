@@ -2,7 +2,7 @@
 import type { CapacityData } from "./capacity";
 
 export const CAPACITY: CapacityData = {
-  "generatedAt": "2027-01-01T08:36:14.834Z",
+  "generatedAt": "2027-01-01T13:44:08.398Z",
   "environment": "Node v22.24.0, unknown, linux",
   "benchFeatures": 8,
   "algorithm": {
@@ -11,36 +11,36 @@ export const CAPACITY: CapacityData = {
       "points": [
         {
           "rows": 1000,
-          "ms": 14.074958000000038,
+          "ms": 9.793083000000024,
           "engineBytes": 1900544
         },
         {
           "rows": 4000,
-          "ms": 36.253541999999925,
+          "ms": 19.08016699999996,
           "engineBytes": 2883584
         },
         {
           "rows": 16000,
-          "ms": 151.56900000000007,
-          "engineBytes": 6750208
+          "ms": 55.44474999999994,
+          "engineBytes": 6815744
         },
         {
           "rows": 64000,
-          "ms": 590.4300000000001,
-          "engineBytes": 22216704
+          "ms": 193.70604200000002,
+          "engineBytes": 22282240
         },
         {
           "rows": 256000,
-          "ms": 2412.253918,
-          "engineBytes": 84017152
+          "ms": 851.3236250000002,
+          "engineBytes": 84410368
         }
       ],
       "stoppedAt": null,
       "fit": {
-        "timeLogA": -4.047304738605376,
-        "timeExponent": 0.9433893432106327,
-        "memLogA": 9.326789693455433,
-        "memExponent": 0.6939054473740688
+        "timeLogA": -3.602534910446299,
+        "timeExponent": 0.811366237028652,
+        "memLogA": 9.32166721287798,
+        "memExponent": 0.6947915541737243
       }
     },
     "ridge": {
@@ -48,36 +48,36 @@ export const CAPACITY: CapacityData = {
       "points": [
         {
           "rows": 1000,
-          "ms": 8.629167000000052,
+          "ms": 4.672833999999966,
           "engineBytes": 1900544
         },
         {
           "rows": 4000,
-          "ms": 27.025832999999693,
+          "ms": 11.508249999999862,
           "engineBytes": 2883584
         },
         {
           "rows": 16000,
-          "ms": 115.07112499999948,
-          "engineBytes": 6750208
+          "ms": 42.34920800000009,
+          "engineBytes": 6815744
         },
         {
           "rows": 64000,
-          "ms": 501.7267499999998,
-          "engineBytes": 22216704
+          "ms": 201.00145900000007,
+          "engineBytes": 22282240
         },
         {
           "rows": 256000,
-          "ms": 2235.711668,
-          "engineBytes": 84017152
+          "ms": 927.3984169999999,
+          "engineBytes": 84410368
         }
       ],
       "stoppedAt": null,
       "fit": {
-        "timeLogA": -4.975333063832239,
-        "timeExponent": 1.012454256094616,
-        "memLogA": 9.326789693455433,
-        "memExponent": 0.6939054473740688
+        "timeLogA": -5.412747623286505,
+        "timeExponent": 0.9695980467480478,
+        "memLogA": 9.32166721287798,
+        "memExponent": 0.6947915541737243
       }
     },
     "lasso": {
@@ -85,34 +85,34 @@ export const CAPACITY: CapacityData = {
       "points": [
         {
           "rows": 1000,
-          "ms": 6.7754589999995005,
+          "ms": 3.9928749999999127,
           "engineBytes": 1900544
         },
         {
           "rows": 4000,
-          "ms": 27.34295899999961,
+          "ms": 11.637416999999914,
           "engineBytes": 2686976
         },
         {
           "rows": 16000,
-          "ms": 104.15579200000047,
+          "ms": 44.951958000000104,
           "engineBytes": 5898240
         },
         {
           "rows": 64000,
-          "ms": 494.78079199999956,
+          "ms": 201.70091700000012,
           "engineBytes": 18743296
         },
         {
           "rows": 256000,
-          "ms": 2384.7462510000005,
+          "ms": 942.7742920000001,
           "engineBytes": 70189056
         }
       ],
       "stoppedAt": null,
       "fit": {
-        "timeLogA": -5.441176556540904,
-        "timeExponent": 1.0548075470705935,
+        "timeLogA": -5.663268353595264,
+        "timeExponent": 0.9941028130598357,
         "memLogA": 9.536263115551684,
         "memExponent": 0.6607921435702838
       }
@@ -122,34 +122,34 @@ export const CAPACITY: CapacityData = {
       "points": [
         {
           "rows": 1000,
-          "ms": 6.8026669999999285,
+          "ms": 4.846707999999126,
           "engineBytes": 1835008
         },
         {
           "rows": 4000,
-          "ms": 25.91162500000064,
+          "ms": 9.84124999999949,
           "engineBytes": 2621440
         },
         {
           "rows": 16000,
-          "ms": 116.781332999999,
+          "ms": 37.98074999999881,
           "engineBytes": 5701632
         },
         {
           "rows": 64000,
-          "ms": 548.9543340000018,
+          "ms": 208.18250100000114,
           "engineBytes": 18087936
         },
         {
           "rows": 256000,
-          "ms": 2671.689459000001,
+          "ms": 891.7095419999987,
           "engineBytes": 67502080
         }
       ],
       "stoppedAt": null,
       "fit": {
-        "timeLogA": -5.647919277896398,
-        "timeExponent": 1.0819943513650876,
+        "timeLogA": -5.4872922235953405,
+        "timeExponent": 0.972485658964685,
         "memLogA": 9.51571746696984,
         "memExponent": 0.6594371880958377
       }
@@ -159,34 +159,34 @@ export const CAPACITY: CapacityData = {
       "points": [
         {
           "rows": 1000,
-          "ms": 5.577584000002389,
+          "ms": 3.8983750000006694,
           "engineBytes": 1638400
         },
         {
           "rows": 4000,
-          "ms": 20.322415999999066,
+          "ms": 9.277874999999767,
           "engineBytes": 1835008
         },
         {
           "rows": 16000,
-          "ms": 72.41562499999782,
+          "ms": 31.59662500000195,
           "engineBytes": 2555904
         },
         {
           "rows": 64000,
-          "ms": 333.0344589999986,
+          "ms": 140.10916700000234,
           "engineBytes": 5505024
         },
         {
           "rows": 256000,
-          "ms": 1964.4306670000005,
+          "ms": 696.1602919999968,
           "engineBytes": 17235968
         }
       ],
       "stoppedAt": null,
       "fit": {
-        "timeLogA": -5.661777628694253,
-        "timeExponent": 1.0477519013710639,
+        "timeLogA": -5.431146505531224,
+        "timeExponent": 0.9438709406934482,
         "memLogA": 11.080190759088897,
         "memExponent": 0.4187544049878156
       }
@@ -196,34 +196,34 @@ export const CAPACITY: CapacityData = {
       "points": [
         {
           "rows": 1000,
-          "ms": 14.354417000000467,
+          "ms": 8.547499999999673,
           "engineBytes": 1703936
         },
         {
           "rows": 4000,
-          "ms": 52.178125000000364,
+          "ms": 35.154750000000604,
           "engineBytes": 2097152
         },
         {
           "rows": 16000,
-          "ms": 157.73066599999947,
+          "ms": 67.85670800000025,
           "engineBytes": 3604480
         },
         {
           "rows": 64000,
-          "ms": 871.0451250000006,
+          "ms": 390.4162919999999,
           "engineBytes": 9633792
         },
         {
           "rows": 256000,
-          "ms": 2505.6750429999993,
+          "ms": 1320.3124589999998,
           "engineBytes": 33619968
         }
       ],
       "stoppedAt": null,
       "fit": {
-        "timeLogA": -3.9200769797761286,
-        "timeExponent": 0.9478176005046723,
+        "timeLogA": -4.104706357657307,
+        "timeExponent": 0.9007772017248973,
         "memLogA": 10.253203160977243,
         "memExponent": 0.5402211469884142
       }
@@ -233,34 +233,34 @@ export const CAPACITY: CapacityData = {
       "points": [
         {
           "rows": 1000,
-          "ms": 63.07970799999748,
+          "ms": 64.78029100000003,
           "engineBytes": 1835008
         },
         {
           "rows": 4000,
-          "ms": 330.7171260000032,
+          "ms": 300.777333,
           "engineBytes": 2490368
         },
         {
           "rows": 16000,
-          "ms": 94.13087499999529,
+          "ms": 91.69787499999984,
           "engineBytes": 3997696
         },
         {
           "rows": 64000,
-          "ms": 841.8386670000036,
+          "ms": 680.6775010000001,
           "engineBytes": 11075584
         },
         {
           "rows": 256000,
-          "ms": 3248.818959999997,
+          "ms": 2546.9668349999993,
           "engineBytes": 39518208
         }
       ],
       "stoppedAt": null,
       "fit": {
-        "timeLogA": -0.29485241165672527,
-        "timeExponent": 0.6360568569820689,
+        "timeLogA": 0.05426091008764278,
+        "timeExponent": 0.5886219202914187,
         "memLogA": 10.283690696918118,
         "memExponent": 0.5505135231261777
       }
@@ -270,34 +270,34 @@ export const CAPACITY: CapacityData = {
       "points": [
         {
           "rows": 1000,
-          "ms": 26.208457999997336,
+          "ms": 24.181916999999885,
           "engineBytes": 2949120
         },
         {
           "rows": 4000,
-          "ms": 78.0300410000018,
+          "ms": 73.20733300000029,
           "engineBytes": 3211264
         },
         {
           "rows": 16000,
-          "ms": 281.3356249999997,
+          "ms": 277.9125010000007,
           "engineBytes": 4325376
         },
         {
           "rows": 64000,
-          "ms": 1170.4226670000025,
+          "ms": 1123.5540419999998,
           "engineBytes": 8716288
         },
         {
           "rows": 256000,
-          "ms": 4617.474877000001,
+          "ms": 4362.549252000001,
           "engineBytes": 26411008
         }
       ],
       "stoppedAt": null,
       "fit": {
-        "timeLogA": -3.3603307839593217,
-        "timeExponent": 0.9414355900983798,
+        "timeLogA": -3.460256976376221,
+        "timeExponent": 0.9465067762027802,
         "memLogA": 11.886894942319607,
         "memExponent": 0.3883069227891283
       }
@@ -307,18 +307,18 @@ export const CAPACITY: CapacityData = {
       "points": [
         {
           "rows": 1000,
-          "ms": 291.12083300000006,
-          "engineBytes": 8454144
+          "ms": 315.299709,
+          "engineBytes": 7143424
         },
         {
           "rows": 4000,
-          "ms": 1576.33021,
-          "engineBytes": 29163520
+          "ms": 1702.4465840000003,
+          "engineBytes": 23855104
         },
         {
           "rows": 16000,
-          "ms": 9008.450879,
-          "engineBytes": 111804416
+          "ms": 9897.192421,
+          "engineBytes": 90701824
         }
       ],
       "stoppedAt": {
@@ -326,10 +326,10 @@ export const CAPACITY: CapacityData = {
         "reason": "over the 8 s budget at 16000 rows"
       },
       "fit": {
-        "timeLogA": -2.886344143039902,
-        "timeExponent": 1.2378972619012774,
-        "memLogA": 9.499423440504536,
-        "memExponent": 0.931293668973759
+        "timeLogA": -2.8455167376938375,
+        "timeExponent": 1.2430558960290874,
+        "memLogA": 9.428349584398141,
+        "memExponent": 0.9166109757149501
       }
     },
     "calibrated": {
@@ -337,34 +337,34 @@ export const CAPACITY: CapacityData = {
       "points": [
         {
           "rows": 1000,
-          "ms": 32.13929199999984,
+          "ms": 40.62270900000294,
           "engineBytes": 1966080
         },
         {
           "rows": 4000,
-          "ms": 83.75629199999821,
+          "ms": 82.93729200000234,
           "engineBytes": 3014656
         },
         {
           "rows": 16000,
-          "ms": 285.0216250000012,
+          "ms": 248.58191700000316,
           "engineBytes": 7208960
         },
         {
           "rows": 64000,
-          "ms": 1203.4252500000002,
+          "ms": 1071.1386670000065,
           "engineBytes": 23986176
         },
         {
           "rows": 256000,
-          "ms": 5165.310793999997,
+          "ms": 4819.52566900001,
           "engineBytes": 91160576
         }
       ],
       "stoppedAt": null,
       "fit": {
-        "timeLogA": -3.1164285009611836,
-        "timeExponent": 0.925077577388473,
+        "timeLogA": -2.637682674798185,
+        "timeExponent": 0.8735951157274038,
         "memLogA": 9.298168824182232,
         "memExponent": 0.7031085050047235
       }
@@ -374,22 +374,22 @@ export const CAPACITY: CapacityData = {
       "points": [
         {
           "rows": 1000,
-          "ms": 105.40612500000003,
+          "ms": 102.51279200000135,
           "engineBytes": 1835008
         },
         {
           "rows": 4000,
-          "ms": 538.27825,
+          "ms": 558.0034169999999,
           "engineBytes": 2621440
         },
         {
           "rows": 16000,
-          "ms": 2669.441293,
+          "ms": 2804.9275430000052,
           "engineBytes": 5701632
         },
         {
           "rows": 64000,
-          "ms": 12767.283172,
+          "ms": 13115.644673000003,
           "engineBytes": 18087936
         }
       ],
@@ -398,8 +398,8 @@ export const CAPACITY: CapacityData = {
         "reason": "over the 8 s budget at 64000 rows"
       },
       "fit": {
-        "timeLogA": -3.294637698926051,
-        "timeExponent": 1.153558045986588,
+        "timeLogA": -3.388743165985079,
+        "timeExponent": 1.1663820268487242,
         "memLogA": 10.413224771716663,
         "memExponent": 0.551226200256153
       }
@@ -409,17 +409,17 @@ export const CAPACITY: CapacityData = {
       "points": [
         {
           "rows": 1000,
-          "ms": 291.36045800000284,
+          "ms": 327.185332999994,
           "engineBytes": 1900544
         },
         {
           "rows": 4000,
-          "ms": 1663.0990009999987,
+          "ms": 1825.5249600000025,
           "engineBytes": 2228224
         },
         {
           "rows": 16000,
-          "ms": 8030.046337,
+          "ms": 9165.594336999995,
           "engineBytes": 3604480
         }
       ],
@@ -428,8 +428,8 @@ export const CAPACITY: CapacityData = {
         "reason": "over the 8 s budget at 16000 rows"
       },
       "fit": {
-        "timeLogA": -2.5601367943186917,
-        "timeExponent": 1.196132828100878,
+        "timeLogA": -2.4950942479061915,
+        "timeExponent": 1.2020121131070678,
         "memLogA": 12.80938083715435,
         "memExponent": 0.23084467959927205
       }
@@ -439,23 +439,23 @@ export const CAPACITY: CapacityData = {
       "points": [
         {
           "rows": 1000,
-          "ms": 129.50820799999929,
-          "engineBytes": 4456448
+          "ms": 123.54745899999944,
+          "engineBytes": 4390912
         },
         {
           "rows": 4000,
-          "ms": 594.1252920000006,
-          "engineBytes": 12976128
+          "ms": 634.4098329999997,
+          "engineBytes": 11730944
         },
         {
           "rows": 16000,
-          "ms": 3441.548543000001,
-          "engineBytes": 46989312
+          "ms": 3558.85621,
+          "engineBytes": 41746432
         },
         {
           "rows": 64000,
-          "ms": 18492.581091999997,
-          "engineBytes": 183173120
+          "ms": 19673.947884999998,
+          "engineBytes": 150208512
         }
       ],
       "stoppedAt": {
@@ -463,10 +463,10 @@ export const CAPACITY: CapacityData = {
         "reason": "over the 8 s budget at 64000 rows"
       },
       "fit": {
-        "timeLogA": -3.483095767065679,
-        "timeExponent": 1.200374825783968,
-        "memLogA": 9.033456979104564,
-        "memExponent": 0.8969990934031464
+        "timeLogA": -3.6458888681363346,
+        "timeExponent": 1.2216579308453406,
+        "memLogA": 9.293713513947969,
+        "memExponent": 0.8560120099944722
       }
     },
     "mlp": {
@@ -474,22 +474,22 @@ export const CAPACITY: CapacityData = {
       "points": [
         {
           "rows": 1000,
-          "ms": 171.49425100000008,
+          "ms": 179.1047499999986,
           "engineBytes": 1835008
         },
         {
           "rows": 4000,
-          "ms": 656.3366660000029,
+          "ms": 642.2914170000004,
           "engineBytes": 2621440
         },
         {
           "rows": 16000,
-          "ms": 2525.0333759999994,
+          "ms": 2532.265167999998,
           "engineBytes": 5701632
         },
         {
           "rows": 64000,
-          "ms": 9941.388712999997,
+          "ms": 10060.408463,
           "engineBytes": 18087936
         }
       ],
@@ -498,8 +498,8 @@ export const CAPACITY: CapacityData = {
         "reason": "over the 8 s budget at 64000 rows"
       },
       "fit": {
-        "timeLogA": -1.6020313818827994,
-        "timeExponent": 0.9757720176444754,
+        "timeLogA": -1.5474691926072826,
+        "timeExponent": 0.9707176489020711,
         "memLogA": 10.413224771716663,
         "memExponent": 0.551226200256153
       }
