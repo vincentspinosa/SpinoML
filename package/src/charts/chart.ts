@@ -327,6 +327,7 @@ export class Chart {
       const c = await computeChartAsync(kind, b.ctx, req);
       data = c.data;
       option = c.option;
+      warnings.push(...(spec.warnings?.(data) ?? []));
       if (tooSmall(option)) throw new Error("the values are too close to 0 to be drawn (below 1e-18): multiply the column first, for example with a formula.");
       size = fileSize(kind, option);
     } catch (err) {

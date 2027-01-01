@@ -65,6 +65,7 @@ To compare two columns of categories, for example the customers who left, in eac
 #### How to read it
 
 - Use `mode: "percent"` to compare shares when the bars have very different sizes.
+- The first 60 bars are drawn, and the first 30 colors: “Other” holds the rows of the other colors, and the **warnings** of the chart say it.
 
 #### What it needs
 
@@ -92,8 +93,10 @@ They go in **options**, the third argument of `Chart.create`.
 What **data** holds, to draw it with another library or to check a number.
 
 - **rowName, colName** (`string`): The two columns.
-- **rows, cols** (`string[]`): Their categories.
+- **rows, cols** (`string[]`): Their categories drawn.
 - **counts** (`number[][]`): The number of rows for each pair.
+- **otherCounts** (`number[]`): For each bar, the rows whose second category has no color of its own.
+- **rowCategories, colCategories** (`number`): How many categories each column has.
 
 Example:
 ```ts

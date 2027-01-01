@@ -55,6 +55,17 @@ describe("dataset.profile = the computations of the core", () => {
     }
   });
 
+  it("mostFrequent holds the 8 most frequent categories, wherever they are in the file", async () => {
+    const rare = Array.from({ length: 9 }, (_, i) => `rare${i}`);
+    const d = await Dataset.fromText(`city,n\n${[...rare, "Lyon", "Lyon", "Paris", "Paris", "Paris", "Paris", "Paris"].map((c, i) => `${c},${i}`).join("\n")}\n`);
+    const row = d.profile.summary.find((r) => r.column === "city")!;
+    expect(row.mostFrequent).toBe(["Paris:5(31.3%)", "Lyon:2(12.5%)", ...rare.slice(0, 6).map((c) => `${c}:1(6.3%)`)].join("; "));
+    expect([row.mode, row.modeCount, row.uniqueCount]).toEqual(["Paris", 5, 11]);
+    // Equal ones: the first in the order of the texts, as in pandas, whatever the order of the rows.
+    const equal = (await Dataset.fromText("city,n\nRome,1\nLyon,2\nRome,3\nLyon,4\n")).profile.summary.find((r) => r.column === "city")!;
+    expect([equal.mode, equal.mostFrequent]).toEqual(["Lyon", "Lyon:2(50.0%); Rome:2(50.0%)"]);
+  });
+
   it("the target's class balance only for a Categorical, Boolean or Integer target", async () => {
     const { ex } = await unitTestEngine();
     const t = (await Dataset.tutorial()).setTarget("diagnosis");

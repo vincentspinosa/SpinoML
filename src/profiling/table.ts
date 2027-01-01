@@ -1,6 +1,7 @@
 /** The table of a profile: a line for each column, numeric or categorical. */
 import type { CanonicalDataset } from "../dataset/types";
 import type { EngineExports } from "../engine/types";
+import { compareCodePoints } from "../preprocessing/ops/helpers";
 import { profileDataset } from "./profile";
 
 export interface ProfileTable {
@@ -16,9 +17,10 @@ export function computeProfileTable(exports: EngineExports, ds: CanonicalDataset
   };
 }
 
-/** The first 8 categories, `category:count(pp.p%)`, joined by "; ". */
+/** The 8 most frequent categories (equal ones: in the order of the texts), `category:count(pp.p%)`, joined by "; ". */
 export function topLevelsText(levels: ReadonlyArray<{ category: string; count: number; proportion: number }>): string {
-  return levels
+  return [...levels]
+    .sort((a, b) => b.count - a.count || compareCodePoints(a.category, b.category))
     .slice(0, 8)
     .map((l) => `${l.category}:${l.count}(${(l.proportion * 100).toFixed(1)}%)`)
     .join("; ");

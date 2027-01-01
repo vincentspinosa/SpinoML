@@ -72,6 +72,7 @@ To compare a column of numbers between groups, for example the spending of each 
 - The box holds the middle half of the rows, and the line inside is the median.
 - The whiskers reach the last values within 1.5 times the height of the box.
 - The points are the values beyond them: possible outliers, to look at before removing anything.
+- With more than 50 groups, the first 50 are drawn: the title and the **warnings** of the chart say it.
 
 #### What it needs
 
@@ -94,7 +95,8 @@ What **data** holds, to draw it with another library or to check a number.
 
 - **column** (`string`): The column drawn.
 - **by** (`string | null`): The column of the groups.
-- **groups** (`string[]`): The groups.
+- **groups** (`string[]`): The groups drawn.
+- **groupCount** (`number`): How many groups the column has: the first 50 are drawn.
 - **boxes** (`object[]`): The box of each group.
   - **q1, q2, q3** (`number`): The quartiles; **q2** is the median.
   - **low, high** (`number`): The ends of the whiskers.

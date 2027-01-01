@@ -270,3 +270,36 @@ describe("model outputs as a source", () => {
     await expect(Chart.create("roc", { output: JSON.parse(JSON.stringify(p)) })).rejects.toThrow(/not a copy/);
   });
 });
+
+describe("a chart that can't draw every group", () => {
+  /** 80 groups, 40 kinds and 2 sides; on each side, each kind has 10 rows of 400. */
+  const many = () => Dataset.fromText(`g,kind,side,x\n${Array.from({ length: 800 }, (_, i) => `g${10 + (i % 80)},k${10 + (Math.floor(i / 2) % 40)},${i % 2 ? "A" : "B"},${i % 13}`).join("\n")}\n`);
+  const title = (c: Chart) => JSON.stringify(c.option.title);
+
+  it("box plots: the first 50, said in the title and in the warnings, also once saved and loaded", async () => {
+    const dataset = await many();
+    const box = await Chart.create("box_grouped", { dataset }, { columns: ["x"], groupBy: "g" });
+    expect(box.data).toMatchObject({ groupCount: 80, groups: Array.from({ length: 50 }, (_, i) => `g${10 + i}`) });
+    expect(title(box)).toContain("x by g (the first 50 of 80)");
+    expect(box.warnings).toEqual([expect.stringMatching(/^“g” has 80 groups: the chart shows the first 50/)]);
+    const file = path.join(dir, "many-boxes.json");
+    await box.save(file);
+    expect((await Chart.load(file, { dataset })).warnings).toEqual(box.warnings);
+    const two = await Chart.create("box_grouped", { dataset }, { columns: ["x"], groupBy: "side" });
+    expect([two.warnings, title(two).includes("first")]).toEqual([[], false]);
+  });
+
+  it("grouped bars: the percentages count every row, and “Other” holds the colors that are not drawn", async () => {
+    const dataset = await many();
+    const bars = await Chart.create("grouped_bars", { dataset }, { columns: ["side"], groupBy: "kind", options: { mode: "percent" } });
+    const series = bars.option.series as Array<{ name: string; data: number[] }>;
+    expect(series.map((s) => s.name)).toEqual([...Array.from({ length: 30 }, (_, i) => `k${10 + i}`), "Other"]);
+    expect([series[0]!.data, series.at(-1)!.data]).toEqual([[2.5, 2.5], [25, 25]]);
+    expect(bars.data).toMatchObject({ otherCounts: [100, 100], rowCategories: 2, colCategories: 40 });
+    expect(bars.warnings).toEqual([expect.stringMatching(/^“kind” has 40 categories: the chart shows the first 30, in order, and puts the others together in “Other”/)]);
+    const wide = await Chart.create("grouped_bars", { dataset }, { columns: ["g"], groupBy: "side" });
+    expect((wide.data as { rows: string[] }).rows).toHaveLength(60);
+    expect(title(wide)).toContain("(the first 60 of 80)");
+    expect(wide.warnings).toEqual([expect.stringMatching(/^“g” has 80 categories: the chart shows the first 60/)]);
+  });
+});

@@ -12,6 +12,7 @@ import {
   apiSampleStd,
 } from "../preprocessing/ops/agg-wasm";
 import { describeMoments } from "../engine/prep2-api";
+import { compareCodePoints } from "../preprocessing/ops/helpers";
 import type { CategoricalProfile, NumericProfile } from "./types";
 
 function finiteNumeric(col: ColumnData): number[] {
@@ -159,7 +160,7 @@ export function profileCategoricalColumn(col: ColumnData): CategoricalProfile {
   let mode: string | null = null;
   let modeCount = 0;
   for (const l of levels) {
-    if (l.count > modeCount) {
+    if (l.count > modeCount || (l.count === modeCount && compareCodePoints(l.category, mode!) < 0)) {
       mode = l.category;
       modeCount = l.count;
     }

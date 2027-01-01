@@ -51,6 +51,8 @@ export interface ChartSpec<D = unknown> {
   /** True when compute refits models (slow, asynchronous). */
   refits?: boolean;
   toEcharts(data: D, options: ParamValues): EChartsOption;
+  /** What the picture leaves out. */
+  warnings?(data: D): string[];
 }
 
 const registry = new Map<string, ChartSpec>();

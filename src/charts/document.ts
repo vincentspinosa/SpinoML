@@ -120,6 +120,7 @@ export async function renderChartDocument(doc: ChartDocument, ctx: ChartContext)
   const req = { columns: doc.columns, groupBy: doc.groupBy, options: doc.options };
   const r = await computeChartAsync(doc.kind, ctx, req);
   const data = r.data;
+  warnings.push(...(getChart(doc.kind).warnings?.(data) ?? []));
   let option = r.option;
   if (doc.title) option = { ...option, title: { ...((Array.isArray(option.title) ? option.title[0] : option.title) ?? {}), text: doc.title } };
   option = applyAnnotations(option, doc.annotations ?? []);
