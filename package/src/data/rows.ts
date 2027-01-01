@@ -48,7 +48,7 @@ function textOf(v: unknown, where: string, column: string, row: number): string 
   if (typeof v === "string") return v;
   if (typeof v === "boolean" || typeof v === "bigint") return String(v);
   if (typeof v === "number" && Number.isFinite(v)) return Object.is(v, -0) ? "-0" : String(v);
-  if (isDate(v)) return `${v.toISOString().slice(0, 19)}Z`;
+  if (isDate(v)) return v.toISOString().replace(".000Z", "Z");
   throw new ColumnTypeError(`${where}: row ${row}, column "${column}": a value is a text, a finite number, a boolean, a Date or null.`, { column, row });
 }
 

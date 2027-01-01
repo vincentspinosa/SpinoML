@@ -190,7 +190,9 @@ const dateDiff: OperationSpec = {
     let ref: number | null = null;
     if (!o) {
       if (!p.reference) throw new Error("Choose another date column or a reference date.");
-      ref = Date.parse(/T/.test(p.reference as string) ? (p.reference as string) : `${p.reference}T00:00:00Z`);
+      // Without an offset, a time is read as in a column: in UTC, whatever the time zone of the computer.
+      const text = (p.reference as string).trim().replace(" ", "T");
+      ref = Date.parse(!text.includes("T") ? `${text}T00:00:00Z` : /(Z|[+-]\d{2}:?\d{2})$/.test(text) ? text : `${text}Z`);
       if (!Number.isFinite(ref)) throw new Error(`Reference "${p.reference}" is not a date.`);
     }
     const unit = UNIT_MS[p.unit as keyof typeof UNIT_MS];

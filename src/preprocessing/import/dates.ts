@@ -86,9 +86,9 @@ export function parseDateWithFormat(
 }
 
 const TIME_RE =
-  /^(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(Z|[+-]\d{2}:?\d{2})?$/;
+  /^(\d{2}):(\d{2}):(\d{2})(?:\.(\d+))?(Z|[+-]\d{2}:?\d{2})?$/;
 
-/** Parse datetime with an explicit date format. */
+/** Parse datetime with an explicit date format. The seconds keep three decimals, as a Date of JavaScript. */
 export function parseDatetimeToken(
   tok: string,
   dateFormat: DateFormatId,
@@ -106,8 +106,8 @@ export function parseDatetimeToken(
   if (!isoDate) return null;
   const tm = TIME_RE.exec(timePart);
   if (!tm) return null;
-  const offsetRaw = tm[4] ?? null;
-  const clock = `${tm[1]}:${tm[2]}:${tm[3]}`;
+  const offsetRaw = tm[5] ?? null;
+  const clock = `${tm[1]}:${tm[2]}:${tm[3]}.${(tm[4] ?? "").slice(0, 3).padEnd(3, "0")}`;
   const ms = Date.parse(
     offsetRaw ? `${isoDate}T${clock}${offsetRaw}` : `${isoDate}T${clock}Z`,
   );

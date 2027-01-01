@@ -523,6 +523,10 @@ export async function commitScan(
       );
     }
 
+    if (storedType === "Datetime" && tokens.some((cell, r) => valid[r] && /\.\d{3}\d*[1-9]/.test(cell ?? ""))) {
+      warnings.push(`Column "${name}": some times have more than three decimals of a second. The first three are kept (the milliseconds).`);
+    }
+
     let categories: string[] | undefined;
     if (storedType === "Categorical") {
       const order: string[] = [];
