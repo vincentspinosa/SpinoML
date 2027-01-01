@@ -30,7 +30,7 @@
   "landing.integrate.threads": "Trainings run on separate threads, with progress and cancellation: your server keeps answering.",
   "landing.integrate.bundler": "Works with your tools: Next.js, Electron, bundlers, Docker.",
   "landing.integrate.more": "How to integrate SpinoML",
-  "landing.ai.title": "Your AI knows Python better than SpinoML? One file fixes that.",
+  "landing.ai.title": "Your AI knows Python better than SpinoML? We provide files to fix that in seconds.",
   "landing.ai.body": "This should not lock you into a second server beside your Node.js one. Give your AI the address of llms.txt: it leads to our whole Documentation, and says which files to read for each task.",
   "landing.ai.project": "Coding assistants can read it directly in your project:",
   "landing.feedback.title": "Your feedback is important!",
