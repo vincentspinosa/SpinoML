@@ -225,7 +225,7 @@ What changed in each version is in the [changelog](CHANGELOG.md).
 
 What users ask for is done along with these. Our main goal is to implement not our ideas, but what we know is useful to our users.
 
-1. **Breaking free from the limits of WebAssembly.** WebAssembly is fast, but its memory size is limited to 4GB. This is our first priority.
+1. **Breaking free from the memory limits.** Today, count on 25 million values with the default settings (2.5 million rows and 10 columns, for example), files of 512 MB, and 4 GB for each training, the limit of WebAssembly. Going further is our first priority.
 2. **Integrate Computer Vision foundation models.** Tell us which ones would be of most use to you ;)
 3. **Additional software capabilities.** New ML models, optimizers, types of charts, support for new file types, …
 

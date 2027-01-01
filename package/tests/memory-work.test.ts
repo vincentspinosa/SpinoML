@@ -100,13 +100,13 @@ describe("a computation that lacks memory in its thread", () => {
       const words = (e) => [e.name, e.code, e.message, String(e.details.dataset)];
       const many = new S.DataScript().add("polynomial_features", { columns: ["price", "size", "ratio", "user", "age"], degree: 4 });
       const script = await many.run(d).then(() => ["done"], words);
-      // Three thousand trees without a limit of depth: more than the 4 GB of the engine.
-      const forest = await new S.RandomForestClassifier({ nEstimators: 3000 }).train("paid", d, { features: { include: ["price", "size", "age"] } }).then(() => ["done"], words);
+      // Thirty thousand trees without a limit of depth: more than the 4 GB of the engine.
+      const forest = await new S.RandomForestClassifier({ nEstimators: 30000 }).train("paid", d, { features: { include: ["price", "size", "age"] } }).then(() => ["done"], words);
       const after = (await new S.LinearRegression().train("price", d, { features: { include: ["size", "age"] } })).summary.test.mae.mean;
       console.log(JSON.stringify({ script, forest, after }));`, ["--max-old-space-size=60"]);
     expect(said.script.slice(0, 2)).toEqual(["MemoryLimitError", "MEMORY_LIMIT"]);
     expect(said.script[2]).toMatch(/^The computation on the dataset 'sales\.csv' requires more than the 60 MB of memory available\. (Start Node\.js|Use a computer)/);
-    expect(said.forest).toEqual(["MemoryLimitError", "MEMORY_LIMIT", "The computation on the dataset 'sales.csv' requires more memory than the engine of SpinoML can have (4.0 GB at most). Use fewer rows or columns.", "sales.csv"]);
+    expect(said.forest).toEqual(["MemoryLimitError", "MEMORY_LIMIT", "The computation on the dataset 'sales.csv' requires more memory than the engine of SpinoML can have (4.0 GB at most). Use fewer rows or columns, or a smaller model: a forest takes less memory with fewer trees, or with maxDepth, minSamplesLeaf or maxLeafNodes.", "sales.csv"]);
     expect(said.after).toBeGreaterThan(0);
   }, 120_000);
 

@@ -141,9 +141,9 @@ describe("the memory of the thread that reads", () => {
     learnNewObjects({});
     expect(readerMemory()).toBe(before);
     expect(limit).toBeGreaterThan(0);
-    // The sizes that Node.js 22 and 24 say, on Linux and on macOS.
+    // What Node.js 22 and 24 say, and what they really keep, on computers of 1, 1.5, 3, 3.9 and 8 GB.
     const all = v8.getHeapStatistics().heap_size_limit;
-    for (const [said, kept] of [[46.5, 48], [48, 48], [93, 96], [186, 192], [192, 192]] as const) {
+    for (const [said, kept] of [[12, 12], [48, 48], [18, 24], [72, 96], [36, 48], [144, 192], [46.5, 48], [186, 192], [192, 192]] as const) {
       learnNewObjects({ maxYoungGenerationSizeMb: said });
       expect(threadLimit(), String(said)).toBe(all - kept * 1024 ** 2);
     }

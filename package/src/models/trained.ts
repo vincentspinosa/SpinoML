@@ -27,6 +27,7 @@ import { renderReportMarkdown } from "../../../src/report/markdown";
 import { FileError, ModelFormatError, OptionError, UnsupportedFormatError, UnsupportedOperationError } from "../internal/errors";
 import { loadEngine } from "../runtime/engine";
 import { sha256Hex, writeAtomic } from "../runtime/fs";
+import { writeText } from "../runtime/memory";
 import { type Dataset, readingOf } from "../data/dataset";
 import type { Row } from "../data/rows";
 import { JSON_FORMAT_VERSION, plainJson } from "../internal/json";
@@ -61,6 +62,10 @@ function formatFor(p: string, given: string | undefined, formats: readonly strin
   if (given === undefined && ext && !formats.includes(ext)) throw new OptionError(`${where}: a ".${ext}" file is not one of the formats (${formats.map((x) => `.${x}`).join(", ")}). Change the name, or give "format": ${names}.`, { option: "format" });
   return given ?? (ext || formats[0]!);
 }
+
+/** The text of a model file. Only a very large forest is too long for one. */
+const textOf = (file: SpinomlModelFile): string =>
+  writeText("This model", null, "Train it with fewer trees, or with smaller ones: maxDepth, minSamplesLeaf or maxLeafNodes.", () => modelJsonText(file));
 
 export class TrainedModel {
   readonly algorithmId: string;
@@ -101,13 +106,13 @@ export class TrainedModel {
 
   /** The model file object (what `save` writes). */
   toJSON(): Record<string, unknown> {
-    return JSON.parse(modelJsonText(FILE.get(this)!)) as Record<string, unknown>;
+    return JSON.parse(textOf(FILE.get(this)!)) as Record<string, unknown>;
   }
 
   /** Write the model file. `.json` is added without an extension. */
   async save(file: string): Promise<string> {
     const p = withExt(file, ".json");
-    const text = modelJsonText(FILE.get(this)!);
+    const text = textOf(FILE.get(this)!);
     await writeAtomic(p, text);
     this.#identity = { ...this.#identity, fileName: path.basename(p), modelFingerprint: `sha256:${sha256Hex(text)}` };
     return p;

@@ -6,7 +6,7 @@
  */
 import { readZipTables } from "../internal/files";
 import path from "node:path";
-import { checkRoom } from "../runtime/memory";
+import { checkRoom, writeText } from "../runtime/memory";
 import { datasetNames } from "../runtime/shared";
 import { readFile, refuseTooLong } from "./read-table";
 import { rawTableOfScan, TUTORIAL_FILE_NAME, datasetIdOf, type ScanLayout } from "../../../src/workflow/import";
@@ -663,7 +663,7 @@ export class Dataset {
     if (!["\n", "\r\n"].includes(o.lineEnding)) throw new OptionError('toCsv: "lineEnding" must be "\\n" or "\\r\\n".', { option: "lineEnding" });
     const problems = csvExportProblems(o);
     if (problems.length) throw new OptionError(`toCsv: ${problems.join(" ")}`, { problems });
-    return datasetToCsv(s.ds, o);
+    return writeText(`The CSV of the dataset '${s.name}'`, s.name, "Take its rows by parts with rows({ start, stop }), or keep fewer columns.", () => datasetToCsv(s.ds, o));
   }
 
   /** Columns only in one dataset, columns whose type differs, and the row counts. */

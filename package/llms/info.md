@@ -15,20 +15,20 @@ Nothing is kept between two runs of your program, except the files you write.
 How long each algorithm and preprocessing step takes, and how much memory it uses, measured on a reference machine for growing numbers of rows (with 8 features). Use it to judge what a dataset of your size will take: times on your machine differ, but they grow with the number of rows in the same way. Several trainings run at once on the worker threads, one processor core each.
 
 Models, for the largest number of rows measured (8 columns):
-- Linear regression (OLS): 256000 rows, 1.3 s, 313 MiB, time grows as rows^0.84
-- Ridge regression: 256000 rows, 1.2 s, 321 MiB, time grows as rows^0.99
-- Lasso: 256000 rows, 1.2 s, 255 MiB, time grows as rows^1.01
-- Baseline: constant regressor: 256000 rows, 1.2 s, 198 MiB, time grows as rows^1.01
-- Baseline: majority class: 256000 rows, 885 ms, 30 MiB, time grows as rows^0.94
-- Logistic regression: 256000 rows, 2.6 s, 127 MiB, time grows as rows^0.92
-- K-Means: 256000 rows, 2.5 s, 73 MiB, time grows as rows^0.81
-- Isolation Forest: 256000 rows, 4.8 s, 66 MiB, time grows as rows^0.94
-- Random forest (regression): 16000 rows, 9.2 s, 284 MiB, time grows as rows^1.25
-- Calibrated classifier: 16000 rows, 41.5 s, 2533 MiB, time grows as rows^1.98
-- Gradient boosting (regression): 64000 rows, 13.9 s, 61 MiB, time grows as rows^1.15
-- Gradient boosting (classification): 16000 rows, 8.1 s, 8 MiB, time grows as rows^1.19
-- Random forest (classification): 64000 rows, 21.4 s, 896 MiB, time grows as rows^1.22
-- Neural network (MLP): 64000 rows, 10.2 s, 59 MiB, time grows as rows^0.97
+- Linear regression (OLS): 256000 rows, 2.4 s, 80 MiB, time grows as rows^0.94
+- Ridge regression: 256000 rows, 2.2 s, 80 MiB, time grows as rows^1.01
+- Lasso: 256000 rows, 2.4 s, 67 MiB, time grows as rows^1.05
+- Baseline: constant regressor: 256000 rows, 2.7 s, 64 MiB, time grows as rows^1.08
+- Baseline: majority class: 256000 rows, 2.0 s, 16 MiB, time grows as rows^1.05
+- Logistic regression: 256000 rows, 2.5 s, 32 MiB, time grows as rows^0.95
+- K-Means: 256000 rows, 3.2 s, 38 MiB, time grows as rows^0.64
+- Isolation Forest: 256000 rows, 4.6 s, 25 MiB, time grows as rows^0.94
+- Random forest (regression): 16000 rows, 9.0 s, 107 MiB, time grows as rows^1.24
+- Calibrated classifier: 256000 rows, 5.2 s, 87 MiB, time grows as rows^0.93
+- Gradient boosting (regression): 64000 rows, 12.8 s, 17 MiB, time grows as rows^1.15
+- Gradient boosting (classification): 16000 rows, 8.0 s, 3 MiB, time grows as rows^1.20
+- Random forest (classification): 64000 rows, 18.5 s, 175 MiB, time grows as rows^1.20
+- Neural network (MLP): 64000 rows, 9.9 s, 17 MiB, time grows as rows^0.98
 
 Operations, for the largest number of rows measured (8 columns):
 - Keep columns: 256000 rows, 3.6 s, 34 MiB, time grows as rows^1.08

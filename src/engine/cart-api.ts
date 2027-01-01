@@ -105,15 +105,8 @@ function allocTreeWork(
   n: number,
   nFeat: number,
   nClasses: number,
-  maxNodes: number,
-  withProbs: boolean,
 ) {
   const sampleIdx = alloc(exports, n * 4);
-  const nodes = alloc(exports, maxNodes * 32);
-  const classProbs = withProbs
-    ? alloc(exports, maxNodes * nClasses * 8)
-    : 0;
-  const impurities = alloc(exports, maxNodes * 8);
   const featScratch = alloc(exports, nFeat * 4 + 16);
   /** f64 class-weight sums (nClasses); was i32 counts — weighted Gini/Entropy. */
   const wCounts = alloc(exports, Math.max(nClasses, 1) * 8);
@@ -124,9 +117,6 @@ function allocTreeWork(
   const outNodeCount = alloc(exports, 4);
   return {
     sampleIdx,
-    nodes,
-    classProbs,
-    impurities,
     featScratch,
     wCounts,
     leftIdx,
@@ -134,7 +124,6 @@ function allocTreeWork(
     yScratch,
     outRoot,
     outNodeCount,
-    maxNodes,
   };
 }
 
@@ -260,15 +249,10 @@ export function fitRandomForest(
   seedPrng(exports, seed);
   selectStream(exports, "model");
 
-  const maxNodes = Math.max(nEstimators * 2 * n, nEstimators * 8);
-  const w = allocTreeWork(
-    exports,
-    n,
-    nFeatures,
-    Math.max(nClasses, 1),
-    maxNodes,
-    isClf,
-  );
+  // Two nodes at most for each leaf of a tree. A leaf holds minSamplesLeaf of the rows drawn, and the other settings may allow fewer leaves.
+  const leaves = Math.min(Math.floor((maxSamples || n) / Math.max(1, minSamplesLeaf)), maxDepth < 0 ? Infinity : 2 ** maxDepth, options.maxLeafNodes || Infinity);
+  const treeNodes = Math.max(2 * leaves, 8);
+  const w = allocTreeWork(exports, n, nFeatures, Math.max(nClasses, 1));
   const treeRoots = alloc(exports, nEstimators * 4);
   const oobSeen = alloc(exports, n * 4);
   const oobCount = alloc(exports, n * 4);
@@ -285,11 +269,25 @@ export function fitRandomForest(
     writeF64(exports, wPtr, expanded);
   }
 
-  const nodeWPtr = alloc(exports, w.maxNodes * 8);
-  const optRc = exports.cartSetOptions(nodeWPtr, options.minWeightFractionLeaf ?? 0, options.maxLeafNodes ?? 0, maxSamples, balancedSub ? alloc(exports, n * 8) : 0);
-  if (optRc !== 0) throw new CartError(optRc, "options (minWeightFractionLeaf in [0, 0.5], maxLeafNodes ≥ 2)");
-  const treeNodes = 2 * (maxSamples || n); // of one tree: at most one leaf for each row drawn
+  const treeWPtr = balancedSub ? alloc(exports, n * 8) : 0;
   exports.forestSetPruneScratch(ccpAlpha > 0 ? alloc(exports, treeNodes * 44) : 0, treeNodes);
+  // The lists of nodes come last, and their size follows the trees: what all the trees could have is up to ten times what they use.
+  const listsAt = exports.heapMark() >>> 0;
+  const widths = [4, isClf ? nClasses : 0, 1, 1]; // f64 per node: the node, its class probabilities, its impurity, its weight.
+  let lists = [0, 0, 0, 0];
+  let maxNodes = 0;
+  const makeRoom = (used: number, done: number, trees: number): void => {
+    const next = trees * treeNodes;
+    if (used + next <= maxNodes) return;
+    const kept = lists.map((ptr, k) => new Uint8Array(exports.memory.buffer, ptr, used * widths[k]! * 8).slice());
+    exports.heapReset(listsAt);
+    // For all the trees, from the size of those that are done: a forest too large for the engine is refused early.
+    maxNodes = Math.min(nEstimators * treeNodes, Math.ceil(done ? (1.1 * used * nEstimators) / done : 0) + next);
+    lists = widths.map((width) => (width ? alloc(exports, maxNodes * width * 8) : 0));
+    kept.forEach((bytes, k) => new Uint8Array(exports.memory.buffer, lists[k]!, bytes.length).set(bytes));
+    const optRc = exports.cartSetOptions(lists[3]!, options.minWeightFractionLeaf ?? 0, options.maxLeafNodes ?? 0, maxSamples, treeWPtr);
+    if (optRc !== 0) throw new CartError(optRc, "options (minWeightFractionLeaf in [0, 0.5], maxLeafNodes ≥ 2)");
+  };
   let rc = 0;
   try {
   const call = () => exports.forestFit(
@@ -310,10 +308,10 @@ export function fitRandomForest(
     ccpAlpha,
     oobScore ? 1 : 0,
     w.sampleIdx,
-    w.nodes,
-    w.maxNodes,
-    w.classProbs,
-    w.impurities,
+    lists[0]!,
+    maxNodes,
+    lists[1]!,
+    lists[2]!,
     w.featScratch,
     w.wCounts,
     w.leftIdx,
@@ -329,19 +327,18 @@ export function fitRandomForest(
     outOobScore,
     w.outNodeCount,
   );
-  if (options.progress) {
-    // Chunks of trees with progress / cancel between them (identical to one call).
-    let start = 0;
-    for (const end of chunkEnds(nEstimators)) {
-      const cursor = start > 0 ? readI32(exports, w.outNodeCount, 1)[0]! : 0;
-      const c = exports.forestSetChunk(start, end, cursor);
-      if (c !== 0) throw new CartError(c, "forestSetChunk");
-      rc = call();
-      if (rc !== 0) break;
-      start = end;
-      checkpoint(options.progress, end, nEstimators);
-    }
-  } else rc = call();
+  // Chunks of trees, with more room for the nodes, progress and cancel between them (identical to one call).
+  let start = 0;
+  for (const end of chunkEnds(nEstimators)) {
+    const cursor = start > 0 ? readI32(exports, w.outNodeCount, 1)[0]! : 0;
+    makeRoom(cursor, start, end - start);
+    const c = exports.forestSetChunk(start, end, cursor);
+    if (c !== 0) throw new CartError(c, "forestSetChunk");
+    rc = call();
+    if (rc !== 0) break;
+    start = end;
+    checkpoint(options.progress, end, nEstimators);
+  }
   } finally {
     exports.forestSetChunk(0, 0, 0);
     exports.cartSetOptions(0, 0, 0, 0, 0);
@@ -350,7 +347,7 @@ export function fitRandomForest(
   if (rc !== 0) throw new CartError(rc, "forestFit");
   const nodeCount = readI32(exports, w.outNodeCount, 1)[0]!;
   const result: ForestFitResult = {
-    nodes: Array.from(readF64(exports, w.nodes, nodeCount * 4)),
+    nodes: Array.from(readF64(exports, lists[0]!, nodeCount * 4)),
     nodeCount,
     treeRoots: Array.from(readI32(exports, treeRoots, nEstimators)),
     nEstimators,
@@ -358,10 +355,10 @@ export function fitRandomForest(
     nClasses,
     criterion: criterionId(criterion),
     classProbs: isClf
-      ? Array.from(readF64(exports, w.classProbs, nodeCount * nClasses))
+      ? Array.from(readF64(exports, lists[1]!, nodeCount * nClasses))
       : [],
-    impurities: Array.from(readF64(exports, w.impurities, nodeCount)),
-    nodeWeights: Array.from(readF64(exports, nodeWPtr, nodeCount)),
+    impurities: Array.from(readF64(exports, lists[2]!, nodeCount)),
+    nodeWeights: Array.from(readF64(exports, lists[3]!, nodeCount)),
   };
   if (oobScore) {
     result.oobScore = readF64(exports, outOobScore, 1)[0]!;

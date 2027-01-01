@@ -31,7 +31,7 @@ export async function describeDataset(data: string | Dataset, options?: DatasetL
   const raw = s.needsFixing?.raw;
   return {
     rows: raw ? raw.rows.length : s.ds.rowIds.length,
-    cols: raw ? Math.max(raw.columns.length, ...raw.rows.map((r) => r.length), 0) : s.ds.columns.length,
+    cols: raw ? raw.rows.reduce((w, r) => Math.max(w, r.length), raw.columns.length) : s.ds.columns.length,
     columns: s.ds.columns.map((c) => {
       const seen = new Set<CellValue>();
       let missing = 0;

@@ -53,7 +53,7 @@ export const isEngineFull = (message: string | null): boolean => !!message?.star
 
 /** The engine holds 4 GB at most (32-bit WebAssembly), whatever the computer. */
 export function engineTooSmall(dataset: string, cause: unknown): MemoryLimitError {
-  return new MemoryLimitError(`The computation on the dataset '${dataset}' requires more memory than the engine of SpinoML can have (4.0 GB at most). Use fewer rows or columns.`, { dataset, requiredBytes: 4 * GB, availableBytes: 4 * GB }, { cause });
+  return new MemoryLimitError(`The computation on the dataset '${dataset}' requires more memory than the engine of SpinoML can have (4.0 GB at most). Use fewer rows or columns, or a smaller model: a forest takes less memory with fewer trees, or with maxDepth, minSamplesLeaf or maxLeafNodes.`, { dataset, requiredBytes: 4 * GB, availableBytes: 4 * GB }, { cause });
 }
 
 /**
@@ -87,6 +87,16 @@ export function notEnoughMemory(dataset: string, required: number, available: nu
   // What the program uses already, and what it needs.
   const limit = threadLimit() - Math.min(available, threadLimit()) + needs * 1.2;
   return new MemoryLimitError(`${what} '${dataset}' requires about ${x} of memory, exceeding the ${y} available. ${whatToDo(limit, "split the file into smaller ones")}`, { dataset, requiredBytes: Math.round(needs), availableBytes: Math.round(available) }, cause === undefined ? undefined : { cause });
+}
+
+/** What `write` returns, or a clear error when it is longer than a text can be. */
+export function writeText(what: string, dataset: string | null, advice: string, write: () => string): string {
+  try {
+    return write();
+  } catch (cause) {
+    if (!/^Invalid string length/.test(String((cause as Error | null)?.message))) throw cause;
+    throw new MemoryLimitError(`${what} is too large for a file: Node.js can't hold a text of more than ${sizes(LONGEST_TEXT)[0]}. ${advice}`, { ...(dataset === null ? {} : { dataset }), requiredBytes: LONGEST_TEXT, availableBytes: LONGEST_TEXT }, { cause });
+  }
 }
 
 /** More characters than a text can hold: more memory would not help. */

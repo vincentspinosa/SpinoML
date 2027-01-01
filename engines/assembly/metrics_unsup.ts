@@ -308,11 +308,11 @@ export function metricAdjustedRand(
   if (n < 2) return ERR_SHAPE;
   const uniqT = scratch;
   const uniqP = scratch + usize(n) * 4;
-  const contig = uniqP + usize(n) * 4;
-  const rowSum = contig + usize(n * n) * 4;
+  const rowSum = uniqP + usize(n) * 4;
   const colSum = rowSum + usize(n) * 4;
   const outNT = colSum + usize(n) * 4;
   const outNP = outNT + 4;
+  const contig = outNP + 4; // Last: classes × clusters cells.
   const rc = buildContingency(
     labelsTrue,
     labelsPred,

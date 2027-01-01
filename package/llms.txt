@@ -147,7 +147,7 @@ await chart.save("confusion.svg");
 - llms/integrate/background-jobs.md (~1k tokens): Long trainings: a queue, a progress bar, a stop button.
 - llms/integrate/storage.md (~1k tokens): Keep them in a database or in object storage.
 - llms/integrate/display.md (~1k tokens): Metrics, tables, reports and charts in your own interface.
-- llms/integrate/performance.md (~1k tokens): Worker threads, warm-up, the checks you can skip, and the 4 GB limit.
+- llms/integrate/performance.md (~1k tokens): Worker threads, warm-up, the checks you can skip, and how much data fits in memory.
 - llms/integrate/bundlers.md (~1k tokens): esbuild, webpack, Rollup, Vite: what works, and what to set.
 - llms/integrate/deploy.md (~1k tokens): A server, Docker, and serverless platforms.
 - llms/integrate/overview.md (~1k tokens): What runs where, and the usual path.

@@ -154,7 +154,7 @@ export class EngineError extends SpinoMLError {
 }
 /** The data need more memory than SpinoML may use (`details.requiredBytes`, about, and `details.availableBytes`). */
 export class MemoryLimitError extends SpinoMLError {
-  constructor(message: string, details: { dataset: string; requiredBytes: number; availableBytes: number } & Record<string, unknown>, options?: { cause?: unknown }) {
+  constructor(message: string, details: { dataset?: string; requiredBytes: number; availableBytes: number } & Record<string, unknown>, options?: { cause?: unknown }) {
     super("MEMORY_LIMIT", message, details, options);
   }
 }

@@ -29,7 +29,7 @@ import { classificationMetrics, regressionMetrics, type MetricValues } from "./b
 import { permutationImportance, type Scoring } from "../models/selection";
 import { CancelledError, type FitProgress, type ResumeSession } from "../core/progress";
 import { fitTrainingProfile, type TrainingProfile } from "../engine/profile-api";
-import { freeAfterStep, withArenaScope } from "../engine/memory";
+import { freeAfter, freeAfterStep, withArenaScope } from "../engine/memory";
 import { knownAnswerMetrics, trainingDiagnostics, withoutTargetMetrics, type ModelDiagnostics } from "./diagnostics";
 
 export type ProtocolKind =
@@ -503,13 +503,13 @@ async function runExperimentScoped(ex: EngineExports, input: ExperimentInput, co
     const nc = local?.length;
     const localTask: ResolvedTask = isClassificationTask(task) ? (nc! <= 2 ? "binary" : "multiclass") : task;
     const progress: FitProgress | null = ctx.onProgress || ctx.isCancelled || ctx.resume ? { onProgress: (done, total, detail) => ctx.onProgress?.({ stage: "model", done, total, label: s.label, ...(detail?.loss ? { loss: detail.loss } : {}) }), isCancelled: () => !!ctx.isCancelled?.(), ...(ctx.resume ? { resume: ctx.resume } : {}) } : null;
-    const out = s.fit(ex, { X: tr.X, nFeatures: tr.nFeatures, nRows, task: localTask, featureNames, ...(y ? { y } : {}), ...(nc !== undefined ? { nClasses: nc } : {}), ...(tr.w && s.supports.sampleWeight ? { sampleWeights: tr.w } : {}), ...(progress ? { progress } : {}) }, sp);
+    const out = freeAfter(ex, () => s.fit(ex, { X: tr.X, nFeatures: tr.nFeatures, nRows, task: localTask, featureNames, ...(y ? { y } : {}), ...(nc !== undefined ? { nClasses: nc } : {}), ...(tr.w && s.supports.sampleWeight ? { sampleWeights: tr.w } : {}), ...(progress ? { progress } : {}) }, sp));
     return { out, local };
   }
 
   /** Predictions in global class ids, probabilities widened to all k classes. */
   function predictWith(s: AlgorithmSpec, state: unknown, local: number[] | null, X: number[]): PredictOutput {
-    const o = s.predict(ex, state as never, X);
+    const o = freeAfter(ex, () => s.predict(ex, state as never, X));
     if (!local) return o;
     const res: PredictOutput = { predictions: o.predictions.map((i) => local[Math.trunc(i)] ?? -1) };
     if (o.proba && o.width) {

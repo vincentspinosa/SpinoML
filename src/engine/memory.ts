@@ -4,8 +4,8 @@ import type { EngineExports } from "./types";
 /** Grow Wasm memory if needed and return a pointer to `byteLength` zeroed bytes. */
 export function alloc(exports: EngineExports, byteLength: number): number {
   if (!(byteLength > 0)) throw new Error('There is nothing to compute on: the data, or a part of the split, has no row. Give more rows, or learn from all of them with protocol: { kind: "none" }.');
-  // Wasm returns i32: addresses above 2 GiB arrive negative; >>> 0 restores the unsigned address.
-  const ptr = exports.allocBytes(byteLength) >>> 0;
+  // Wasm takes and returns i32. An address above 2 GiB arrives negative: >>> 0 restores it. A size above 4 GiB would be taken for a small one.
+  const ptr = byteLength < 2 ** 31 ? exports.allocBytes(byteLength) >>> 0 : 0;
   if (!ptr) {
     throw new Error(
       "Wasm linear memory allocation failed (growth refused). Reduce dataset size or free memory.",

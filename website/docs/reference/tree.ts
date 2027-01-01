@@ -39,7 +39,7 @@ const integrateModule: DocNode = {
     textPage("background-jobs", "Background jobs, progress and cancellation", "Long trainings: a queue, a progress bar, a stop button", "integrate/background-jobs"),
     textPage("storage", "Store models and datasets", "Keep them in a database or in object storage", "integrate/storage"),
     textPage("display", "Display results and charts", "Metrics, tables, reports and charts in your own interface", "integrate/display"),
-    textPage("performance", "Speed and memory", "Worker threads, warm-up, the checks you can skip, and the 4 GB limit", "integrate/performance"),
+    textPage("performance", "Speed and memory", "Worker threads, warm-up, the checks you can skip, and how much data fits in memory", "integrate/performance"),
     textPage("bundlers", "Bundlers", "esbuild, webpack, Rollup, Vite: what works, and what to set", "integrate/bundlers"),
     textPage("deploy", "Deploy", "A server, Docker, and serverless platforms", "integrate/deploy"),
   ],

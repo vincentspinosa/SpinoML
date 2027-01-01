@@ -146,7 +146,11 @@ try {
 
 ## Limits
 
-One engine handles at most 4 GB of memory: a dataset and the model trained on it must fit in it. One training uses one processor core, and several trainings run at once. Going past 4 GB is the first item of the [roadmap](https://github.com/vincentspinosa/SpinoML#roadmap).
+- **Data:** it is kept in memory. With the default settings, count on **25 million values** (rows × columns), for example 2.5 million rows and 10 columns. [What sets this limit, and how to go further](https://spinoml.com/#/docs/integrate/performance).
+- **Files:** a CSV file can't be larger than 512 MB.
+- **Trainings:** each one uses one processor core and 4 GB of memory at most. Several run at once.
+
+Data that needs more memory gives an error that your program can catch, `MemoryLimitError`. Going past these limits is the first item of the [roadmap](https://github.com/vincentspinosa/SpinoML#roadmap).
 
 ## Accuracy and privacy
 

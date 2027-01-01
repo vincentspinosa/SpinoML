@@ -4,6 +4,7 @@ import { FACTORY_LASSO, enetCv, fitElasticNet, predictEnet, type EnetFitResult }
 import { olsInference, ridgeDiagnostics, type OlsInference } from "../../engine/linear-inference-api";
 import { FACTORY_LOGISTIC, fitLogistic, predictLogistic, type LogisticFitResult } from "../../engine/logistic-api";
 import { vecExp } from "../../engine/introspect-api";
+import { freeAfter } from "../../engine/memory";
 import { logisticWaldInference, type WaldInference } from "../../engine/linear-inference-api";
 import { expandTreeSampleWeights } from "../../engine/cart-api";
 import type { AlgorithmSpec } from "../registry";
@@ -55,7 +56,7 @@ function linearSpec(id: "linear_regression" | "ridge"): AlgorithmSpec<LinearStat
         const grid = p.alphaSelection === "loo" ? (p.alphas as number[]) : [p.alpha as number];
         if (!grid.length || grid.some((a) => !(a >= 0))) throw new Error("Give at least one alpha ≥ 0.");
         let diag: ReturnType<typeof ridgeDiagnostics> | null = null;
-        if (d.nRows >= d.nFeatures && d.nRows >= 2 && !d.sampleWeights) diag = ridgeDiagnostics(ex, d.X, d.y!, d.nFeatures, grid, fi);
+        if (d.nRows >= d.nFeatures && d.nRows >= 2 && !d.sampleWeights) diag = freeAfter(ex, () => ridgeDiagnostics(ex, d.X, d.y!, d.nFeatures, grid, fi));
         if (p.alphaSelection === "loo") {
           if (!diag) throw new Error("Leave-one-out α selection needs at least as many rows as features and no sample weights.");
           let best = 0;
@@ -67,13 +68,13 @@ function linearSpec(id: "linear_regression" | "ridge"): AlgorithmSpec<LinearStat
           if (diag) ridgeInfo = { df: diag[0]!.df, gcv: diag[0]!.gcv, looMse: diag[0]!.looMse };
         }
       }
-      const fit = fitLinearSvd(ex, d.X, d.y!, d.nFeatures, {
+      const fit = freeAfter(ex, () => fitLinearSvd(ex, d.X, d.y!, d.nFeatures, {
         fitIntercept: fi,
         alpha,
         // Read without a penalty only (Ridge with alpha 0 too): the singular values that count as zero.
         tol: FACTORY_LINEAR_REGRESSION.tol,
         ...(d.sampleWeights ? { sampleWeights: d.sampleWeights } : {}),
-      });
+      }));
       let inference: OlsInference | null = null;
       let inferenceNote: string | undefined;
       if (!ridge && p.inference) {
@@ -244,11 +245,11 @@ const logistic: AlgorithmSpec<LogisticState> = {
     };
   },
   predict(ex, s, X) {
-    const r = predictLogistic(ex, X, s);
+    const r = freeAfter(ex, () => predictLogistic(ex, X, s));
     // decision_function: X·w + b (binary: one column for class 1; multiclass: n × k)
     const p = s.nFeatures;
     const rows = s.binary ? 1 : s.nClasses;
-    const per = Array.from({ length: rows }, (_, c) => predictLinear(ex, X, s.coef.slice(c * p, (c + 1) * p), s.intercept[c]!));
+    const per = Array.from({ length: rows }, (_, c) => freeAfter(ex, () => predictLinear(ex, X, s.coef.slice(c * p, (c + 1) * p), s.intercept[c]!)));
     const n = r.predictions.length;
     const decision = rows === 1 ? per[0]! : Array.from({ length: n * rows }, (_, t) => per[t % rows]![Math.floor(t / rows)]!);
     if (s.binary && s.threshold !== undefined && s.threshold !== 0.5) {

@@ -134,8 +134,8 @@ export function formatDataset(dataset: Dataset, options: PrintDatasetOptions = {
   const types = cols.map((c) => (raw ? "raw text" : s.ds.columns[c]!.meta.storedType));
   const body = rows.map((r) => cols.map((c) => cell(c, r)));
   const numericCol = cols.map((c) => !raw && ["Integer", "Float"].includes(s.ds.columns[c]!.meta.storedType));
-  const widths = cols.map((_, k) => Math.min(maxW, Math.max(len(header[k]!), showTypes ? len(types[k]!) : 0, ...body.map((b) => len(b[k]!)))));
-  const idxW = Math.max(1, len(String(Math.max(0, ...rows))));
+  const widths = cols.map((_, k) => Math.min(maxW, body.reduce((w, b) => Math.max(w, len(b[k]!)), Math.max(len(header[k]!), showTypes ? len(types[k]!) : 0))));
+  const idxW = Math.max(1, len(String(rows.reduce((a, b) => Math.max(a, b), 0))));
   const gap = 2;
   const lines: string[] = [];
   const title = `${s.name}: ${n} row${n === 1 ? "" : "s"} × ${names.length} column${names.length === 1 ? "" : "s"}${raw ? " (needs fixing: the fields as written)" : ""}`;

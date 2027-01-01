@@ -51,7 +51,7 @@ export function optionCsv(option: EChartsOption): string {
       return { head: [s.name ?? `series ${k + 1}`, s.type ?? "", i, ...names], values };
     }),
   );
-  const width = Math.max(1, ...rows.map((r) => r.values.length));
+  const width = rows.reduce((w, r) => Math.max(w, r.values.length), 1);
   const header = ["series", "type", "index", ...named.map((a) => (named.length > 1 ? `${a}_name` : "name")), ...Array.from({ length: width }, (_, i) => `v${i + 1}`)];
   const pad = (v: unknown[]) => [...v, ...Array.from({ length: width - v.length }, () => "")];
   return [header, ...rows.map((r) => [...r.head, ...pad(r.values)].map(q))].map((r) => r.join(",")).join("\n") + "\n";

@@ -93,11 +93,11 @@ describe("landing page", () => {
     m.unmount();
   });
 
-  it("roadmap: going past the 4 GB of memory comes first", () => {
+  it("roadmap: going past the memory limits comes first", () => {
     const m = page();
     const items = [...m.el.querySelectorAll('[data-testid^="landing-roadmap-"]')];
     expect(items.map((x) => x.getAttribute("data-testid")!.slice(16))).toEqual(["resources", "vision", "more"]);
-    expect(items[0]!.textContent).toMatch(/4 ?GB/);
+    expect(items[0]!.textContent).toMatch(/25 million values.*512 MB.*4 GB/);
     m.unmount();
   });
 

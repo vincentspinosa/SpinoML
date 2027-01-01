@@ -54,7 +54,7 @@ export function silhouette(
   const xPtr = alloc(exports, X.length * 8);
   writeF64(exports, xPtr, X);
   const lab = packLabels(exports, labels);
-  const scratch = alloc(exports, Math.max(clusterScratchBytes(n, nFeat, n), 64));
+  const scratch = alloc(exports, Math.max(clusterScratchBytes(n, nFeat, new Set(labels).size), 64));
   const out = alloc(exports, 8);
   const excl = alloc(exports, 4);
   const rc = exports.metricSilhouette(
@@ -83,7 +83,7 @@ export function daviesBouldin(
   const xPtr = alloc(exports, X.length * 8);
   writeF64(exports, xPtr, X);
   const lab = packLabels(exports, labels);
-  const scratch = alloc(exports, Math.max(clusterScratchBytes(n, nFeat, n), 64));
+  const scratch = alloc(exports, Math.max(clusterScratchBytes(n, nFeat, new Set(labels).size), 64));
   const out = alloc(exports, 8);
   const excl = alloc(exports, 4);
   const rc = exports.metricDaviesBouldin(
@@ -105,7 +105,7 @@ export function adjustedRandIndex(exports: EngineExports, labelsTrue: number[], 
   const n = labelsTrue.length;
   const t = packLabels(exports, labelsTrue);
   const p = packLabels(exports, labelsPred);
-  const scratch = alloc(exports, (n * n + 6 * n + 8) * 4);
+  const scratch = alloc(exports, (4 * n + new Set(labelsTrue).size * new Set(labelsPred).size + 8) * 4);
   const out = alloc(exports, 8);
   requireOk(exports.metricAdjustedRand(t, p, n, scratch, out), "adjusted_rand");
   return readF64(exports, out, 1)[0]!;

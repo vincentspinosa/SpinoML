@@ -36,7 +36,7 @@ npm install @resvg/resvg-js jpeg-js
 
 Computations run on worker threads, each with its own engine: by default one per processor core, minus one. Your code is never blocked, and several trainings or predictions run at once. `SpinoML.configure({ workers })` sets their number (see [SpinoML](#/docs/spinoml/SpinoML)).
 
-One engine handles at most 4 GB of memory, so a dataset and the model trained on it must fit in 4 GB. One training uses one processor core. See [Speed and memory](#/docs/integrate/performance).
+The data is kept in memory. With the default settings, count on 25 million values (rows × columns), for example 2.5 million rows and 10 columns. [Speed and memory](#/docs/integrate/performance#memory) says what sets this limit, and how to go further. One training uses one processor core.
 
 ## Offline and private {#privacy}
 

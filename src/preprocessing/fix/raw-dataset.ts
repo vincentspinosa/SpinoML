@@ -86,7 +86,7 @@ export function parseRawText(
   if (/^sep=/i.test(lines[0]?.[0] ?? "") && lines[0]!.length <= 2) lines = lines.slice(1);
   const header = o.headerPresent ? (lines.shift() ?? []) : [];
   if (o.skipFooterRows > 0) lines = lines.slice(0, Math.max(0, lines.length - o.skipFooterRows));
-  const width = Math.max(header.length, ...lines.map((r) => r.length), 0);
+  const width = lines.reduce((w, r) => Math.max(w, r.length), header.length);
   const columns = o.headerPresent ? header : Array.from({ length: width }, (_, k) => `column_${k + 1}`);
   return { columns, rows: lines };
 }

@@ -116,12 +116,12 @@ function evaluateInner(ex: EngineExports, input: MetricInput, options: EvaluateO
   const ci = options.ci === false ? null : { nResamples: 500, confidenceLevel: 0.95, seed: 0n, ...(options.ci ?? {}) };
   const metrics: MetricValue[] = specs.map((m) => {
     const p = resolveMetricParams(m, options.params?.[m.id]);
-    const r = safe(() => m.compute(ex, input, p));
+    const r = scoped(ex, () => safe(() => m.compute(ex, input, p)));
     const out: MetricValue = { id: m.id, label: m.label, value: r.v, direction: m.direction, ci: null, ...(r.note ? { note: r.note } : {}) };
     if (r.v === null || !ci || m.ci === "none") return out;
     try {
       if (m.ci === "wilson" && m.proportion) {
-        const { k, n: t } = m.proportion(ex, input, p);
+        const { k, n: t } = scoped(ex, () => m.proportion!(ex, input, p));
         if (t > 0) {
           const [low, high] = wilsonInterval(ex, k, t, ci.confidenceLevel);
           out.ci = { low, high, method: "wilson", level: ci.confidenceLevel };

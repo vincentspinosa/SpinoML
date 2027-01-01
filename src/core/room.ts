@@ -10,11 +10,13 @@ const threads = node?.("node:worker_threads");
 
 /**
  * The part of the limit of Node.js that is kept for the objects that were just made: the data can't have it. 48 MB
- * with Node.js 22, 192 MB with Node.js 24. Only a running worker thread says it: until one runs, what these versions have.
+ * with Node.js 22 and 23, 192 MB with Node.js 24, and less on a computer that has little memory. Only a running worker
+ * thread says it: until one runs, the most that these versions keep.
  */
-let newObjects = (Number.parseInt(globalThis.process?.versions?.node ?? "0", 10) >= 23 ? 192 : 48) * MB;
+let newObjects = (Number.parseInt(globalThis.process?.versions?.node ?? "0", 10) >= 24 ? 192 : 48) * MB;
 export function learnNewObjects({ maxYoungGenerationSizeMb }: { maxYoungGenerationSizeMb?: number | undefined }): void {
-  // Three equal parts of 16, 32, 64… MB, of which Linux says a little less (186 for 192), and macOS not; -1 while the thread starts.
+  // Three equal parts, whose size Node.js rounds up to 1, 2, 4, 8… MB. It says the size before that, which is lower when
+  // the computer has less than 4 GB (186 for 192), on every system; -1 while the thread starts.
   if (maxYoungGenerationSizeMb && maxYoungGenerationSizeMb > 0) newObjects = 3 * 2 ** Math.ceil(Math.log2(maxYoungGenerationSizeMb / 3)) * MB;
 }
 if (threads && !threads.isMainThread) learnNewObjects(threads.resourceLimits);

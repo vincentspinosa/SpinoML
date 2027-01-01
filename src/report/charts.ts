@@ -80,7 +80,7 @@ export function buildReportCharts(ex: EngineExports, r: ExperimentResult, metric
   const conf = metrics?.details.confusionMatrix as number[][] | undefined;
   if (conf && r.labels) {
     const data = conf.flatMap((row, i) => row.map((v, j) => [j, i, v]));
-    const max = Math.max(1, ...conf.flat());
+    const max = conf.flat().reduce((a, b) => Math.max(a, b), 1);
     out.push({
       id: "confusion",
       title: "Confusion matrix",

@@ -39,11 +39,32 @@ As an order of magnitude, on a small Linux virtual machine, one row takes less t
 
 ## Memory {#memory}
 
-One engine can use up to 4 GB, the limit of 32-bit WebAssembly. A dataset and the model trained on it must fit in it. As a rule of thumb, a numeric column takes 8 bytes per row: 1 million rows and 50 columns are 400 MB, and a training needs several times the size of its data.
+SpinoML keeps the data in memory. With the default settings, count on 25 million values (rows × columns), and on 10 million for **fixData**. These tables were measured on a computer with 8 GB of memory:
 
-- `model.preflight(target, dataset)` estimates the memory of a training before running it.
-- Several workers use several engines: 4 trainings of 1 GB need 4 GB.
-- A worker whose engine has grown large is replaced after its computation, and its memory goes back to the system.
-- A dataset too large for the limit: train on a sample of the rows (`sampleRows`), or keep fewer columns.
+| What was done | Table |
+|---|---|
+| Read a CSV file | 5 million rows, 10 columns |
+| Prepare the data with a script, then train a linear or a logistic regression | 2.5 million rows, 10 columns |
+| Train a linear regression on many columns | 250,000 rows, 100 columns |
+| Repair the data with **fixData** | 1 million rows, 10 columns |
+| Train a random forest of 100 trees without **maxDepth**, and save it | 400,000 rows, 10 columns |
 
-Going beyond this limit is the first item of SpinoML's roadmap.
+`npm run limits`, in the [repository](https://github.com/vincentspinosa/SpinoML), tries the same tables on your computer.
+
+Three limits explain these numbers:
+
+1. The memory that Node.js gives to a program: 2 GB by default, or 4 GB on a computer with 16 GB or more. It is the limit of most work: about 12 million values for each GB. To give more, start your program with `node --max-old-space-size=8000 app.js` (in MB). Reading a file needs no setting: it can use up to half of the memory of the computer.
+2. The longest text in Node.js: 512 MB. A larger CSV file can't be read: split it into smaller ones. In the same way, a model whose file would be larger can't be saved, which happens only with forests of many deep trees.
+3. The engine: 4 GB for each training, the limit of 32-bit WebAssembly. Most trainings use far less: [Capacity](#/docs/info#capacity) gives the memory and the time of each model.
+
+Data that needs more memory throws [MemoryLimitError](#/docs/spinoml/errors/MemoryLimitError), which says how much is needed and how to give it. Your program keeps running.
+
+To use less memory:
+
+- Keep only the columns that you need, or train on a part of the rows (`sampleRows`).
+- Make the trees of a forest smaller, with **maxDepth**, **minSamplesLeaf** or **maxLeafNodes**.
+- Start fewer trainings at the same time: each one takes its own memory.
+
+`model.preflight(target, dataset)` gives the size of the data and warns when it is large, without training. A worker whose engine has grown large is replaced after its computation, and its memory goes back to the system.
+
+Going beyond these limits is the first item of SpinoML's roadmap.

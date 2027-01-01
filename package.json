@@ -30,7 +30,8 @@
     "test:tutorials": "node scripts/test-tutorials.mjs",
     "test:site": "vitest run tests/site && playwright test",
     "docs:charts": "node scripts/docs-charts.mjs",
-    "check:unused": "node scripts/check-unused.mjs"
+    "check:unused": "node scripts/check-unused.mjs",
+    "limits": "node scripts/limits.mjs"
   },
   "dependencies": {
     "@preact/signals": "2.12.0",

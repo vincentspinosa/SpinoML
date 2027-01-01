@@ -6,6 +6,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import * as spinoml from "../src/index";
 import * as preprocessing from "../src/preprocessing/index";
 import { API, chartKinds } from "../../website/docs/reference/generated";
@@ -272,5 +273,23 @@ describe("the formulas written in the sentences", () => {
       expect(first, formula).toBeGreaterThanOrEqual(1);
       if (/[=<>]/.test(formula)) expect(second, formula).toBe(0);
     }
+  });
+});
+
+describe("how much data fits", () => {
+  it("the tables that the Documentation gives are those that `npm run limits` tries, and every page gives the same limit", async () => {
+    type Sizes = Record<"read" | "linear" | "logistic" | "wide" | "fix" | "forest", { rows: number; columns: number }>;
+    const { SIZES } = (await import(pathToFileURL(path.join(repoRoot, "scripts/limits.mjs")).href)) as { SIZES: Sizes };
+    const text = (file: string) => fs.readFileSync(path.join(repoRoot, file), "utf8");
+    const page = text("website/docs/en/integrate/performance.md");
+    const table = (s: { rows: number; columns: number }) => `${s.rows >= 1e6 ? `${s.rows / 1e6} million` : s.rows.toLocaleString("en")} rows, ${s.columns} columns`;
+    expect(new Set(page.match(/[\d.,]+( million)? rows, \d+ columns/g))).toEqual(new Set(Object.values(SIZES).map(table)));
+    const values = (s: { rows: number; columns: number }) => (s.rows * s.columns) / 1e6;
+    expect([values(SIZES.logistic), values(SIZES.wide)]).toEqual([values(SIZES.linear), values(SIZES.linear)]);
+    for (const file of ["README.md", "package/README.md", "website/en.json", "website/docs/en/install.md", "website/docs/en/integrate/performance.md"]) {
+      expect(text(file), file).toContain(`${values(SIZES.linear)} million values`);
+      if (!file.endsWith("performance.md")) expect(text(file), file).toContain(`${SIZES.linear.rows / 1e6} million rows and ${SIZES.linear.columns} columns`);
+    }
+    expect(page).toContain(`and on ${values(SIZES.fix)} million for **fixData**`);
   });
 });

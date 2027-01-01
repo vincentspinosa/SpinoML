@@ -177,7 +177,8 @@ export function readArtifact(text: string, accepted: readonly ElementType[]): { 
   return { type, items: [{ format: f, value: v }] };
 }
 
-/** The text of a model file. */
+/** The text of a model file: one value per line, except for a large model (a forest), which takes half the space without that. */
 export function modelJsonText(file: SpinomlModelFile): string {
-  return `${JSON.stringify(file, null, 2)}\n`;
+  const text = JSON.stringify(file);
+  return `${text.length > 1_000_000 ? text : JSON.stringify(file, null, 2)}\n`;
 }

@@ -3,6 +3,7 @@
  * silhouette samples for clusterings (at most 5000 rows).
  */
 import type { EngineExports } from "../engine/types";
+import { freeAfter } from "../engine/memory";
 import type { PredictOutput } from "../models/registry";
 import { adjustedRandIndex, daviesBouldin, silhouette } from "../engine/metrics-unsup-api";
 import { rocAucBinary } from "../engine/metrics-api";
@@ -29,7 +30,7 @@ export function withoutTargetMetrics(ex: EngineExports, task: "clustering" | "an
   const out: Record<string, number> = {};
   const add = (id: string, f: () => { value: number }) => {
     try {
-      const { value } = f();
+      const { value } = freeAfter(ex, f);
       if (Number.isFinite(value)) out[id] = value;
     } catch {
       // Undefined on these rows: left out.
@@ -48,7 +49,8 @@ export function knownAnswerMetrics(ex: EngineExports, task: "clustering" | "anom
   const rows = truth.flatMap((t, i) => (t === null ? [] : [i]));
   const values = [...new Set(rows.map((i) => truth[i]!))].sort();
   if (values.length < 2) return {};
-  if (task === "clustering") return { ari: adjustedRandIndex(ex, rows.map((i) => values.indexOf(truth[i]!)), rows.map((i) => o.predictions[i]!)) };
+  const code = new Map(values.map((v, i) => [v, i]));
+  if (task === "clustering") return { ari: adjustedRandIndex(ex, rows.map((i) => code.get(truth[i]!)!), rows.map((i) => o.predictions[i]!)) };
   if (values.length !== 2 || !o.scores) return {};
   // The outliers: true (or 1), else the rarer of the two answers.
   const count = (v: string) => rows.filter((i) => truth[i] === v).length;

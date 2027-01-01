@@ -187,12 +187,12 @@ export function fitLogistic(
         const work = exports.lbfgsWorkspaceBytes(thetaDim);
         const scratch = alloc(exports, (thetaDim + work / 8 + m * nClasses + 16) * 8);
         rc = exports.logisticFitMultinomialLbfgs(xPtr, yPtr, m, nFeatures, nClasses, C, fitIntercept ? 1 : 0, tol, maxIter, cPtr, iPtr, scratch, outNIter);
-        coefOut.splice(0, coefOut.length, ...readF64(exports, cPtr, nClasses * nFeatures));
-        inter.splice(0, inter.length, ...readF64(exports, iPtr, nClasses));
+        readF64(exports, cPtr, nClasses * nFeatures).forEach((v, i) => (coefOut[i] = v));
+        readF64(exports, iPtr, nClasses).forEach((v, i) => (inter[i] = v));
       }
       for (let k = 0; k < nClasses; k++) {
         const r = back(coefOut.slice(k * nFeatures, (k + 1) * nFeatures), inter[k]!);
-        coefOut.splice(k * nFeatures, nFeatures, ...r.coef);
+        r.coef.forEach((v, j) => (coefOut[k * nFeatures + j] = v));
         inter[k] = r.b;
       }
       // One number added to every intercept changes nothing: their sum is 0, as in scikit-learn.
