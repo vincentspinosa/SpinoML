@@ -89,6 +89,14 @@ describe("the memory that the data take", () => {
     expect(stateOf(d).scanResult).not.toHaveProperty("rows");
   }, 120_000);
 
+  it("the result of a script keeps only what it changed", () => {
+    const run = (step: string) => measure<number>(`const d = await S.Dataset.load(file); await S.SpinoML.ready(); const before = used(); const out = await new S.DataScript().add(${step}).run(d); console.log((used() - before) / (out.nRows * out.nCols));`);
+    // 41 bytes with 1.0.1: each column came back as a copy.
+    expect(run('"expression", { formula: "[price] * 2", name: "double" }')).toBeLessThan(12);
+    // 44 bytes when the rows change: every column is new, but compact.
+    expect(run('"filter_rows", { formula: "[price] >= 1" }')).toBeLessThan(38);
+  }, 120_000);
+
   it("fixData still repairs a dataset from its cells as written: the same as from the file", async () => {
     const written = path.join(work, "written.csv");
     fs.writeFileSync(written, "name;price;day\n Ana ;1,50;03/01/2026\nBob;2,25;04/01/2026\nCid;;05/01/2026\n");

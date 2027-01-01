@@ -7,6 +7,7 @@ import {
   createDataset,
   isIdentifierLike,
 } from "../../dataset/canonical";
+import { allPresent, shareEqual } from "../../dataset/compact";
 import type {
   CanonicalDataset,
   ColumnData,
@@ -445,7 +446,7 @@ export async function commitScan(
   const inferences: CommitSuccess["inferences"] = [];
   const columns: ColumnData[] = [];
   // The columns without a missing value share one list, locked: no step may write in it.
-  let allPresent: boolean[] | null = null;
+  let complete: boolean[] | null = null;
 
   for (let c = 0; c < columnNames.length; c++) {
     const name = columnNames[c]!;
@@ -560,7 +561,7 @@ export async function commitScan(
 
     columns.push({
       meta,
-      valid: valid.includes(false) ? valid.slice() : (allPresent ??= Object.freeze(valid.slice()) as boolean[]),
+      valid: valid.includes(false) ? valid.slice() : (complete ??= allPresent(valid.length)),
       values: compactValues(storedType, values),
     });
 
@@ -625,9 +626,6 @@ export async function commitScan(
   };
 }
 
-/** How many different values of a column are remembered to be shared. */
-const SHARED_VALUES = 65_536;
-
 /**
  * The same values in less memory: a list of the exact size (one that grows reserves up to half more), the numbers
  * side by side (8 bytes each), and one object for the equal whole numbers, texts and days.
@@ -635,13 +633,7 @@ const SHARED_VALUES = 65_536;
 function compactValues(type: StoredColumnType, values: unknown[]): ColumnData["values"] {
   if (type === "Float") return Array.from(Float64Array.from(values as number[]));
   if (type === "Boolean" || type === "Datetime") return values.slice() as ColumnData["values"];
-  const known = new Map<unknown, unknown>();
-  return values.map((v) => {
-    const same = known.get(v);
-    if (same !== undefined) return same;
-    if (known.size < SHARED_VALUES) known.set(v, v);
-    return v;
-  }) as ColumnData["values"];
+  return shareEqual(values) as ColumnData["values"];
 }
 
 function defaultPlaceholder(t: StoredColumnType): unknown {

@@ -10,6 +10,7 @@
  *   the next version of the input; split parts and the datasets of the steps marked with `keepOutput`
  *   are datasets too. Each carries its preprocessing chain (`prepAfterRun`).
  */
+import { unpackRun, type PackedRun } from "../../../src/workers/dataset-pack";
 import { columnsAfter } from "../../../src/pipeline/conform";
 import type { EngineExports } from "../../../src/engine/types";
 import { withArenaScope } from "../../../src/engine/memory";
@@ -474,7 +475,8 @@ async function runBound(s: ScriptState, b: Bound, opts: RunOptions, where: strin
   const prepared = multi ? await withArenaScope(engineNow(), async () => prepare(engineNow())) : await prepare(null);
   let result: RunResult;
   try {
-    result = await workerPool().submit<RunResult>("pipeline.run", prepared.payload, opts.signal ? { signal: opts.signal } : {}).promise;
+    const { payload } = prepared;
+    result = unpackRun(await workerPool().submit<PackedRun>("pipeline.run", payload, opts.signal ? { signal: opts.signal } : {}).promise, [payload.input, ...Object.values(payload.others)]);
   } catch (err) {
     if (err instanceof CancelledError || isCancellation(err)) throw err;
     throw new ScriptValidationError(`${where}: ${(err as Error).message}`, {});

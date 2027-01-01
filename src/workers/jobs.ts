@@ -3,6 +3,7 @@
  * travel once per worker (cached by fingerprint) and are referenced in payloads as
  * `{ $dataset: fingerprint }`. Progress is reported through `progress(...)`.
  */
+import { packRun } from "./dataset-pack";
 import type { CanonicalDataset } from "../dataset/types";
 import type { EngineExports } from "../engine/types";
 import type { SpinomlModelFile } from "../models/bundle";
@@ -51,7 +52,7 @@ export const JOBS: Record<string, Handler> = {
       ...(p.untilStep !== undefined ? { untilStep: p.untilStep } : {}),
       isCancelled: () => ctx.isCancelled(),
       onProgress: (q) => ctx.progress({ stage: `Step ${q.stepIndex + 1} of ${q.total}`, done: q.stepIndex, total: q.total, label: q.label }),
-    })) as Handler,
+    }).then((run) => packRun(run, [p.input, ...Object.values(p.others)]))) as Handler,
   // `checkpoints`: report the training state at chunk boundaries (pause); `resume`: continue from one.
   "experiment.run": ((ex: EngineExports, p: { input: ExperimentInput; config: ExperimentConfig; checkpoints?: boolean; resume?: TrainingCheckpoint | null; checkpointEvery?: number }, ctx: JobContext) => {
     const resume = p.checkpoints || p.resume ? createResumeSession(p.resume ?? null, (cp) => ctx.progress({ stage: "checkpoint", checkpoint: cp }), p.checkpointEvery ?? 0) : null;

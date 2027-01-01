@@ -13,6 +13,7 @@ import { Worker } from "node:worker_threads";
 import type { CanonicalDataset } from "../../../src/dataset/types";
 import type { JobProgress } from "../../../src/workers/jobs";
 import { extractDatasets } from "../../../src/workers/datasets-wire";
+import { packer } from "../../../src/workers/dataset-pack";
 import { CancelledError, EngineError, SpinoMLError } from "../internal/errors";
 import { engineModule, readRuntimeFile, runtimeFiles } from "./engine";
 import { whenFreed } from "./shared";
@@ -303,7 +304,7 @@ export class Pool {
         slot.sent.add(fp);
         continue;
       }
-      slot.worker.postMessage({ type: "dataset", dataset: ds } satisfies ToWorker);
+      slot.worker.postMessage({ type: "dataset", dataset: packer()(ds) } satisfies ToWorker);
       slot.sent.add(fp);
       this.stats.datasetsSent++;
     }

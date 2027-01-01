@@ -9,6 +9,7 @@ import { JOBS, resolveDatasets } from "../../../src/workers/jobs";
 import { withArenaScope } from "../../../src/engine/memory";
 import { engineIdentity } from "../../../src/engine/load";
 import { isDataset } from "../../../src/workers/datasets-wire";
+import { unpacker } from "../../../src/workers/dataset-pack";
 import type { CanonicalDataset } from "../../../src/dataset/types";
 import type { EngineExports } from "../../../src/engine/types";
 import { startEngine } from "./start";
@@ -45,7 +46,7 @@ function predictPayload(p: PredictPayload): unknown {
 
 async function handle(msg: ToWorker): Promise<void> {
   if (msg.type === "dataset") {
-    datasets.set(msg.dataset.fingerprint, msg.dataset);
+    datasets.set(msg.dataset.fingerprint, unpacker()(msg.dataset));
     return;
   }
   if (msg.type === "shared") {
