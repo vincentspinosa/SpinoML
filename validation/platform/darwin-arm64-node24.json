@@ -2,7 +2,7 @@
  "platform": "darwin",
  "arch": "arm64",
  "node": "v24.19.0",
- "engineSha256": "b1b9730e387ea739329dbd6a0dd53138e60fdb1247555cbfd832bae32288ca9d",
+ "engineSha256": "59c1c2c51aec8fcec5d8f17c1402ae795ec3552135670abc1306de10c95b8da3",
  "results": 863,
  "sha256": "f183885fac786861576f514bd1e5b5bae570b4a6e6a1f1ac98f268ba18f9ed9a",
  "identical": true

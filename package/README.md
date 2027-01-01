@@ -159,6 +159,8 @@ Feedback on how to improve SpinoML is very welcome: if the problem you need to s
 
 And in the regrettable case where you would discover a bug / an error in SpinoML, please open an issue on the [repository](https://github.com/vincentspinosa/SpinoML/issues).
 
+What changed in each version is in the [changelog](https://github.com/vincentspinosa/SpinoML/blob/main/CHANGELOG.md).
+
 ## Licence
 
 [MIT License](LICENSE). Copyright (c) 2026 Vincent Spinosa. Everything you create with SpinoML belongs to you, including for commercial use.

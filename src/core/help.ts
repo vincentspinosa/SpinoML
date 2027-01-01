@@ -27,7 +27,7 @@ const OPTIONS: Record<string, Record<string, string>> = {
   sample_rows: { mode: "Give a share of the rows (fraction) or a number of rows (count).", fraction: "Share of the rows to keep (0.1: 10 %).", count: "Number of rows to keep.", replace: "The same row can be drawn several times.", seed: SEED },
   add_row_index: { name: "The name of the new column.", start: "The number of the first row." },
   expression: { formula: "The formula, with the columns between brackets: [price] * [quantity].", name: "The name of the new column." },
-  filter_rows: { formula: "The rows for which this formula is true stay: [age] >= 18 and [city] = \"Paris\"." },
+  filter_rows: { formula: "The rows for which this formula is true stay: [age] >= 18 and [city] == \"Paris\"." },
   concat_rows: { others: "The datasets whose rows are added below.", columns: "union: every column, missing where a dataset doesn't have it. intersection: only the columns they all have." },
   join: { other: "The dataset to join.", how: "The rows that stay. left: all those of this dataset. inner: only those found in both. right: all those of the other one. full: all the rows of both. semi: this dataset's rows that have a match, without new columns. anti: those that have none. cross: every pair of rows.", validate: "Refuse the join when a key appears several times where it shouldn't: many_to_one checks that each key is unique in the other dataset." },
   group_stats: { groupBy: "The column that makes the groups.", stat: "What is computed for each group. The new column gives every row the value of its group." },

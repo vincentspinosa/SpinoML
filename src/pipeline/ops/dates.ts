@@ -179,7 +179,7 @@ const dateDiff: OperationSpec = {
   },
   params: [
     { name: "other", type: "column", default: null, nullable: true, basic: true },
-    { name: "reference", type: "string", default: null, nullable: true, doc: "A fixed date to subtract, instead of a column: 2024-12-31." },
+    { name: "reference", type: "string", default: null, nullable: true, doc: "A fixed date to subtract, instead of a column: 2024-12-31, or 2024-12-31T18:30:00. Without an offset (+02:00), this time is read in UTC." },
     { name: "unit", type: "enum", default: "days", choices: ["days", "hours", "minutes", "seconds"], basic: true },
   ],
   columns: { min: 1, types: TEMPORAL_TYPES },

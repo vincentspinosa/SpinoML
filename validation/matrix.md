@@ -1,6 +1,6 @@
 # Traceability matrix
 
-Generated 2026-12-31T01:30:19.631Z (SpinoML 1.0.0) by `npm run accuracy`. Do not edit: see "Proving scientific accuracy" in README.md.
+Generated 2027-01-01T03:24:37.348Z (SpinoML 1.0.1) by `npm run accuracy`. Do not edit: see "Proving scientific accuracy" in README.md.
 
 Status counts: verified 279.
 

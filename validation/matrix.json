@@ -1,8 +1,8 @@
 {
  "format": "spinoml-accuracy-matrix",
  "version": 1,
- "generatedAt": "2026-12-31T01:30:19.631Z",
- "spinomlVersion": "1.0.0",
+ "generatedAt": "2027-01-01T03:24:37.348Z",
+ "spinomlVersion": "1.0.1",
  "counts": {
   "verified": 279
  },
@@ -24,16 +24,16 @@
     "tests/unit/model-roundtrip.test.ts",
     "tests/unit/params.test.ts",
     "tests/accuracy/predictions/annex/report.test.ts",
+    "tests/accuracy/visualization/annex/charts-model.test.ts",
+    "tests/accuracy/visualization/annex/charts-refit.test.ts",
+    "tests/accuracy/visualization/charts/display.test.ts",
+    "tests/accuracy/visualization/charts/model.test.ts",
+    "tests/accuracy/preprocessing/feature_selection/selection-calibration.test.ts",
     "tests/accuracy/models/annex/model-file.test.ts",
     "tests/accuracy/models/annex/protocol.test.ts",
     "tests/accuracy/models/linear_regression/linear-inference.test.ts",
     "tests/accuracy/models/linear_regression/linear-models.test.ts",
-    "tests/accuracy/models/linear_regression/linear_regression.test.ts",
-    "tests/accuracy/preprocessing/feature_selection/selection-calibration.test.ts",
-    "tests/accuracy/visualization/annex/charts-model.test.ts",
-    "tests/accuracy/visualization/annex/charts-refit.test.ts",
-    "tests/accuracy/visualization/charts/display.test.ts",
-    "tests/accuracy/visualization/charts/model.test.ts"
+    "tests/accuracy/models/linear_regression/linear_regression.test.ts"
    ]
   },
   {
@@ -51,15 +51,15 @@
    "worstRatio": 0.00024513724383723456,
    "suites": [
     "tests/unit/preprocessing-lineage.test.ts",
+    "tests/accuracy/visualization/charts/display.test.ts",
+    "tests/accuracy/visualization/charts/model.test.ts",
     "tests/accuracy/models/annex/evaluation.test.ts",
     "tests/accuracy/models/annex/model-file.test.ts",
     "tests/accuracy/models/annex/search-progress.test.ts",
     "tests/accuracy/models/annex/search.test.ts",
     "tests/accuracy/models/linear_regression/linear-inference.test.ts",
     "tests/accuracy/models/linear_regression/linear-models.test.ts",
-    "tests/accuracy/models/ridge/ridge.test.ts",
-    "tests/accuracy/visualization/charts/display.test.ts",
-    "tests/accuracy/visualization/charts/model.test.ts"
+    "tests/accuracy/models/ridge/ridge.test.ts"
    ]
   },
   {
@@ -76,11 +76,11 @@
    "needsFuzz": false,
    "worstRatio": 3.243451747684997e-7,
    "suites": [
+    "tests/accuracy/visualization/charts/model.test.ts",
     "tests/accuracy/models/annex/model-file.test.ts",
     "tests/accuracy/models/annex/search.test.ts",
-    "tests/accuracy/models/lasso/lasso.test.ts",
     "tests/accuracy/models/linear_regression/linear-inference.test.ts",
-    "tests/accuracy/visualization/charts/model.test.ts"
+    "tests/accuracy/models/lasso/lasso.test.ts"
    ]
   },
   {
@@ -101,17 +101,17 @@
     "tests/accuracy/predictions/annex/compare-predict.test.ts",
     "tests/accuracy/predictions/annex/report.test.ts",
     "tests/accuracy/predictions/annex/threshold.test.ts",
+    "tests/accuracy/visualization/annex/charts-model.test.ts",
+    "tests/accuracy/visualization/annex/charts-refit.test.ts",
+    "tests/accuracy/visualization/charts/model.test.ts",
+    "tests/accuracy/preprocessing/feature_selection/selection-calibration.test.ts",
     "tests/accuracy/models/annex/evaluation.test.ts",
     "tests/accuracy/models/annex/model-file.test.ts",
     "tests/accuracy/models/annex/protocol.test.ts",
     "tests/accuracy/models/annex/search.test.ts",
-    "tests/accuracy/models/logistic_regression/logistic-ext.test.ts",
-    "tests/accuracy/models/logistic_regression/logistic_regression.test.ts",
     "tests/accuracy/models/calibrated/calibrated.test.ts",
-    "tests/accuracy/preprocessing/feature_selection/selection-calibration.test.ts",
-    "tests/accuracy/visualization/annex/charts-model.test.ts",
-    "tests/accuracy/visualization/annex/charts-refit.test.ts",
-    "tests/accuracy/visualization/charts/model.test.ts"
+    "tests/accuracy/models/logistic_regression/logistic-ext.test.ts",
+    "tests/accuracy/models/logistic_regression/logistic_regression.test.ts"
    ]
   },
   {
@@ -129,14 +129,14 @@
    "worstRatio": 0.000001151073349951651,
    "suites": [
     "tests/unit/model-roundtrip.test.ts",
+    "tests/accuracy/visualization/charts/display.test.ts",
+    "tests/accuracy/visualization/charts/model.test.ts",
     "tests/accuracy/models/annex/evaluation.test.ts",
     "tests/accuracy/models/annex/model-file.test.ts",
     "tests/accuracy/models/annex/search-progress.test.ts",
     "tests/accuracy/models/random_forest_regressor/random_forest_regressor.test.ts",
     "tests/accuracy/models/random_forest_regressor/tree-nodes.test.ts",
-    "tests/accuracy/models/random_forest_regressor/tree-thresholds.test.ts",
-    "tests/accuracy/visualization/charts/display.test.ts",
-    "tests/accuracy/visualization/charts/model.test.ts"
+    "tests/accuracy/models/random_forest_regressor/tree-thresholds.test.ts"
    ]
   },
   {
@@ -155,12 +155,12 @@
    "suites": [
     "tests/unit/reference-files.test.ts",
     "tests/accuracy/predictions/annex/compare-predict.test.ts",
+    "tests/accuracy/visualization/charts/model.test.ts",
     "tests/accuracy/models/annex/evaluation.test.ts",
     "tests/accuracy/models/annex/model-file.test.ts",
-    "tests/accuracy/models/random_forest_classifier/random_forest_classifier.test.ts",
     "tests/accuracy/models/random_forest_regressor/tree-nodes.test.ts",
     "tests/accuracy/models/random_forest_regressor/tree-thresholds.test.ts",
-    "tests/accuracy/visualization/charts/model.test.ts"
+    "tests/accuracy/models/random_forest_classifier/random_forest_classifier.test.ts"
    ]
   },
   {
@@ -220,12 +220,12 @@
     "tests/unit/mlp-pause-resume.test.ts",
     "tests/unit/model-roundtrip.test.ts",
     "tests/unit/reference-files.test.ts",
+    "tests/accuracy/visualization/annex/charts-model.test.ts",
+    "tests/accuracy/visualization/charts/model.test.ts",
     "tests/accuracy/models/annex/evaluation.test.ts",
     "tests/accuracy/models/annex/model-file.test.ts",
     "tests/accuracy/models/mlp/mlp-ext.test.ts",
-    "tests/accuracy/models/mlp/mlp.test.ts",
-    "tests/accuracy/visualization/annex/charts-model.test.ts",
-    "tests/accuracy/visualization/charts/model.test.ts"
+    "tests/accuracy/models/mlp/mlp.test.ts"
    ]
   },
   {
@@ -243,13 +243,13 @@
    "worstRatio": 0.0000059806745108088295,
    "suites": [
     "tests/accuracy/predictions/annex/report.test.ts",
-    "tests/accuracy/models/annex/model-file.test.ts",
     "tests/accuracy/visualization/annex/charts-model.test.ts",
     "tests/accuracy/visualization/annex/charts-refit.test.ts",
-    "tests/accuracy/models/kmeans/kmeans-inertia.test.ts",
-    "tests/accuracy/models/kmeans/kmeans.test.ts",
     "tests/accuracy/visualization/charts/display.test.ts",
-    "tests/accuracy/visualization/charts/model.test.ts"
+    "tests/accuracy/visualization/charts/model.test.ts",
+    "tests/accuracy/models/annex/model-file.test.ts",
+    "tests/accuracy/models/kmeans/kmeans-inertia.test.ts",
+    "tests/accuracy/models/kmeans/kmeans.test.ts"
    ]
   },
   {
@@ -266,13 +266,13 @@
    "needsFuzz": false,
    "worstRatio": 0.8489239769825593,
    "suites": [
+    "tests/accuracy/visualization/annex/charts-model.test.ts",
+    "tests/accuracy/visualization/charts/model.test.ts",
     "tests/accuracy/models/annex/evaluation.test.ts",
     "tests/accuracy/models/annex/model-file.test.ts",
     "tests/accuracy/models/annex/models-ext.test.ts",
     "tests/accuracy/models/isolation_forest/isolation_forest.test.ts",
-    "tests/accuracy/models/random_forest_regressor/tree-nodes.test.ts",
-    "tests/accuracy/visualization/annex/charts-model.test.ts",
-    "tests/accuracy/visualization/charts/model.test.ts"
+    "tests/accuracy/models/random_forest_regressor/tree-nodes.test.ts"
    ]
   },
   {
@@ -323,9 +323,9 @@
    "needsFuzz": false,
    "worstRatio": 0.13458745365402258,
    "suites": [
+    "tests/accuracy/preprocessing/feature_selection/selection-calibration.test.ts",
     "tests/accuracy/models/annex/model-file.test.ts",
-    "tests/accuracy/models/calibrated/calibrated.test.ts",
-    "tests/accuracy/preprocessing/feature_selection/selection-calibration.test.ts"
+    "tests/accuracy/models/calibrated/calibrated.test.ts"
    ]
   },
   {
@@ -544,9 +544,9 @@
    "worstRatio": 0,
    "suites": [
     "tests/unit/preprocessing-lineage.test.ts",
+    "tests/accuracy/preprocessing/annex/fix-steps.test.ts",
     "tests/accuracy/preprocessing/combine/join.test.ts",
-    "tests/accuracy/preprocessing/combine/pipeline-combine.test.ts",
-    "tests/accuracy/preprocessing/annex/fix-steps.test.ts"
+    "tests/accuracy/preprocessing/combine/pipeline-combine.test.ts"
    ]
   },
   {
@@ -768,10 +768,10 @@
     "tests/unit/preprocessing-lineage.test.ts",
     "tests/unit/script-output.test.ts",
     "tests/accuracy/predictions/annex/report.test.ts",
-    "tests/accuracy/models/annex/evaluation.test.ts",
     "tests/accuracy/preprocessing/annex/pipeline-ops.test.ts",
     "tests/accuracy/preprocessing/annex/splits.test.ts",
-    "tests/accuracy/preprocessing/scaling/scale_standard.test.ts"
+    "tests/accuracy/preprocessing/scaling/scale_standard.test.ts",
+    "tests/accuracy/models/annex/evaluation.test.ts"
    ]
   },
   {
@@ -888,9 +888,9 @@
     "tests/unit/operation-categories.test.ts",
     "tests/unit/pipeline-engine.test.ts",
     "tests/unit/preprocessing-lineage.test.ts",
-    "tests/accuracy/models/annex/evaluation.test.ts",
     "tests/accuracy/preprocessing/annex/pipeline-ops.test.ts",
-    "tests/accuracy/preprocessing/one_hot/one_hot.test.ts"
+    "tests/accuracy/preprocessing/one_hot/one_hot.test.ts",
+    "tests/accuracy/models/annex/evaluation.test.ts"
    ]
   },
   {
@@ -1096,8 +1096,8 @@
    "needsFuzz": true,
    "worstRatio": 0,
    "suites": [
-    "tests/accuracy/preprocessing/dates/date_parts.test.ts",
-    "tests/accuracy/preprocessing/annex/pipeline-ops2.test.ts"
+    "tests/accuracy/preprocessing/annex/pipeline-ops2.test.ts",
+    "tests/accuracy/preprocessing/dates/date_parts.test.ts"
    ]
   },
   {
@@ -1114,8 +1114,8 @@
    "needsFuzz": true,
    "worstRatio": 0,
    "suites": [
-    "tests/accuracy/preprocessing/dates/date_difference.test.ts",
-    "tests/accuracy/preprocessing/annex/pipeline-ops2.test.ts"
+    "tests/accuracy/preprocessing/annex/pipeline-ops2.test.ts",
+    "tests/accuracy/preprocessing/dates/date_difference.test.ts"
    ]
   },
   {
@@ -1132,8 +1132,8 @@
    "needsFuzz": true,
    "worstRatio": 0.00011102230246251565,
    "suites": [
-    "tests/accuracy/preprocessing/dates/cyclical_encode.test.ts",
-    "tests/accuracy/preprocessing/annex/pipeline-ops2.test.ts"
+    "tests/accuracy/preprocessing/annex/pipeline-ops2.test.ts",
+    "tests/accuracy/preprocessing/dates/cyclical_encode.test.ts"
    ]
   },
   {
@@ -1150,8 +1150,8 @@
    "needsFuzz": true,
    "worstRatio": 0,
    "suites": [
-    "tests/accuracy/preprocessing/dates/lag.test.ts",
-    "tests/accuracy/preprocessing/annex/pipeline-ops.test.ts"
+    "tests/accuracy/preprocessing/annex/pipeline-ops.test.ts",
+    "tests/accuracy/preprocessing/dates/lag.test.ts"
    ]
   },
   {
@@ -1168,8 +1168,8 @@
    "needsFuzz": true,
    "worstRatio": 0.00022138397804425823,
    "suites": [
-    "tests/accuracy/preprocessing/dates/diff.test.ts",
-    "tests/accuracy/preprocessing/annex/pipeline-ops.test.ts"
+    "tests/accuracy/preprocessing/annex/pipeline-ops.test.ts",
+    "tests/accuracy/preprocessing/dates/diff.test.ts"
    ]
   },
   {
@@ -1186,9 +1186,9 @@
    "needsFuzz": true,
    "worstRatio": 0.006105010352352999,
    "suites": [
-    "tests/accuracy/preprocessing/dates/rolling.test.ts",
     "tests/accuracy/preprocessing/annex/pipeline-ops.test.ts",
-    "tests/accuracy/preprocessing/annex/pipeline-ops2.test.ts"
+    "tests/accuracy/preprocessing/annex/pipeline-ops2.test.ts",
+    "tests/accuracy/preprocessing/dates/rolling.test.ts"
    ]
   },
   {
@@ -1240,9 +1240,9 @@
    "needsFuzz": true,
    "worstRatio": 0,
    "suites": [
-    "tests/accuracy/models/annex/evaluation.test.ts",
     "tests/accuracy/preprocessing/combine/pipeline-combine.test.ts",
-    "tests/accuracy/preprocessing/imbalance/smote.test.ts"
+    "tests/accuracy/preprocessing/imbalance/smote.test.ts",
+    "tests/accuracy/models/annex/evaluation.test.ts"
    ]
   },
   {
@@ -1263,13 +1263,13 @@
     "tests/unit/pipeline-engine.test.ts",
     "tests/unit/preprocessing-lineage.test.ts",
     "tests/unit/script-output.test.ts",
-    "tests/accuracy/models/annex/evaluation.test.ts",
-    "tests/accuracy/preprocessing/combine/pipeline-combine.test.ts",
     "tests/accuracy/preprocessing/annex/pipeline-ops.test.ts",
     "tests/accuracy/preprocessing/annex/pipeline-ops2.test.ts",
     "tests/accuracy/preprocessing/annex/splits.test.ts",
+    "tests/accuracy/preprocessing/combine/pipeline-combine.test.ts",
     "tests/accuracy/preprocessing/normalization/scale_minmax.test.ts",
-    "tests/accuracy/preprocessing/splits/split_train_test.test.ts"
+    "tests/accuracy/preprocessing/splits/split_train_test.test.ts",
+    "tests/accuracy/models/annex/evaluation.test.ts"
    ]
   },
   {
@@ -1343,8 +1343,8 @@
    "suites": [
     "tests/accuracy/predictions/metrics/metrics-registry.test.ts",
     "tests/accuracy/predictions/metrics/regression.test.ts",
-    "tests/accuracy/models/mlp/mlp-huber-penalties.test.ts",
-    "tests/accuracy/visualization/charts/model.test.ts"
+    "tests/accuracy/visualization/charts/model.test.ts",
+    "tests/accuracy/models/mlp/mlp-huber-penalties.test.ts"
    ]
   },
   {
@@ -1403,8 +1403,8 @@
    "suites": [
     "tests/accuracy/predictions/metrics/metrics-registry.test.ts",
     "tests/accuracy/predictions/metrics/regression.test.ts",
-    "tests/accuracy/models/linear_regression/linear-inference.test.ts",
-    "tests/accuracy/visualization/annex/charts-refit.test.ts"
+    "tests/accuracy/visualization/annex/charts-refit.test.ts",
+    "tests/accuracy/models/linear_regression/linear-inference.test.ts"
    ]
   },
   {
@@ -1813,9 +1813,9 @@
    "worstRatio": 0.008631984016460592,
    "suites": [
     "tests/accuracy/predictions/metrics/clustering.test.ts",
-    "tests/accuracy/models/annex/clustering.test.ts",
     "tests/accuracy/visualization/annex/charts-model.test.ts",
-    "tests/accuracy/visualization/charts/model.test.ts"
+    "tests/accuracy/visualization/charts/model.test.ts",
+    "tests/accuracy/models/annex/clustering.test.ts"
    ]
   },
   {

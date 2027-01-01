@@ -4,6 +4,8 @@
  * whose TypeScript type is open (`introspection`, `scan`, the values of a chart…) hold the documented fields.
  */
 import { beforeAll, describe, expect, it } from "vitest";
+import fs from "node:fs";
+import path from "node:path";
 import * as spinoml from "../src/index";
 import * as preprocessing from "../src/preprocessing/index";
 import { API, chartKinds } from "../../website/docs/reference/generated";
@@ -18,6 +20,7 @@ import * as S from "../../website/docs/reference/shared";
 import { getOperation } from "../../src/pipeline/registry";
 import { getAlgorithm } from "../../src/models/registry";
 import { listCharts } from "../../src/charts/registry";
+import { repoRoot } from "./helpers";
 
 const { Dataset } = spinoml;
 type Data = spinoml.Dataset;
@@ -250,6 +253,24 @@ describe("the fields of the open objects", () => {
     for (const { node } of walk(docsTree())) {
       const p = node.page();
       if (p.kind === "chart") expect(p.blocks!.find((b) => b.id === "options")!.items.map((i) => i.name).sort()).toEqual(listCharts().find((c) => c.kind === node.id)!.options.map((o) => o.name).sort());
+    }
+  });
+});
+
+describe("the formulas written in the sentences", () => {
+  it("each one can be computed, and is true for the row that it describes", async () => {
+    const data = await Dataset.fromText([
+      "age,income,price,quantity,text column,city,country,day,when,paid,user",
+      "20,1200,2,3,value,Paris,FR,2024-12-31,2024-12-31T18:30:00,yes,1234567890123456789",
+      "16,2400,4,5,other,Lyon,BE,2024-12-30,2024-12-31T18:30:01,no,1234567890123456790",
+    ].join("\n"));
+    const text = ["formula", "rowSelection"].map((f) => fs.readFileSync(path.join(repoRoot, `package/llms/preprocessing/${f}.md`), "utf8")).join("\n");
+    const formulas = new Set(text.match(/\[[a-z ]+\] [=<>!*/+-]+ (?:"[^"]*"|\d+|\[[a-z ]+\])(?: and \[[a-z ]+\] [=<>!]+ (?:"[^"]*"|\d+))*/g));
+    expect(formulas.size).toBeGreaterThanOrEqual(10);
+    for (const formula of formulas) {
+      const [first, second] = (await preprocessing.expression(data, { formula, name: "result" })).rows().map((r) => Number(r.result));
+      expect(first, formula).toBeGreaterThanOrEqual(1);
+      if (/[=<>]/.test(formula)) expect(second, formula).toBe(0);
     }
   });
 });

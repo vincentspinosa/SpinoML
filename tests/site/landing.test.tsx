@@ -82,7 +82,8 @@ describe("landing page", () => {
     expect(ids).toEqual(["hero", "example", "integrate", "ai", "opensource", "feedback", "tested", "privacy", "offline", "export", "roadmap"]);
     for (const [id, href] of [["preprocessing", "preprocessing"], ["training", "models/evaluation"], ["predictions", "models/predictions"], ["visualization", "charts"]]) expect(link(m.el, `landing-learn-${id}`)[1]).toBe(`#/docs/${href}`);
     expect(link(m.el, "landing-integrate-more")[1]).toBe("#/docs/integrate");
-    expect(link(m.el, "landing-llms")[1]).toBe("llms.txt");
+    expect(link(m.el, "landing-llms")).toEqual(["A", "llms.txt", "_blank"]);
+    expect(q(m.el, "landing-llms")!.hasAttribute("download"), "llms.txt is shown, not downloaded").toBe(false);
     expect(q(m.el, "landing-llms-path")!.textContent).toBe("node_modules/spinoml/llms.txt");
     expect(link(m.el, "landing-tested-more")[1]).toBe("#/docs/accuracy");
     for (const id of ["landing-github", "landing-tested-github"]) expect(link(m.el, id)).toEqual(["A", SITE.githubUrl, "_blank"]);
@@ -145,6 +146,6 @@ describe("the built page", () => {
   it("beside it, llms.txt and the files it leads to: those of the npm package", () => {
     const files = (dir: string) => (fs.readdirSync(path.join(root, dir), { recursive: true }) as string[]).filter((f) => f.endsWith(".md")).sort();
     expect(files("dist/llms")).toEqual(files("package/llms"));
-    for (const f of ["llms.txt", ...files("package/llms").map((f) => `llms/${f}`)]) expect(read(`dist/${f}`), f).toBe(read(`package/${f}`));
+    for (const f of ["llms.txt", ...files("package/llms").map((f) => `llms/${f}`)]) expect(read(`dist/${f}`), `dist/${f} (if the Documentation changed since the last build of the website: npm run build)`).toBe(read(`package/${f}`));
   });
 });

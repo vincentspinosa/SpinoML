@@ -112,6 +112,6 @@ SpinoML is free and open-source software under the [MIT License](https://github.
 
 Everything you create with SpinoML (datasets, scripts, models, predictions, plots, reports) belongs to you, and you may use it for any purpose, including commercial use. The licence covers SpinoML's own code: anyone may use, copy, modify, distribute and sell it, as long as the copyright notice and the licence text are kept with it. The software is provided as is, without warranty.
 
-To cite SpinoML: Spinosa, V. (2026). SpinoML (version 1.0.0) [Computer software]. [https://github.com/vincentspinosa/SpinoML](https://github.com/vincentspinosa/SpinoML)
+To cite SpinoML: Spinosa, V. (2026). SpinoML (version 1.0.1) [Computer software]. [https://github.com/vincentspinosa/SpinoML](https://github.com/vincentspinosa/SpinoML)
 
 The package uses [Apache ECharts](https://echarts.apache.org) (Apache License 2.0) to draw the charts, Papa Parse (MIT) to split CSV files into fields, and the formula parser of math.js (Apache License 2.0). Their notices are in the package's `THIRD_PARTY_NOTICES.md`. The tutorial dataset is “Breast Cancer Wisconsin (Diagnostic)” by W. Wolberg, O. Mangasarian, N. Street and W. Street, UCI Machine Learning Repository, licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

@@ -240,7 +240,8 @@ describe("preprocessing kept with the model", () => {
       expect(noTime(JSON.parse(JSON.stringify(metrics))), alg).toEqual(noTime(referenceMetrics));
       expect(JSON.parse(JSON.stringify(outputsFile(res, {}))), alg).toEqual(JSON.parse(fs.readFileSync(path.join(fixtures, `${alg}_outputs.json`), "utf8")));
       const mine = r.model.toJSON() as unknown as SpinomlModelFile;
-      const strip = (f: SpinomlModelFile) => ({ ...f, payloadDigest: "", details: { ...f.details!, createdAt: "", timings: null } });
+      // The files were saved by 1.0.0: a later version writes its own number, and everything else must be the same.
+      const strip = (f: SpinomlModelFile) => ({ ...f, payloadDigest: "", details: { ...f.details!, createdAt: "", timings: null, engineId: "", spinomlVersion: "" } });
       expect(strip(mine), alg).toEqual(strip(referenceModel));
     }
   });

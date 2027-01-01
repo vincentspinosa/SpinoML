@@ -163,7 +163,7 @@ Parameters:
       - `"Categorical"`: Categories: a text that repeats, such as a city.
       - `"Text"`: Free text, such as a comment.
       - `"Date"`: A day: `2024-12-31`.
-      - `"Datetime"`: A day and a time: `2024-12-31T18:30:00`.
+      - `"Datetime"`: A day and a time, to the millisecond: `2024-12-31T18:30:00`.
     - **convertFailuresToMissing** (`boolean`; optional, default `false`): What to do with a value that can't be converted.
       - `true`: It becomes missing.
       - `false`: The file is not read, and the message lists the rows.

@@ -25,14 +25,14 @@ function Install() {
   );
 }
 
-/** The whole Documentation as one text, beside this page (scripts/build.mjs). */
+/** Where the Documentation for AI tools starts, beside this page (scripts/build.mjs). */
 const LLMS_FILE = "llms.txt";
 
-/** The translated text with its first `word` as a link (an address of another site opens in a new tab, a file is downloaded). */
+/** The translated text with its first `word` as a link (another site, or a file, opens in a new tab). */
 function withLink(text: string, word: string, href: string, testId: string) {
   const i = text.indexOf(word);
   if (i < 0) return text;
-  const other = href.startsWith("#") ? {} : href === LLMS_FILE ? { download: LLMS_FILE } : { target: "_blank", rel: "noopener noreferrer" };
+  const other = href.startsWith("#") ? {} : { target: "_blank", rel: "noopener noreferrer" };
   return (
     <>
       {text.slice(0, i)}

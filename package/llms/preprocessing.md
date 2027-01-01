@@ -35,7 +35,7 @@ Called directly on a dataset, a step that learns from the data (a scaler, an imp
       - `"Categorical"`: Categories: a text that repeats, such as a city.
       - `"Text"`: Free text, such as a comment.
       - `"Date"`: A day: `2024-12-31`.
-      - `"Datetime"`: A day and a time: `2024-12-31T18:30:00`.
+      - `"Datetime"`: A day and a time, to the millisecond: `2024-12-31T18:30:00`.
     - **roles** (`Role[]`; optional): The roles to choose, when **by** is `"role"`.
       - `"feature"`: The models learn from it.
       - `"target"`: The column to predict. One column at most.

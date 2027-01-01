@@ -6,10 +6,10 @@ Each operation is a step of a script, `script.add("<id>", { columns, …settings
 
 Filter rows by a condition: Keep the rows where a formula is true (non-zero), e.g. [age] >= 18 and [country] == "FR". Rows where the condition is missing are dropped by default.
 
-In a training script, it applies to the training, validation and test rows alike (it learns nothing); at prediction it is skipped, so that every row gets its prediction. A condition on the target column gets a warning: test rows would be selected using their own outcome.
+In a training script, it applies to the training, validation and test rows alike (it learns nothing); at prediction it is skipped, so that every row gets its prediction. A condition on the target column gets a warning: test rows would be selected using their own outcome. After == or !=, a text goes between quotes, and so do a day, a day with a time, yes or no, and a whole number of more than 15 digits: [city] == "Paris", [day] == "2024-12-31", [when] == "2024-12-31T18:30:00", [paid] == "yes", [user] == "1234567890123456789".
 
 Settings:
-- **formula** (`string`; optional, default `""`): The rows for which this formula is true stay: [age] >= 18 and [city] = "Paris".
+- **formula** (`string`; optional, default `""`): The rows for which this formula is true stay: [age] >= 18 and [city] == "Paris".
 - **missing** (`"drop" | "keep"`; optional, default `"drop"`): What happens to a row when the condition can't be computed, because a value is missing.
   - `"drop"`: The row is removed.
   - `"keep"`: The row stays.

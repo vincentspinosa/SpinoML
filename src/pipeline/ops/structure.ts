@@ -404,12 +404,15 @@ const addRowIndex: OperationSpec = {
   }),
 };
 
+/** In the Documentation of the two operations with a formula. */
+const BETWEEN_QUOTES = 'After == or !=, a text goes between quotes, and so do a day, a day with a time, yes or no, and a whole number of more than 15 digits: [city] == "Paris", [day] == "2024-12-31", [when] == "2024-12-31T18:30:00", [paid] == "yes", [user] == "1234567890123456789".';
+
 const expression: OperationSpec = {
   id: "expression",
   version: 1,
   family: "math",
   label: "New column from a formula",
-  doc: { summary: "Compute a numeric column from an allow-listed formula over [column] references (evaluated in Wasm; a result that is not a finite number becomes missing): arithmetic, comparisons, and / or / not, if(cond, a, b) or cond ? a : b, mod / %, floor, ceil, trunc, sign, round(x, decimals), atan2, hypot, rowmean / rowsum / rowstd / rowmin / rowmax / rowcount(…), ismissing([col]), and [text column] == \"value\".", notes: `The functions: ${FORMULA_FUNCTIONS.join(", ")}. A formula works row by row. Referencing the target in a feature is flagged by the leakage check.` },
+  doc: { summary: "Compute a numeric column from an allow-listed formula over [column] references (evaluated in Wasm; a result that is not a finite number becomes missing): arithmetic, comparisons, and / or / not, if(cond, a, b) or cond ? a : b, mod / %, floor, ceil, trunc, sign, round(x, decimals), atan2, hypot, rowmean / rowsum / rowstd / rowmin / rowmax / rowcount(…), ismissing([col]), and [text column] == \"value\".", notes: `The functions: ${FORMULA_FUNCTIONS.join(", ")}. A formula works row by row. ${BETWEEN_QUOTES} Referencing the target in a feature is flagged by the leakage check.` },
   params: [
     { name: "formula", type: "string", default: "", basic: true },
     { name: "name", type: "string", default: "new_feature", basic: true },
@@ -451,7 +454,7 @@ const filterRows: OperationSpec = {
   label: "Filter rows by a condition",
   doc: {
     summary: "Keep the rows where a formula is true (non-zero), e.g. [age] >= 18 and [country] == \"FR\". Rows where the condition is missing are dropped by default.",
-    notes: "In a training script, it applies to the training, validation and test rows alike (it learns nothing); at prediction it is skipped, so that every row gets its prediction. A condition on the target column gets a warning: test rows would be selected using their own outcome.",
+    notes: `In a training script, it applies to the training, validation and test rows alike (it learns nothing); at prediction it is skipped, so that every row gets its prediction. A condition on the target column gets a warning: test rows would be selected using their own outcome. ${BETWEEN_QUOTES}`,
   },
   params: [
     { name: "formula", type: "string", default: "", basic: true },

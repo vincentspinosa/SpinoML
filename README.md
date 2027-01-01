@@ -150,7 +150,7 @@ The numbers of SpinoML must be the numbers you would get from the libraries that
 
 **The results.**
 
-- **279 of 279 items verified**, with 1,149 tests passed, 0 skipped and 0 failed, and 4,843 comparison cases in the last full run (macOS, Apple Silicon).
+- **279 of 279 items verified**, with 1,156 tests passed, 0 skipped and 0 failed, and 4,843 comparison cases in the last full run (macOS, Apple Silicon).
 - **The tests are tested:** we put faults into the code on purpose, one at a time. The comparisons caught 25 of 25. Each one is in [`validation/mutants.json`](validation/mutants.json).
 - **The published engine is the tested engine:** `npm run accuracy:platforms` takes the engine out of the built package, compares it byte for byte with the tested one, and checks that its results on your system are the published ones, bit for bit.
 - **The report**, [`validation/report.html`](validation/report.html), shows every comparison with its largest error. The [Documentation](https://spinoml.com/#/docs/accuracy) has the table of every item, and says where SpinoML differs from a reference on purpose.
@@ -218,6 +218,8 @@ npm run accuracy:report                               # validation/report.html
 Feedback on how to improve SpinoML is very welcome: if the problem you need to solve requires new types of plots, ML models, metrics or data operations, please send us an email at [spinoml@proton.me](mailto:spinoml@proton.me).
 
 And in the regrettable case where you would discover a bug / an error in SpinoML, please open an issue on the [repository](https://github.com/vincentspinosa/SpinoML/issues).
+
+What changed in each version is in the [changelog](CHANGELOG.md).
 
 ## Roadmap
 

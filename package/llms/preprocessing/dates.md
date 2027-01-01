@@ -55,7 +55,7 @@ Uses absolute instants: values with different UTC offsets are compared correctly
 Settings:
 - **columns** (`ColumnSelectorInput`; optional): The columns the step works on: 1 or more, of type `Date`, `Datetime`. Without it, no column is chosen: give the columns. A list of names, or a choice by rules: see llms/preprocessing.md.
 - **other** (`string | number | null`; optional, default `null`): The date that is subtracted. The name of a column, or its number from 0. `null` is accepted.
-- **reference** (`string | null`; optional, default `null`): A fixed date to subtract, instead of a column: 2024-12-31. `null` is accepted.
+- **reference** (`string | null`; optional, default `null`): A fixed date to subtract, instead of a column: 2024-12-31, or 2024-12-31T18:30:00. Without an offset (+02:00), this time is read in UTC. `null` is accepted.
 - **unit** (`"days" | "hours" | "minutes" | "seconds"`; optional, default `"days"`): The unit of the result.
   - `"days"`: Days, with decimals.
   - `"hours"`: Hours, with decimals.

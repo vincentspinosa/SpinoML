@@ -1,9 +1,9 @@
 {
  "format": "spinoml-replication",
  "note": "Expected outputs of an accuracy run, checked by `npm run accuracy:replicate`.",
- "generatedAt": "2026-12-31T01:30:20.901Z",
- "spinomlVersion": "1.0.0",
- "engineSha256": "b1b9730e387ea739329dbd6a0dd53138e60fdb1247555cbfd832bae32288ca9d",
+ "generatedAt": "2027-01-01T03:26:02.588Z",
+ "spinomlVersion": "1.0.1",
+ "engineSha256": "59c1c2c51aec8fcec5d8f17c1402ae795ec3552135670abc1306de10c95b8da3",
  "corpus": {
   "reg_small.csv": "a8b4946303351f1218f68d2796fe66b844d865ba5064ffed713bdd40a8addbb5",
   "bin_small.csv": "6279c4ed9f370b5b1cd33faaa8bfaf44a700b6b6f96a456cd4d7527d84f3a170",

@@ -28,9 +28,10 @@ examples/apps/*/package-lock.json
 # Test projects (run on this computer only)
 test_projects/
 
-# Private: the .md files at the root (the README is the only one published), and the folder private/
+# Private: the .md files at the root (only the README and the changelog are published), and the folder private/
 /*.md
 !/README.md
+!/CHANGELOG.md
 /private/
 /review-kit/
 /*baseline.json

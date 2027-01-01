@@ -329,7 +329,7 @@ Returns:
       - `"Categorical"`: Categories: a text that repeats, such as a city.
       - `"Text"`: Free text, such as a comment.
       - `"Date"`: A day: `2024-12-31`.
-      - `"Datetime"`: A day and a time: `2024-12-31T18:30:00`.
+      - `"Datetime"`: A day and a time, to the millisecond: `2024-12-31T18:30:00`.
     - **nullable** (`boolean`): Whether the value can be missing: the preparation of the model then fills it.
     - **categories** (`string[] | null`): The values seen in training; null when it is not a category.
     - **min, max** (`number | null`): The range seen in training: a value outside is accepted, and flagged. null for a column that the preparation changes.
