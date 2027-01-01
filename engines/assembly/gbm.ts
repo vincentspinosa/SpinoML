@@ -23,6 +23,7 @@
  * PRNG model stream (subsample&lt;1). No JS numerical fallback.
  */
 
+import { heapSortF64 } from "./metrics";
 import { f64Load, f64Store, i32Load, i32Store } from "./memory";
 import { between, OK, ERR_SHAPE, ERR_DOMAIN } from "./kernels";
 import { CART_NODE_STRIDE } from "./cart";
@@ -511,18 +512,6 @@ function setNodeVal(nodes: usize, i: i32, value: f64): void {
   f64Store(nodes + usize(i * CART_NODE_STRIDE) + 24, 0, value);
 }
 
-function sortF64InPlace(buf: usize, n: i32): void {
-  for (let i = 1; i < n; i++) {
-    const key = f64Load(buf, i);
-    let j = i - 1;
-    while (j >= 0 && f64Load(buf, j) > key) {
-      f64Store(buf, j + 1, f64Load(buf, j));
-      j--;
-    }
-    f64Store(buf, j + 1, key);
-  }
-}
-
 /** NumPy default linear percentile (Hyndman & Fan type 7). q in [0,1]. */
 function percentileLinear(sortedBuf: usize, n: i32, q: f64): f64 {
   if (n <= 0) return 0;
@@ -561,7 +550,7 @@ function percentileInvertedCdfUnit(
 
 function huberLeafUpdate(work: usize, nLeaf: i32, delta: f64): f64 {
   if (nLeaf <= 0) return 0;
-  sortF64InPlace(work, nLeaf);
+  heapSortF64(work, nLeaf);
   const med = percentileInvertedCdfUnit(work, nLeaf, 50.0);
   let term: f64 = 0;
   for (let i = 0; i < nLeaf; i++) {
@@ -575,7 +564,7 @@ function huberLeafUpdate(work: usize, nLeaf: i32, delta: f64): f64 {
 
 function quantileLeafUpdate(work: usize, nLeaf: i32, alpha: f64): f64 {
   if (nLeaf <= 0) return 0;
-  sortF64InPlace(work, nLeaf);
+  heapSortF64(work, nLeaf);
   // The α-quantile that minimizes the pinball loss (inverted CDF); an interpolated quantile does not.
   return percentileInvertedCdfUnit(work, nLeaf, 100.0 * alpha);
 }
@@ -618,7 +607,7 @@ function updateTerminalRegionsRobust(
     } else if (loss == LOSS_ABSOLUTE_ERROR) {
       // AbsoluteError.fit_intercept_only with sample weights (GradientBoosting always passes them):
       // _weighted_percentile(y − F, 50), the inverted-CDF (lower) median.
-      sortF64InPlace(work, nLeaf);
+      heapSortF64(work, nLeaf);
       upd = percentileInvertedCdfUnit(work, nLeaf, 50.0);
     } else {
       upd = quantileLeafUpdate(work, nLeaf, alpha);
@@ -693,8 +682,10 @@ export function gbmFitReg(
   if (gW != 0 && loss != LOSS_SQUARED_ERROR) return ERR_DOMAIN; // weighted percentiles not implemented
   if (startStage == 0) {
     // Cold start init
-    for (let i = 0; i < n; i++) f64Store(work, i, f64Load(y, i));
-    sortF64InPlace(work, n);
+    if (loss != LOSS_SQUARED_ERROR) {
+      for (let i = 0; i < n; i++) f64Store(work, i, f64Load(y, i));
+      heapSortF64(work, n);
+    }
     let init: f64;
     // scikit-learn's initial estimator, fitted WITHOUT sample weights when none are given: DummyRegressor
     // (strategy "quantile", 0.5 for absolute error and Huber, α for quantile) → numpy's linear percentile.
@@ -727,7 +718,7 @@ export function gbmFitReg(
         const e = f64Load(y, i) - f64Load(F, i);
         f64Store(work, i, e < 0 ? -e : e);
       }
-      sortF64InPlace(work, n);
+      heapSortF64(work, n);
       delta = percentileInvertedCdfUnit(work, n, 100.0 * alpha);
     }
 

@@ -25,6 +25,7 @@
  * PRNG: model stream. No JS numerical fallback.
  */
 
+import { heapSortF64 } from "./metrics";
 import { f64Load, f64Store, i32Load, i32Store } from "./memory";
 import { OK, ERR_SHAPE, ERR_DOMAIN } from "./kernels";
 import {
@@ -240,15 +241,7 @@ function sortYIntoBuf(
   for (let i = 0; i < nIdx; i++) {
     f64Store(buf, i, f64Load(y, i32Load(indices, i)));
   }
-  for (let i = 1; i < nIdx; i++) {
-    const key = f64Load(buf, i);
-    let j = i - 1;
-    while (j >= 0 && f64Load(buf, j) > key) {
-      f64Store(buf, j + 1, f64Load(buf, j));
-      j--;
-    }
-    f64Store(buf, j + 1, key);
-  }
+  heapSortF64(buf, nIdx);
 }
 
 /** np.median on sorted buf[0..nIdx). */

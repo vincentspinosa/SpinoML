@@ -19,6 +19,7 @@
  * No JS numerical fallback.
  */
 
+import { heapSortF64 } from "./metrics";
 import { f64Load, f64Store, i32Load, i32Store } from "./memory";
 import { between, OK, ERR_SHAPE, ERR_DOMAIN } from "./kernels";
 import {
@@ -392,16 +393,7 @@ export function iforestFit(
     for (let i = 0; i < n; i++) {
       f64Store(sampleBuf, i, f64Load(outScores, i));
     }
-    // ascending sort
-    for (let i = 1; i < n; i++) {
-      const key = f64Load(sampleBuf, i);
-      let j = i - 1;
-      while (j >= 0 && f64Load(sampleBuf, j) > key) {
-        f64Store(sampleBuf, j + 1, f64Load(sampleBuf, j));
-        j--;
-      }
-      f64Store(sampleBuf, j + 1, key);
-    }
+    heapSortF64(sampleBuf, n);
     // numpy percentile linear (type 7-ish): index = contamination * (n-1)
     const pos = contamination * f64(n - 1);
     const lo = i32(Math.floor(pos));
