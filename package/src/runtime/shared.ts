@@ -1,6 +1,6 @@
 /**
- * Models the worker threads keep: each is sent to a worker once, then named by a key. A model the
- * program no longer uses is freed in the workers too.
+ * Models and datasets the worker threads keep: each is sent to a worker once, then named by a key (a dataset: by its
+ * fingerprint). One that the program no longer uses is freed in the workers too.
  */
 const KEYS = new WeakMap<object, string>();
 const onFree = new Set<(key: string) => void>();

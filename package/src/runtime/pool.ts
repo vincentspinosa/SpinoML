@@ -16,7 +16,7 @@ import { extractDatasets } from "../../../src/workers/datasets-wire";
 import { packer } from "../../../src/workers/dataset-pack";
 import { CancelledError, EngineError, SpinoMLError } from "../internal/errors";
 import { engineModule, readRuntimeFile, runtimeFiles } from "./engine";
-import { whenFreed } from "./shared";
+import { sharedKey, whenFreed } from "./shared";
 import type { FromWorker, ToWorker, WorkerInit, WorkerStart } from "./protocol";
 
 /**
@@ -115,11 +115,19 @@ export class Pool {
   private closed = false;
   private readonly start: Promise<WorkerStart>;
   private readonly stopWatching: () => void;
+  /** The datasets that were sent and that the program still uses: key (runtime/shared.ts) → fingerprint. */
+  private readonly inUse = new Map<string, string>();
   readonly stats: PoolStats;
 
   constructor(readonly options: PoolOptions) {
     this.stopWatching = whenFreed((key) => {
       for (const s of this.slots) if (s.models.delete(key)) s.worker.postMessage({ type: "dropShared", keys: [key] } satisfies ToWorker);
+      const fp = this.inUse.get(key);
+      if (fp === undefined) return;
+      this.inUse.delete(key);
+      // The same file loaded twice: two datasets, one fingerprint.
+      if ([...this.inUse.values()].includes(fp)) return;
+      for (const s of this.slots) if (s.sent.delete(fp)) s.worker.postMessage({ type: "dropDatasets", keep: [...s.sent] } satisfies ToWorker);
     });
     this.start = workerStart();
     this.start.catch(() => {});
@@ -299,6 +307,7 @@ export class Pool {
 
   private send(slot: Slot, job: Job): void {
     for (const [fp, ds] of job.datasets) {
+      this.inUse.set(sharedKey(ds), fp);
       // The last used goes to the end.
       if (slot.sent.delete(fp)) {
         slot.sent.add(fp);

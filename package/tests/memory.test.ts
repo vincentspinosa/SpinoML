@@ -106,3 +106,69 @@ describe("the memory that the data take", () => {
     expect(fromDataset.fixScript.steps).toEqual(fromFile.fixScript.steps);
   });
 });
+
+describe("the worker threads forget the data that the program no longer uses", () => {
+  /** Follows the worker threads: `sent` counts the messages by type, `threads()` is the memory that they use, in MB. */
+  const FOLLOW = `
+    const wt = (await import("node:worker_threads")).default;
+    const { syncBuiltinESMExports } = await import("node:module");
+    const all = [], sent = {};
+    const Base = wt.Worker;
+    wt.Worker = class extends Base {
+      constructor(...a) { super(...a); all.push(this); }
+      postMessage(m, ...more) { if (m && m.type) sent[m.type] = (sent[m.type] ?? 0) + 1; return super.postMessage(m, ...more); }
+    };
+    syncBuiltinESMExports();
+    setInterval(() => {}, 1000);
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const settle = async () => { for (let i = 0; i < 5; i++) { gc(); await wait(30); } };
+    const threads = async () => {
+      await settle();
+      let bytes = 0;
+      for (const w of all) { for await (const _ of await w.getHeapSnapshot()); bytes += (await w.getHeapStatistics()).used_heap_size; }
+      return bytes / 1048576;
+    };
+    const text = (await import("node:fs")).readFileSync(file, "utf8").split("\\n").slice(0, 30001).join("\\n") + "\\n";
+    const load = (k) => S.Dataset.fromText(text + "1,1,1,1," + k + ",1,Paris,yes,2024-01-01,1\\n", { name: k + ".csv" });
+    const train = (d) => new S.LinearRegression().train("price", d, { features: { include: ["size", "age"] }, baselines: false });
+    S.SpinoML.configure({ workers: 1 });
+    await S.SpinoML.ready();`;
+
+  it("after ten trainings on ten files that are dropped, a thread keeps none of them", () => {
+    const [empty, one, ten] = measure<[number, number, number]>(`${FOLLOW}
+      const empty = await threads();
+      let d = await load(0);
+      await train(d);
+      const one = await threads();
+      d = null;
+      for (let k = 1; k <= 10; k++) await train(await load(k));
+      console.log(JSON.stringify([empty, one, await threads()]));`);
+    expect(one - empty).toBeGreaterThan(3); // The thread keeps the data in use.
+    // 1.0.1 kept the last eight: about eight times `one`.
+    expect(ten - empty).toBeLessThan((one - empty) / 2);
+  }, 120_000);
+
+  it("the data still in use are not sent again, even when another dataset with the same content is dropped", () => {
+    const counts = measure<number[]>(`${FOLLOW}
+      const kept = await load(1);
+      const out = [];
+      await train(kept); out.push(sent.dataset);
+      await settle(); await train(kept); out.push(sent.dataset);
+      await (async () => { await train(await load(1)); })(); out.push(sent.dataset);
+      await settle(); await train(kept); out.push(sent.dataset, sent.dropDatasets ?? 0);
+      await (async () => { await train(await load(2)); })(); await settle(); out.push(sent.dataset, sent.dropDatasets);
+      await train(await load(2)); out.push(sent.dataset);
+      console.log(JSON.stringify(out));`);
+    // One file, sent once. Another one: sent, then forgotten, then sent again when it is loaded again.
+    expect(counts).toEqual([1, 1, 1, 1, 0, 2, 1, 3]);
+  }, 120_000);
+
+  it("a file that the program drops while its training waits or runs: the training ends, with the same result", () => {
+    const [alone, dropped] = measure<[number, number[]]>(`${FOLLOW}
+      const r2 = (r) => r.summary.test.r2.mean;
+      const alone = r2(await train(await load(1)));
+      const runs = await Promise.all([1, 1, 1].map(() => load(1).then((d) => train(d))).concat([...Array(3)].map(async () => { await settle(); })));
+      console.log(JSON.stringify([alone, runs.slice(0, 3).map(r2)]));`);
+    expect(dropped).toEqual([alone, alone, alone]);
+  }, 120_000);
+});
