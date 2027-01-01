@@ -25,6 +25,11 @@ Nothing was renamed or removed, and the models, scripts and charts saved with 1.
 - **Formulas.** `[when] == "2024-03-01T10:00:00"` was never true. It now compares the times.
 - **Display.** `cast`, `textConcat`, the charts and the names of classes showed `1709287200000` instead of the date. The partial dependence chart of such a column had one single value.
 
+### Corrected: formulas
+
+- **Yes/no columns.** `[paid] == "yes"` was never true, and `[paid] != "yes"` was always true: `filterRows` kept no row, or every row.
+- **Numbers between quotes.** The same happened with a number written with extra zeros, such as `[price] == "1.50"`.
+
 ### Corrected: whole numbers of more than 15 digits
 
 Identifiers and times in nanoseconds could be rounded, so that two different numbers became the same one:
