@@ -12,6 +12,7 @@ import { Dataset, fixData } from "../src/data/index";
 import { stateOf } from "../src/data/dataset";
 import { SpinoML } from "../src/runtime/spinoml";
 import { repoRoot } from "./helpers";
+import { memoryFiles } from "./memory-files";
 
 const work = fs.mkdtempSync(path.join(os.tmpdir(), "spinoml-memory-"));
 const file = path.join(work, "mixed.csv");
@@ -44,11 +45,45 @@ function measure<T>(code: string, flags: string[] = []): T {
   return JSON.parse(execFileSync(process.execPath, ["--expose-gc", ...flags, "--input-type=module", "-e", program], { encoding: "utf8", timeout: 120_000 })) as T;
 }
 
+/** The fingerprints that 1.0.1 gives to the files of memory-files.ts. */
+const FINGERPRINTS = {
+  "mixed.csv": "16bbaea980c205142ab84447d3b9c24aa17b00dab0b933c3f0acd52eb80362b6",
+  "numbers.csv": "441bed25a76649a0a3c12f688eb64b87c772f00e35b8c623c37c8799e6e54727",
+  "texts.csv": "b87dab182aee10d74d96a66a6d6a0bb41c6ecd2fdbc592b6cc591e32085e6b1e",
+  "missing.csv": "f9984691a145ecc2198c35acef3818b60a6957a50acf910441c3be0eeb7e381c",
+  "one-row.csv": "ff22fb80bcd78c88e6600b29b7e84aa7a2e2d84787930c0eadb145e4eed56f8c",
+  "different.csv": "70d009d6420c782c3051c6127ea2b0684765a3a94f8260716a3b1168c49f2392",
+};
+
+describe("the same data as 1.0.1", () => {
+  it("each file has the same fingerprint", async () => {
+    const found: Record<string, string> = {};
+    for (const [name, text] of Object.entries(memoryFiles())) found[name] = (await Dataset.fromText(text, { name })).fingerprint;
+    expect(found).toEqual(FINGERPRINTS);
+  });
+
+  it("zero, minus zero, infinity and the longest whole numbers, which a fingerprint doesn't tell apart or a list could round", async () => {
+    const [a, b, c, d] = stateOf(await Dataset.fromText(memoryFiles()["numbers.csv"]!)).ds.columns.map((x) => x.values);
+    expect(a).toEqual([-0, 0, -0, 1.5]);
+    expect(b).toEqual([0.5, -0, 0.1, Infinity]);
+    expect(c).toEqual([9007199254740993n, 9007199254740992n, -9223372036854775808n, 9223372036854775807n]);
+    expect(d).toEqual([1e308, -1e308, 5e-324, 0.30000000000000004]);
+  });
+
+  it("the columns without a missing value share one list, that nothing can change; the others have their own", async () => {
+    const [a, b, c, d] = stateOf(await Dataset.fromText("a,b,c,d\n1,x,,\n2,y,3,\n")).ds.columns;
+    expect(a!.valid).toBe(b!.valid);
+    expect(a!.valid).toEqual([true, true]);
+    expect(() => (a!.valid[0] = false)).toThrow(TypeError);
+    expect([c!.valid, d!.valid]).toEqual([[false, true], [false, false]]);
+  });
+});
+
 describe("the memory that the data take", () => {
   it("a dataset keeps its typed columns, not the cells of the file", async () => {
     const perValue = measure<number>("const before = used(); const d = await S.Dataset.load(file); console.log((used() - before) / (d.nRows * d.nCols));");
-    // 78 bytes with the cells.
-    expect(perValue).toBeLessThan(55);
+    // 79 bytes with 1.0.1; 45 without the cells; 26 with each value kept once.
+    expect(perValue).toBeLessThan(35);
     const d = await Dataset.load(file);
     expect(stateOf(d).scanResult).toMatchObject({ separator: ",", headerPresent: true, rowCount: ROWS });
     expect(stateOf(d).scanResult).not.toHaveProperty("rows");

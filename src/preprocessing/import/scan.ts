@@ -74,6 +74,9 @@ export interface ScanResult {
   escapeChar: string;
 }
 
+/** How many different texts of a column are remembered while the file is read. */
+const SHARED_CELLS = 1000;
+
 const AUTO_DELIMITERS = [",", ";", "\t", "|"] as const;
 
 /** Lines parsed per candidate when detecting the delimiter. */
@@ -319,6 +322,8 @@ export function scanDataset(inputText: string, options: ScanOptions): ScanResult
   const raggedRows: number[] = [];
   const shortRows: number[] = [];
   const longRows: number[] = [];
+  // A text that comes back in a column is kept once. A column with many different texts is not followed.
+  const known: Array<Map<string, string> | null> = columnNames.map(() => new Map());
   const rows: string[][] = dataRows.map((row, idx) => {
     // Extra fields that are all empty are trailing separators, not data.
     let n = row.length;
@@ -333,6 +338,12 @@ export function scanDataset(inputText: string, options: ScanOptions): ScanResult
     const cells = Array.from({ length: width }, (_, i) => {
       let cell = String(row[i] ?? "");
       if (trim) cell = cell.trim();
+      const seen = known[i];
+      if (!seen) return cell;
+      const same = seen.get(cell);
+      if (same !== undefined) return same;
+      if (seen.size < SHARED_CELLS) seen.set(cell, cell);
+      else known[i] = null;
       return cell;
     });
     return cells;
